@@ -160,7 +160,7 @@ JWT_SECRET=your_jwt_secret
 ```env
 VITE_API_URL=http://localhost:5000
 VITE_SUPABASE_URL=your_supabase_project_url
-VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
+VITE_SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_key
 ```
 ---
 
