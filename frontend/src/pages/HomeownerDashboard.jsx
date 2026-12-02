@@ -1,9 +1,10 @@
-import { useState, useEffect } from 'react';
-import DashboardNavbar from '../components/DashboardNavbar';
-import ServiceCategoryGrid from '../components/ServiceCategoryGrid';
-import Footer from '../components/Footer';
-import TechnicianMap from '../components/TechnicianMap';
-import { supabase } from '../services/supabaseClient';
+import { useState, useEffect } from "react";
+import DashboardNavbar from "../components/DashboardNavbar";
+import ServiceCategoryGrid from "../components/ServiceCategoryGrid";
+import Footer from "../components/Footer";
+import TechnicianMap from "../components/TechnicianMap";
+import { supabase } from "../services/supabaseClient";
+import ServiceRequestsSection from "../components/ServiceRequestsSection";
 import {
   MapPin,
   CheckCircle,
@@ -12,43 +13,47 @@ import {
   Shield,
   Crosshair,
   X,
-  CreditCard,
   ArrowLeft,
-} from 'lucide-react';
-import '../styles/HomeownerDashboard.css';
+} from "lucide-react";
+import "../styles/HomeownerDashboard.css";
 
 export default function HomeownerDashboard() {
   // Active Dashboard Tab ('services' is default on login)
-  const [activeTab, setActiveTab] = useState('services');
-  const [selectedServiceLabel, setSelectedServiceLabel] = useState('');
+  const [activeTab, setActiveTab] = useState("services");
+  const [selectedServiceLabel, setSelectedServiceLabel] = useState("");
 
   const [technicians, setTechnicians] = useState([]);
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
 
   // Search & Map Selection States
-  const [searchQuery, setSearchQuery] = useState('');
-  const [locationQuery, setLocationQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState("");
+  const [locationQuery, setLocationQuery] = useState("");
   const [selectedTech, setSelectedTech] = useState(null);
 
   // Booking Modal & GPS States
   const [bookingTech, setBookingTech] = useState(null);
-  const [homeownerName, setHomeownerName] = useState('Imesh Perera');
-  const [issueDescription, setIssueDescription] = useState('');
+  const [homeownerName, setHomeownerName] = useState("Imesh Perera");
+  const [issueDescription, setIssueDescription] = useState("");
   const [bookingDate, setBookingDate] = useState(
-    new Date().toISOString().split('T')[0]
+    new Date().toISOString().split("T")[0],
   );
-  const [timeSlot, setTimeSlot] = useState('09:00 AM - 11:00 AM');
-  const [customerAddress, setCustomerAddress] = useState('No. 42, Flower Road, Colombo 07');
-  const [customerCoords, setCustomerCoords] = useState({ lat: 6.9125, lng: 79.8608 });
+  const [timeSlot, setTimeSlot] = useState("09:00 AM - 11:00 AM");
+  const [customerAddress, setCustomerAddress] = useState(
+    "No. 42, Flower Road, Colombo 07",
+  );
+  const [customerCoords, setCustomerCoords] = useState({
+    lat: 6.9125,
+    lng: 79.8608,
+  });
   const [submitting, setSubmitting] = useState(false);
 
   // Reload bookings after creating or paying for a booking
   const loadBookings = async () => {
     const { data: bookingData, error: bookingError } = await supabase
-      .from('bookings')
-      .select('*')
-      .order('created_at', { ascending: false });
+      .from("bookings")
+      .select("*")
+      .order("created_at", { ascending: false });
 
     if (!bookingError && bookingData) {
       setBookings(bookingData);
@@ -62,14 +67,14 @@ export default function HomeownerDashboard() {
     const initDashboard = async () => {
       const [techRes, bookingRes] = await Promise.all([
         supabase
-          .from('technician_profiles')
-          .select('*')
-          .eq('verification_status', 'verified')
-          .order('rating', { ascending: false }),
+          .from("technician_profiles")
+          .select("*")
+          .eq("verification_status", "verified")
+          .order("rating", { ascending: false }),
         supabase
-          .from('bookings')
-          .select('*')
-          .order('created_at', { ascending: false }),
+          .from("bookings")
+          .select("*")
+          .order("created_at", { ascending: false }),
       ]);
 
       if (!isMounted) return;
@@ -87,9 +92,9 @@ export default function HomeownerDashboard() {
   // When a service icon is clicked from the Services tab
   const handleSelectServiceCategory = (service) => {
     setSearchQuery(service.filterValue);
-    setSelectedServiceLabel(service.filterValue ? service.label : '');
+    setSelectedServiceLabel(service.filterValue ? service.label : "");
     setSelectedTech(null);
-    setActiveTab('map');
+    setActiveTab("map");
   };
 
   // Filter technicians by service specialty or city
@@ -109,7 +114,7 @@ export default function HomeownerDashboard() {
   // Detect Homeowner Live GPS Location
   const handleDetectGPS = () => {
     if (!navigator.geolocation) {
-      alert('GPS not supported on this browser');
+      alert("GPS not supported on this browser");
       return;
     }
     navigator.geolocation.getCurrentPosition(
@@ -119,8 +124,8 @@ export default function HomeownerDashboard() {
         setCustomerCoords({ lat, lng });
       },
       () => {
-        alert('GPS permission denied — using Colombo 07 coordinates');
-      }
+        alert("GPS permission denied — using Colombo 07 coordinates");
+      },
     );
   };
 
@@ -128,7 +133,7 @@ export default function HomeownerDashboard() {
   const openBookingModal = (tech) => {
     setBookingTech(tech);
     setSelectedTech(tech);
-    setIssueDescription('');
+    setIssueDescription("");
   };
 
   // Submit new booking to Supabase
@@ -149,29 +154,32 @@ export default function HomeownerDashboard() {
       customer_lat: customerCoords.lat,
       customer_lng: customerCoords.lng,
       estimated_amount: bookingTech.base_rate,
-      status: 'requested',
-      payment_status: 'unpaid',
+      status: "requested",
+      payment_status: "unpaid",
     };
 
-    const { error } = await supabase.from('bookings').insert([newBooking]);
+    const { error } = await supabase.from("bookings").insert([newBooking]);
     setSubmitting(false);
 
     if (error) {
-      alert('Failed to create booking: ' + error.message);
+      alert("Failed to create booking: " + error.message);
       return;
     }
 
     setBookingTech(null);
     await loadBookings();
-    setActiveTab('requests');
+    setActiveTab("requests");
   };
 
   // Simulate payment update in Supabase
   const handleSimulatePayment = async (bookingId) => {
     const { error } = await supabase
-      .from('bookings')
-      .update({ payment_status: 'paid_simulated', payment_method: 'card_simulated' })
-      .eq('id', bookingId);
+      .from("bookings")
+      .update({
+        payment_status: "paid_simulated",
+        payment_method: "card_simulated",
+      })
+      .eq("id", bookingId);
 
     if (!error) {
       loadBookings();
@@ -189,14 +197,15 @@ export default function HomeownerDashboard() {
 
       <div className="dashboard-container">
         {/* TAB 1: SERVICES (Default View on Login) */}
-        {activeTab === 'services' && (
+        {activeTab === "services" && (
           <>
             <div className="welcome-section">
               <div className="welcome-header">
                 <div>
                   <h1 className="welcome-title">Hello, {homeownerName}!</h1>
                   <p className="welcome-subtitle">
-                    Choose a service below to locate verified technicians on the live map and book instantly.
+                    Choose a service below to locate verified technicians on the
+                    live map and book instantly.
                   </p>
                 </div>
 
@@ -210,84 +219,42 @@ export default function HomeownerDashboard() {
               </div>
             </div>
 
-            <ServiceCategoryGrid onSelectCategory={handleSelectServiceCategory} />
+            <ServiceCategoryGrid
+              onSelectCategory={handleSelectServiceCategory}
+            />
           </>
         )}
 
         {/* TAB 2: MY SERVICE REQUESTS */}
-        {activeTab === 'requests' && (
-          <div className="dashboard-section">
-            <div className="section-header">
-              <div>
-                <span className="sub-title">YOUR SERVICE REQUESTS</span>
-                <h2>Active & Recent Bookings ({bookings.length})</h2>
-              </div>
-            </div>
-
-            {bookings.length === 0 ? (
-              <div className="services-grid-wrapper" style={{ textAlign: 'center' }}>
-                <p style={{ color: 'var(--text-muted)', marginBottom: '1rem' }}>
-                  You don&apos;t have any service requests yet.
-                </p>
-                <button
-                  type="button"
-                  className="find-tech-btn"
-                  onClick={() => setActiveTab('services')}
-                >
-                  Browse Services
-                </button>
-              </div>
-            ) : (
-              <div className="bookings-stack">
-                {bookings.map((b) => (
-                  <div key={b.id} className="active-booking-card">
-                    <div className="active-booking-info">
-                      <span className="booking-badge">{b.status}</span>
-                      <span className="service-tag">
-                        • {b.service_category} ({b.booking_date} | {b.time_slot})
-                      </span>
-                      <h3>Technician: {b.technician_name}</h3>
-                      <p>
-                        <strong>Issue:</strong> {b.issue_description} —{' '}
-                        <strong>Address:</strong> {b.customer_address}
-                      </p>
-                      <p style={{ marginTop: '0.35rem', fontSize: '0.85rem' }}>
-                        Estimated Fee: <strong>Rs. {Number(b.estimated_amount).toLocaleString()}</strong>{' '}
-                        | Payment:{' '}
-                        <strong style={{ color: b.payment_status === 'paid_simulated' ? '#15803d' : '#b45309' }}>
-                          {b.payment_status === 'paid_simulated' ? 'Paid (Simulated) ✓' : 'Unpaid'}
-                        </strong>
-                      </p>
-                    </div>
-
-                    <div className="active-booking-actions">
-                      {b.payment_status !== 'paid_simulated' && (
-                        <button
-                          type="button"
-                          className="book-now-btn"
-                          onClick={() => handleSimulatePayment(b.id)}
-                        >
-                          <CreditCard size={15} style={{ marginRight: '6px', verticalAlign: 'middle' }} />
-                          Pay Rs. {Number(b.estimated_amount).toLocaleString()}
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+        {activeTab === "requests" && (
+          <ServiceRequestsSection
+            bookings={bookings}
+            onSimulatePayment={handleSimulatePayment}
+            onBrowseServices={() => setActiveTab("services")}
+          />
         )}
 
         {/* TAB 3: TECHNICIANS ON MAP & DIRECTORY */}
-        {activeTab === 'map' && (
+        {activeTab === "map" && (
           <>
-            <div className="welcome-section" style={{ padding: '1.25rem 1.5rem', marginBottom: '1.75rem' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.75rem' }}>
+            <div
+              className="welcome-section"
+              style={{ padding: "1.25rem 1.5rem", marginBottom: "1.75rem" }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  marginBottom: "1rem",
+                  flexWrap: "wrap",
+                  gap: "0.75rem",
+                }}
+              >
                 <button
                   type="button"
                   className="logout-btn"
-                  onClick={() => setActiveTab('services')}
+                  onClick={() => setActiveTab("services")}
                 >
                   <ArrowLeft size={16} /> Back to All Services
                 </button>
@@ -309,7 +276,7 @@ export default function HomeownerDashboard() {
                     value={searchQuery}
                     onChange={(e) => {
                       setSearchQuery(e.target.value);
-                      setSelectedServiceLabel('');
+                      setSelectedServiceLabel("");
                     }}
                     className="dashboard-filter-select"
                   >
@@ -357,7 +324,9 @@ export default function HomeownerDashboard() {
               <div className="section-header">
                 <div>
                   <span className="sub-title">LIVE TECHNICIAN RADAR</span>
-                  <h2>Nearby Technicians on Map ({filteredTechnicians.length})</h2>
+                  <h2>
+                    Nearby Technicians on Map ({filteredTechnicians.length})
+                  </h2>
                 </div>
               </div>
 
@@ -381,17 +350,22 @@ export default function HomeownerDashboard() {
               {loading ? (
                 <p>Loading verified technicians from database...</p>
               ) : filteredTechnicians.length === 0 ? (
-                <div className="services-grid-wrapper" style={{ textAlign: 'center' }}>
-                  <p style={{ color: 'var(--text-muted)', marginBottom: '1rem' }}>
+                <div
+                  className="services-grid-wrapper"
+                  style={{ textAlign: "center" }}
+                >
+                  <p
+                    style={{ color: "var(--text-muted)", marginBottom: "1rem" }}
+                  >
                     No verified technicians found for this filter yet.
                   </p>
                   <button
                     type="button"
                     className="find-tech-btn"
                     onClick={() => {
-                      setSearchQuery('');
-                      setLocationQuery('');
-                      setSelectedServiceLabel('');
+                      setSearchQuery("");
+                      setLocationQuery("");
+                      setSelectedServiceLabel("");
                     }}
                   >
                     Show All Technicians
@@ -402,7 +376,7 @@ export default function HomeownerDashboard() {
                   {filteredTechnicians.map((tech) => (
                     <div
                       key={tech.id}
-                      className={`technician-card ${selectedTech?.id === tech.id ? 'selected-tech-card' : ''}`}
+                      className={`technician-card ${selectedTech?.id === tech.id ? "selected-tech-card" : ""}`}
                       onClick={() => setSelectedTech(tech)}
                     >
                       <div className="tech-header">
@@ -425,7 +399,9 @@ export default function HomeownerDashboard() {
                       </div>
                       <div className="tech-footer">
                         <div>
-                          <span className="price-label">Starting visit fee</span>
+                          <span className="price-label">
+                            Starting visit fee
+                          </span>
                           <span className="price-value">
                             Rs. {Number(tech.base_rate).toLocaleString()}
                           </span>
@@ -450,33 +426,48 @@ export default function HomeownerDashboard() {
         )}
 
         {/* PROFILE DROPDOWN VIEWS */}
-        {(activeTab === 'profile' || activeTab === 'addresses' || activeTab === 'settings') && (
+        {(activeTab === "profile" ||
+          activeTab === "addresses" ||
+          activeTab === "settings") && (
           <div className="services-grid-wrapper">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginBottom: "1.25rem",
+              }}
+            >
               <h2 style={{ margin: 0 }}>
-                {activeTab === 'profile' && 'My Profile'}
-                {activeTab === 'addresses' && 'Saved Service Addresses'}
-                {activeTab === 'settings' && 'Account Settings'}
+                {activeTab === "profile" && "My Profile"}
+                {activeTab === "addresses" && "Saved Service Addresses"}
+                {activeTab === "settings" && "Account Settings"}
               </h2>
               <button
                 type="button"
                 className="logout-btn"
-                onClick={() => setActiveTab('services')}
+                onClick={() => setActiveTab("services")}
               >
                 <ArrowLeft size={16} /> Back to Services
               </button>
             </div>
 
-            {activeTab === 'profile' && (
+            {activeTab === "profile" && (
               <div>
-                <p><strong>Full Name:</strong> {homeownerName}</p>
-                <p><strong>Account Status:</strong> Verified Homeowner ✓</p>
-                <p><strong>Default Address:</strong> {customerAddress}</p>
+                <p>
+                  <strong>Full Name:</strong> {homeownerName}
+                </p>
+                <p>
+                  <strong>Account Status:</strong> Verified Homeowner ✓
+                </p>
+                <p>
+                  <strong>Default Address:</strong> {customerAddress}
+                </p>
               </div>
             )}
 
-            {activeTab === 'addresses' && (
-              <div className="modal-field" style={{ maxWidth: '480px' }}>
+            {activeTab === "addresses" && (
+              <div className="modal-field" style={{ maxWidth: "480px" }}>
                 <label>Primary Service Address</label>
                 <input
                   type="text"
@@ -486,8 +477,8 @@ export default function HomeownerDashboard() {
               </div>
             )}
 
-            {activeTab === 'settings' && (
-              <div className="modal-field" style={{ maxWidth: '480px' }}>
+            {activeTab === "settings" && (
+              <div className="modal-field" style={{ maxWidth: "480px" }}>
                 <label>Display Name</label>
                 <input
                   type="text"
@@ -508,7 +499,7 @@ export default function HomeownerDashboard() {
               <div>
                 <h3>Book {bookingTech.full_name}</h3>
                 <p>
-                  {bookingTech.specialty} • {bookingTech.city} (Rs.{' '}
+                  {bookingTech.specialty} • {bookingTech.city} (Rs.{" "}
                   {Number(bookingTech.base_rate).toLocaleString()})
                 </p>
               </div>
@@ -521,7 +512,10 @@ export default function HomeownerDashboard() {
               </button>
             </div>
 
-            <form onSubmit={handleConfirmBooking} className="booking-modal-form">
+            <form
+              onSubmit={handleConfirmBooking}
+              className="booking-modal-form"
+            >
               <div className="modal-field">
                 <label>Your Name</label>
                 <input
@@ -594,7 +588,9 @@ export default function HomeownerDashboard() {
                 className="confirm-booking-btn"
                 disabled={submitting}
               >
-                {submitting ? 'Confirming Booking...' : 'Confirm & Send Booking Request'}
+                {submitting
+                  ? "Confirming Booking..."
+                  : "Confirm & Send Booking Request"}
               </button>
             </form>
           </div>

@@ -1,0 +1,86 @@
+/* Modular Service Requests Section & Filter Tabs */
+.requests-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.requests-filter-group {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  background-color: var(--bg-light);
+  padding: 0.35rem;
+  border-radius: 0.65rem;
+  border: 1px solid var(--border-color);
+}
+
+.request-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: transparent;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 0.45rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.request-filter-btn:hover {
+  color: var(--text-dark);
+}
+
+.request-filter-btn.active {
+  background-color: #ffffff;
+  color: var(--primary-blue);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+
+.request-filter-count {
+  background-color: var(--bg-light);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+}
+
+.request-filter-btn.active .request-filter-count {
+  background-color: #eff6ff;
+  color: var(--primary-blue);
+}
+
+.booking-badge.completed {
+  background-color: #eff6ff;
+  color: var(--primary-blue);
+}
+
+.booking-badge.cancelled {
+  background-color: #fef2f2;
+  color: #dc2626;
+}
+
+.active-booking-card.completed-card {
+  border-left-color: var(--primary-blue);
+}
+
+.requests-empty-card {
+  background-color: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: 1rem;
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+}
+
+.requests-empty-card p {
+  color: var(--text-muted);
+  margin: 0 0 1rem 0;
+}
