@@ -1,15 +1,27 @@
 import { useState, useEffect } from 'react';
 import DashboardNavbar from '../components/DashboardNavbar';
+import ServiceCategoryGrid from '../components/ServiceCategoryGrid';
 import Footer from '../components/Footer';
 import TechnicianMap from '../components/TechnicianMap';
 import { supabase } from '../services/supabaseClient';
 import {
-  MapPin, CheckCircle, Search,
-  Star, Shield, Crosshair, X, CreditCard
+  MapPin,
+  CheckCircle,
+  Search,
+  Star,
+  Shield,
+  Crosshair,
+  X,
+  CreditCard,
+  ArrowLeft,
 } from 'lucide-react';
 import '../styles/HomeownerDashboard.css';
 
 export default function HomeownerDashboard() {
+  // Active Dashboard Tab ('services' is default on login)
+  const [activeTab, setActiveTab] = useState('services');
+  const [selectedServiceLabel, setSelectedServiceLabel] = useState('');
+
   const [technicians, setTechnicians] = useState([]);
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -29,7 +41,6 @@ export default function HomeownerDashboard() {
   const [timeSlot, setTimeSlot] = useState('09:00 AM - 11:00 AM');
   const [customerAddress, setCustomerAddress] = useState('No. 42, Flower Road, Colombo 07');
   const [customerCoords, setCustomerCoords] = useState({ lat: 6.9125, lng: 79.8608 });
-  const [gpsStatus, setGpsStatus] = useState('Default Colombo 07 GPS ready');
   const [submitting, setSubmitting] = useState(false);
 
   // Reload bookings after creating or paying for a booking
@@ -73,6 +84,14 @@ export default function HomeownerDashboard() {
     };
   }, []);
 
+  // When a service icon is clicked from the Services tab
+  const handleSelectServiceCategory = (service) => {
+    setSearchQuery(service.filterValue);
+    setSelectedServiceLabel(service.filterValue ? service.label : '');
+    setSelectedTech(null);
+    setActiveTab('map');
+  };
+
   // Filter technicians by service specialty or city
   const filteredTechnicians = technicians.filter((tech) => {
     const matchesService =
@@ -90,19 +109,17 @@ export default function HomeownerDashboard() {
   // Detect Homeowner Live GPS Location
   const handleDetectGPS = () => {
     if (!navigator.geolocation) {
-      setGpsStatus('GPS not supported on this browser');
+      alert('GPS not supported on this browser');
       return;
     }
-    setGpsStatus('Detecting current GPS coordinates...');
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         const lat = Number(pos.coords.latitude.toFixed(6));
         const lng = Number(pos.coords.longitude.toFixed(6));
         setCustomerCoords({ lat, lng });
-        setGpsStatus(`Live GPS Captured (${lat}, ${lng})`);
       },
       () => {
-        setGpsStatus('GPS permission denied — using Colombo 07 coordinates');
+        alert('GPS permission denied — using Colombo 07 coordinates');
       }
     );
   };
@@ -145,7 +162,8 @@ export default function HomeownerDashboard() {
     }
 
     setBookingTech(null);
-    loadBookings();
+    await loadBookings();
+    setActiveTab('requests');
   };
 
   // Simulate payment update in Supabase
@@ -162,84 +180,42 @@ export default function HomeownerDashboard() {
 
   return (
     <div className="dashboard-page">
-      <DashboardNavbar />
+      <DashboardNavbar
+        activeTab={activeTab}
+        onTabChange={(tab) => setActiveTab(tab)}
+        bookingCount={bookings.length}
+        userName={homeownerName}
+      />
 
       <div className="dashboard-container">
-        {/* Welcome & Filter Dropdown Section */}
-        <div className="welcome-section">
-          <div className="welcome-header">
-            <div>
-              <div className="location-pill">
-                <MapPin size={14} />
-                <span>
-                  GPS Status: <strong>{gpsStatus}</strong>
-                </span>
-              </div>
-              <h1 className="welcome-title">Hello, {homeownerName}!</h1>
-              <p className="welcome-subtitle">
-                Locate verified technicians on the live map and book instantly.
-              </p>
-            </div>
+        {/* TAB 1: SERVICES (Default View on Login) */}
+        {activeTab === 'services' && (
+          <>
+            <div className="welcome-section">
+              <div className="welcome-header">
+                <div>
+                  <h1 className="welcome-title">Hello, {homeownerName}!</h1>
+                  <p className="welcome-subtitle">
+                    Choose a service below to locate verified technicians on the live map and book instantly.
+                  </p>
+                </div>
 
-            <div className="status-badge">
-              <Shield size={20} color="#15803d" />
-              <div>
-                <span className="status-label">ACCOUNT STATUS</span>
-                <span className="status-val">Verified Homeowner ✓</span>
+                <div className="status-badge">
+                  <Shield size={20} color="#15803d" />
+                  <div>
+                    <span className="status-label">ACCOUNT STATUS</span>
+                    <span className="status-val">Verified Homeowner ✓</span>
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
 
-          <form
-            onSubmit={(e) => e.preventDefault()}
-            className="dashboard-search-box"
-          >
-            {/* Service Category Filter Dropdown */}
-            <div className="search-input">
-              <Search size={18} />
-              <select
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="dashboard-filter-select"
-              >
-                <option value="">All Service Categories</option>
-                <option value="Plumbing">Plumbing & Pipework</option>
-                <option value="Electrical">Electrical Wiring</option>
-                <option value="AC">AC & HVAC Repair</option>
-                <option value="Appliance">Appliance Repair</option>
-                <option value="Carpentry">Carpentry & Masonry</option>
-              </select>
-            </div>
+            <ServiceCategoryGrid onSelectCategory={handleSelectServiceCategory} />
+          </>
+        )}
 
-            {/* City / Area Filter Dropdown */}
-            <div className="location-input">
-              <MapPin size={18} />
-              <select
-                value={locationQuery}
-                onChange={(e) => setLocationQuery(e.target.value)}
-                className="dashboard-filter-select"
-              >
-                <option value="">All Cities (Sri Lanka)</option>
-                <option value="Colombo">Colombo</option>
-                <option value="Nugegoda">Nugegoda</option>
-                <option value="Dehiwala">Dehiwala</option>
-                <option value="Rajagiriya">Rajagiriya</option>
-                <option value="Battaramulla">Battaramulla</option>
-              </select>
-            </div>
-
-            <button
-              type="button"
-              className="find-tech-btn"
-              onClick={handleDetectGPS}
-            >
-              Use My Live GPS
-            </button>
-          </form>
-        </div>
-
-        {/* Live Bookings Section (From Supabase) */}
-        {bookings.length > 0 && (
+        {/* TAB 2: MY SERVICE REQUESTS */}
+        {activeTab === 'requests' && (
           <div className="dashboard-section">
             <div className="section-header">
               <div>
@@ -248,123 +224,280 @@ export default function HomeownerDashboard() {
               </div>
             </div>
 
-            <div className="bookings-stack">
-              {bookings.map((b) => (
-                <div key={b.id} className="active-booking-card">
-                  <div className="active-booking-info">
-                    <span className="booking-badge">{b.status}</span>
-                    <span className="service-tag">
-                      • {b.service_category} ({b.booking_date} | {b.time_slot})
-                    </span>
-                    <h3>Technician: {b.technician_name}</h3>
-                    <p>
-                      <strong>Issue:</strong> {b.issue_description} —{' '}
-                      <strong>Address:</strong> {b.customer_address}
-                    </p>
-                    <p style={{ marginTop: '0.35rem', fontSize: '0.85rem' }}>
-                      Estimated Fee: <strong>Rs. {Number(b.estimated_amount).toLocaleString()}</strong>{' '}
-                      | Payment:{' '}
-                      <strong style={{ color: b.payment_status === 'paid_simulated' ? '#15803d' : '#b45309' }}>
-                        {b.payment_status === 'paid_simulated' ? 'Paid (Simulated) ✓' : 'Unpaid'}
-                      </strong>
-                    </p>
-                  </div>
+            {bookings.length === 0 ? (
+              <div className="services-grid-wrapper" style={{ textAlign: 'center' }}>
+                <p style={{ color: 'var(--text-muted)', marginBottom: '1rem' }}>
+                  You don&apos;t have any service requests yet.
+                </p>
+                <button
+                  type="button"
+                  className="find-tech-btn"
+                  onClick={() => setActiveTab('services')}
+                >
+                  Browse Services
+                </button>
+              </div>
+            ) : (
+              <div className="bookings-stack">
+                {bookings.map((b) => (
+                  <div key={b.id} className="active-booking-card">
+                    <div className="active-booking-info">
+                      <span className="booking-badge">{b.status}</span>
+                      <span className="service-tag">
+                        • {b.service_category} ({b.booking_date} | {b.time_slot})
+                      </span>
+                      <h3>Technician: {b.technician_name}</h3>
+                      <p>
+                        <strong>Issue:</strong> {b.issue_description} —{' '}
+                        <strong>Address:</strong> {b.customer_address}
+                      </p>
+                      <p style={{ marginTop: '0.35rem', fontSize: '0.85rem' }}>
+                        Estimated Fee: <strong>Rs. {Number(b.estimated_amount).toLocaleString()}</strong>{' '}
+                        | Payment:{' '}
+                        <strong style={{ color: b.payment_status === 'paid_simulated' ? '#15803d' : '#b45309' }}>
+                          {b.payment_status === 'paid_simulated' ? 'Paid (Simulated) ✓' : 'Unpaid'}
+                        </strong>
+                      </p>
+                    </div>
 
-                  <div className="active-booking-actions">
-                    {b.payment_status !== 'paid_simulated' && (
-                      <button
-                        type="button"
-                        className="book-now-btn"
-                        onClick={() => handleSimulatePayment(b.id)}
-                      >
-                        <CreditCard size={15} style={{ marginRight: '6px', verticalAlign: 'middle' }} />
-                        Pay Rs. {Number(b.estimated_amount).toLocaleString()}
-                      </button>
-                    )}
+                    <div className="active-booking-actions">
+                      {b.payment_status !== 'paid_simulated' && (
+                        <button
+                          type="button"
+                          className="book-now-btn"
+                          onClick={() => handleSimulatePayment(b.id)}
+                        >
+                          <CreditCard size={15} style={{ marginRight: '6px', verticalAlign: 'middle' }} />
+                          Pay Rs. {Number(b.estimated_amount).toLocaleString()}
+                        </button>
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
 
-        {/* Live GPS Map Section */}
-        <div className="dashboard-section">
-          <div className="section-header">
-            <div>
-              <span className="sub-title">LIVE TECHNICIAN RADAR</span>
-              <h2>Nearby Technicians on Map ({filteredTechnicians.length})</h2>
-            </div>
-          </div>
-
-          <TechnicianMap
-            technicians={filteredTechnicians}
-            selectedTech={selectedTech}
-            onSelectTech={(tech) => setSelectedTech(tech)}
-            onBookTech={(tech) => openBookingModal(tech)}
-          />
-        </div>
-
-        {/* Technicians Directory Cards */}
-        <div className="dashboard-section">
-          <div className="section-header">
-            <div>
-              <span className="sub-title">VERIFIED PROFESSIONALS</span>
-              <h2>Select & Book a Technician</h2>
-            </div>
-          </div>
-
-          {loading ? (
-            <p>Loading verified technicians from database...</p>
-          ) : (
-            <div className="technicians-grid">
-              {filteredTechnicians.map((tech) => (
-                <div
-                  key={tech.id}
-                  className={`technician-card ${selectedTech?.id === tech.id ? 'selected-tech-card' : ''}`}
-                  onClick={() => setSelectedTech(tech)}
+        {/* TAB 3: TECHNICIANS ON MAP & DIRECTORY */}
+        {activeTab === 'map' && (
+          <>
+            <div className="welcome-section" style={{ padding: '1.25rem 1.5rem', marginBottom: '1.75rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.75rem' }}>
+                <button
+                  type="button"
+                  className="logout-btn"
+                  onClick={() => setActiveTab('services')}
                 >
-                  <div className="tech-header">
-                    <div className="tech-details">
-                      <h4>{tech.full_name}</h4>
-                      <p className="tech-role">{tech.specialty}</p>
-                    </div>
-                    <div className="tech-rating">
-                      <Star size={14} fill="#fbbf24" color="#fbbf24" />
-                      <span>{tech.rating}</span>
-                    </div>
-                  </div>
-                  <div className="tech-meta">
-                    <span>
-                      <MapPin size={14} /> {tech.city}
-                    </span>
-                    <span>
-                      <CheckCircle size={14} color="#15803d" /> NIC Verified
-                    </span>
-                  </div>
-                  <div className="tech-footer">
-                    <div>
-                      <span className="price-label">Starting visit fee</span>
-                      <span className="price-value">
-                        Rs. {Number(tech.base_rate).toLocaleString()}
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      className="book-now-btn"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        openBookingModal(tech);
-                      }}
-                    >
-                      Book Now
-                    </button>
-                  </div>
+                  <ArrowLeft size={16} /> Back to All Services
+                </button>
+
+                {selectedServiceLabel && (
+                  <span className="booking-badge" style={{ marginBottom: 0 }}>
+                    Showing: {selectedServiceLabel}
+                  </span>
+                )}
+              </div>
+
+              <form
+                onSubmit={(e) => e.preventDefault()}
+                className="dashboard-search-box"
+              >
+                <div className="search-input">
+                  <Search size={18} />
+                  <select
+                    value={searchQuery}
+                    onChange={(e) => {
+                      setSearchQuery(e.target.value);
+                      setSelectedServiceLabel('');
+                    }}
+                    className="dashboard-filter-select"
+                  >
+                    <option value="">All Service Categories</option>
+                    <option value="Plumber">Plumbing & Pipework</option>
+                    <option value="Electrician">Electrical Wiring</option>
+                    <option value="AC">AC & HVAC Repair</option>
+                    <option value="Carpenter">Carpentry & Masonry</option>
+                    <option value="Masonry">Masonry</option>
+                    <option value="Tile">Tile</option>
+                    <option value="Painter">Painters</option>
+                    <option value="CCTV">CCTV</option>
+                  </select>
                 </div>
-              ))}
+
+                <div className="location-input">
+                  <MapPin size={18} />
+                  <select
+                    value={locationQuery}
+                    onChange={(e) => setLocationQuery(e.target.value)}
+                    className="dashboard-filter-select"
+                  >
+                    <option value="">All Cities (Sri Lanka)</option>
+                    <option value="Colombo">Colombo</option>
+                    <option value="Nugegoda">Nugegoda</option>
+                    <option value="Dehiwala">Dehiwala</option>
+                    <option value="Maharagama">Maharagama</option>
+                    <option value="Rajagiriya">Rajagiriya</option>
+                    <option value="Battaramulla">Battaramulla</option>
+                  </select>
+                </div>
+
+                <button
+                  type="button"
+                  className="find-tech-btn"
+                  onClick={handleDetectGPS}
+                >
+                  Use My Live GPS
+                </button>
+              </form>
             </div>
-          )}
-        </div>
+
+            {/* Live GPS Map Section */}
+            <div className="dashboard-section">
+              <div className="section-header">
+                <div>
+                  <span className="sub-title">LIVE TECHNICIAN RADAR</span>
+                  <h2>Nearby Technicians on Map ({filteredTechnicians.length})</h2>
+                </div>
+              </div>
+
+              <TechnicianMap
+                technicians={filteredTechnicians}
+                selectedTech={selectedTech}
+                onSelectTech={(tech) => setSelectedTech(tech)}
+                onBookTech={(tech) => openBookingModal(tech)}
+              />
+            </div>
+
+            {/* Technicians Directory Cards */}
+            <div className="dashboard-section">
+              <div className="section-header">
+                <div>
+                  <span className="sub-title">VERIFIED PROFESSIONALS</span>
+                  <h2>Select & Book a Technician</h2>
+                </div>
+              </div>
+
+              {loading ? (
+                <p>Loading verified technicians from database...</p>
+              ) : filteredTechnicians.length === 0 ? (
+                <div className="services-grid-wrapper" style={{ textAlign: 'center' }}>
+                  <p style={{ color: 'var(--text-muted)', marginBottom: '1rem' }}>
+                    No verified technicians found for this filter yet.
+                  </p>
+                  <button
+                    type="button"
+                    className="find-tech-btn"
+                    onClick={() => {
+                      setSearchQuery('');
+                      setLocationQuery('');
+                      setSelectedServiceLabel('');
+                    }}
+                  >
+                    Show All Technicians
+                  </button>
+                </div>
+              ) : (
+                <div className="technicians-grid">
+                  {filteredTechnicians.map((tech) => (
+                    <div
+                      key={tech.id}
+                      className={`technician-card ${selectedTech?.id === tech.id ? 'selected-tech-card' : ''}`}
+                      onClick={() => setSelectedTech(tech)}
+                    >
+                      <div className="tech-header">
+                        <div className="tech-details">
+                          <h4>{tech.full_name}</h4>
+                          <p className="tech-role">{tech.specialty}</p>
+                        </div>
+                        <div className="tech-rating">
+                          <Star size={14} fill="#fbbf24" color="#fbbf24" />
+                          <span>{tech.rating}</span>
+                        </div>
+                      </div>
+                      <div className="tech-meta">
+                        <span>
+                          <MapPin size={14} /> {tech.city}
+                        </span>
+                        <span>
+                          <CheckCircle size={14} color="#15803d" /> NIC Verified
+                        </span>
+                      </div>
+                      <div className="tech-footer">
+                        <div>
+                          <span className="price-label">Starting visit fee</span>
+                          <span className="price-value">
+                            Rs. {Number(tech.base_rate).toLocaleString()}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          className="book-now-btn"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            openBookingModal(tech);
+                          }}
+                        >
+                          Book Now
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </>
+        )}
+
+        {/* PROFILE DROPDOWN VIEWS */}
+        {(activeTab === 'profile' || activeTab === 'addresses' || activeTab === 'settings') && (
+          <div className="services-grid-wrapper">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
+              <h2 style={{ margin: 0 }}>
+                {activeTab === 'profile' && 'My Profile'}
+                {activeTab === 'addresses' && 'Saved Service Addresses'}
+                {activeTab === 'settings' && 'Account Settings'}
+              </h2>
+              <button
+                type="button"
+                className="logout-btn"
+                onClick={() => setActiveTab('services')}
+              >
+                <ArrowLeft size={16} /> Back to Services
+              </button>
+            </div>
+
+            {activeTab === 'profile' && (
+              <div>
+                <p><strong>Full Name:</strong> {homeownerName}</p>
+                <p><strong>Account Status:</strong> Verified Homeowner ✓</p>
+                <p><strong>Default Address:</strong> {customerAddress}</p>
+              </div>
+            )}
+
+            {activeTab === 'addresses' && (
+              <div className="modal-field" style={{ maxWidth: '480px' }}>
+                <label>Primary Service Address</label>
+                <input
+                  type="text"
+                  value={customerAddress}
+                  onChange={(e) => setCustomerAddress(e.target.value)}
+                />
+              </div>
+            )}
+
+            {activeTab === 'settings' && (
+              <div className="modal-field" style={{ maxWidth: '480px' }}>
+                <label>Display Name</label>
+                <input
+                  type="text"
+                  value={homeownerName}
+                  onChange={(e) => setHomeownerName(e.target.value)}
+                />
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* GPS Booking Modal */}

@@ -1,0 +1,101 @@
+/* Modular Service Category Icon Grid */
+.services-grid-wrapper {
+  background-color: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: 1rem;
+  padding: 2rem 1.5rem;
+}
+
+.services-grid-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.services-grid-eyebrow {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--primary-blue);
+  text-transform: uppercase;
+  margin-bottom: 0.35rem;
+}
+
+.services-grid-header h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  color: var(--text-dark);
+}
+
+.services-grid-header p {
+  margin: 0.4rem 0 0 0;
+  font-size: 0.95rem;
+  color: var(--text-muted);
+}
+
+.services-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 1.25rem 0.9rem;
+}
+
+.service-icon-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.65rem;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 0.75rem;
+  padding: 1rem 0.5rem;
+  cursor: pointer;
+  text-align: center;
+  transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.service-icon-card:hover {
+  background-color: var(--bg-light);
+  border-color: var(--border-color);
+  transform: translateY(-3px);
+}
+
+.service-icon-circle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 0.85rem;
+  background-color: var(--bg-light);
+  color: var(--text-dark);
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.service-icon-card:hover .service-icon-circle {
+  background-color: var(--primary-blue);
+  color: #ffffff;
+}
+
+.service-icon-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-dark);
+  line-height: 1.25;
+}
+
+@media (max-width: 640px) {
+  .services-icon-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem 0.5rem;
+  }
+
+  .service-icon-circle {
+    width: 48px;
+    height: 48px;
+  }
+
+  .service-icon-label {
+    font-size: 0.75rem;
+  }
+}
