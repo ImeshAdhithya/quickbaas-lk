@@ -15,7 +15,6 @@ const Home = () => {
         <Categories />
         <HowItWorks />
         <Features />
-        <Features />
       </main>
       <Footer />
     </div>
