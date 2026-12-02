@@ -1,5 +1,15 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { Wrench, Zap, Snowflake, Hammer, Paintbrush, Home, Sparkles, LayoutGrid } from 'lucide-react';
+import {
+  Wrench,
+  Zap,
+  Snowflake,
+  Hammer,
+  Paintbrush,
+  Home,
+  Sparkles,
+  LayoutGrid,
+  ArrowRight,
+} from 'lucide-react';
 
 const categoriesData = [
   { icon: Wrench, title: 'Plumber', desc: 'Leaks, pipes & fittings' },
@@ -19,11 +29,11 @@ const Categories = () => {
     <section className="categories-section" id="services">
       <div className="section-header">
         <div>
-          <span className="sub-title">CATEGORIES</span>
+          <span className="sub-title sub-title-line-right">CATEGORIES</span>
           <h2>Explore Professional Services</h2>
         </div>
         <Link to="/login" className="view-all">
-          View all categories &gt;
+          View all categories <ArrowRight size={16} />
         </Link>
       </div>
 
