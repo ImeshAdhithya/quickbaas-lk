@@ -2,7 +2,7 @@ import Navbar from '../components/Navbar';
 import Hero from '../components/Hero';
 import Categories from '../components/Categories';
 import HowItWorks from '../components/HowItWorks';
-import Features from '../components/Features';
+import CtaBanner from '../components/CtaBanner';
 import Footer from '../components/Footer';
 import '../styles/Home.css';
 
@@ -14,7 +14,7 @@ const Home = () => {
         <Hero />
         <Categories />
         <HowItWorks />
-        <Features />
+        <CtaBanner />
       </main>
       <Footer />
     </div>
