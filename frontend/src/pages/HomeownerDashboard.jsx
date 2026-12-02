@@ -5,6 +5,7 @@ import {
   MapPin, CheckCircle, Search, 
   MessageSquare, ExternalLink, Star, Shield, Clock
 } from 'lucide-react';
+import '../styles/HomeownerDashboard.css';
 
 export default function HomeownerDashboard() {
   const navigate = useNavigate();
