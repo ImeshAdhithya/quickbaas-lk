@@ -1,0 +1,104 @@
+import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
+import L from 'leaflet';
+import { useEffect } from 'react';
+import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
+import markerIcon from 'leaflet/dist/images/marker-icon.png';
+import markerShadow from 'leaflet/dist/images/marker-shadow.png';
+
+// Fix default Leaflet marker icons in Vite builds
+delete L.Icon.Default.prototype._getIconUrl;
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl: markerIcon2x,
+  iconUrl: markerIcon,
+  shadowUrl: markerShadow,
+});
+
+function RecenterMap({ center }) {
+  const map = useMap();
+  useEffect(() => {
+    if (center) {
+      map.setView(center, 12);
+    }
+  }, [center, map]);
+  return null;
+}
+
+export default function TechnicianMap({
+  technicians = [],
+  selectedTech,
+  onSelectTech,
+  onBookTech,
+}) {
+  const defaultCenter = [6.9022, 79.8612]; // Colombo area center
+  const mapCenter = selectedTech
+    ? [selectedTech.latitude, selectedTech.longitude]
+    : defaultCenter;
+
+  return (
+    <div
+      style={{
+        height: '360px',
+        width: '100%',
+        borderRadius: '12px',
+        overflow: 'hidden',
+        border: '1px solid var(--border-color, #e2e8f0)',
+      }}
+    >
+      <MapContainer
+        center={mapCenter}
+        zoom={12}
+        style={{ height: '100%', width: '100%' }}
+      >
+        <TileLayer
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        />
+        <RecenterMap center={mapCenter} />
+
+        {technicians.map((tech) => (
+          <Marker
+            key={tech.id}
+            position={[tech.latitude, tech.longitude]}
+            eventHandlers={{
+              click: () => onSelectTech && onSelectTech(tech),
+            }}
+          >
+            <Popup>
+              <div style={{ minWidth: '170px', lineHeight: 1.4 }}>
+                <strong>{tech.full_name}</strong>
+                <div style={{ fontSize: '0.85rem', color: '#475569' }}>
+                  {tech.specialty} • ★ {tech.rating}
+                </div>
+                <div style={{ fontSize: '0.82rem', marginTop: '4px' }}>
+                  📍 {tech.city}
+                </div>
+                <div style={{ fontWeight: 600, marginTop: '4px' }}>
+                  Rs. {Number(tech.base_rate).toLocaleString()} / visit
+                </div>
+                {onBookTech && (
+                  <button
+                    type="button"
+                    onClick={() => onBookTech(tech)}
+                    style={{
+                      marginTop: '8px',
+                      width: '100%',
+                      padding: '6px 10px',
+                      backgroundColor: 'var(--primary-blue, #2563eb)',
+                      color: '#fff',
+                      border: 'none',
+                      borderRadius: '6px',
+                      cursor: 'pointer',
+                      fontWeight: 600,
+                    }}
+                  >
+                    Book Now
+                  </button>
+                )}
+              </div>
+            </Popup>
+          </Marker>
+        ))}
+      </MapContainer>
+    </div>
+  );
+}
