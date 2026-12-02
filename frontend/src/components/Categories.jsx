@@ -1,3 +1,4 @@
+import { Link, useNavigate } from 'react-router-dom';
 import { Wrench, Zap, Snowflake, Hammer, Paintbrush, Home, Sparkles, LayoutGrid } from 'lucide-react';
 
 const categoriesData = [
@@ -12,6 +13,8 @@ const categoriesData = [
 ];
 
 const Categories = () => {
+  const navigate = useNavigate();
+
   return (
     <section className="categories-section" id="services">
       <div className="section-header">
@@ -19,14 +22,25 @@ const Categories = () => {
           <span className="sub-title">CATEGORIES</span>
           <h2>Explore Professional Services</h2>
         </div>
-        <a href="#all" className="view-all">View all categories &gt;</a>
+        <Link to="/login" className="view-all">
+          View all categories &gt;
+        </Link>
       </div>
 
       <div className="categories-grid">
         {categoriesData.map((cat, index) => {
           const IconComponent = cat.icon;
           return (
-            <div key={index} className="category-card">
+            <div
+              key={index}
+              className="category-card"
+              onClick={() => navigate('/login')}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') navigate('/login');
+              }}
+            >
               <div className="icon-wrapper">
                 <IconComponent size={24} />
               </div>
