@@ -1,34 +1,84 @@
-/* DashboardNavbar Specific Tabs & Profile Dropdown Styles */
-.dashboard-tabs {
+/* DashboardNavbar: Wide Edge Alignment (Logo Left, Tabs Center, Profile Right) */
+.dashboard-page .navbar-container {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: linear-gradient(90deg, #ffffff 38%, #eff5ff 72%, #e4eeff 100%);
+  border-bottom: 1px solid rgba(219, 234, 254, 0.7);
+  padding-left: 3%;
+  padding-right: 3%;
+  max-width: 100%;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: stretch;
+}
+
+.dashboard-page .navbar-container > :first-child {
+  justify-self: start;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+}
+
+.dashboard-page .nav-logo {
+  height: 58px;
+  width: auto;
+  display: block;
+  transform: scale(2.5);
+  transform-origin: left center;
+  margin-left: 0;
+}
+
+/* Center Dashboard Navigation Tabs with Smooth Bottom Indicator */
+.dashboard-tabs {
+  justify-self: center;
+  display: flex;
+  align-items: stretch;
+  gap: 1.5rem;
 }
 
 .dashboard-tab-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
+  height: 100%;
   background: transparent;
   border: none;
-  border-bottom: 2px solid transparent;
-  padding: 0.65rem 1rem;
+  padding: 0 0.35rem;
   font-size: 0.95rem;
   font-weight: 500;
   color: var(--text-muted);
   cursor: pointer;
-  transition: color 0.2s ease, border-color 0.2s ease;
+  transition: color 0.25s ease;
   white-space: nowrap;
 }
 
+.dashboard-tab-btn::after {
+  content: '';
+  position: absolute;
+  left: -8px;
+  right: -8px;
+  bottom: -1px;
+  height: 3.5px;
+  background-color: var(--primary-blue);
+  border-radius: 3px 3px 0 0;
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
 .dashboard-tab-btn:hover {
-  color: var(--text-dark);
+  color: var(--primary-blue);
 }
 
 .dashboard-tab-btn.active {
   color: var(--primary-blue);
   font-weight: 600;
-  border-bottom-color: var(--primary-blue);
+}
+
+.dashboard-tab-btn.active::after {
+  transform: scaleX(1);
 }
 
 .tab-count-badge {
@@ -42,6 +92,12 @@
 }
 
 /* Profile Icon & Right-Aligned Dropdown */
+.dashboard-page .nav-actions {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+}
+
 .profile-menu-wrapper {
   position: relative;
 }
@@ -135,8 +191,13 @@
 }
 
 @media (max-width: 768px) {
+  .dashboard-page .navbar-container {
+    display: flex;
+    justify-content: space-between;
+  }
+
   .dashboard-tabs {
-    gap: 0.25rem;
+    gap: 0.5rem;
     overflow-x: auto;
   }
 
