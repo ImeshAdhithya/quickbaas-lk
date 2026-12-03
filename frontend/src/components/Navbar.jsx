@@ -1,11 +1,13 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { User } from 'lucide-react';
+import { User, Menu, X } from 'lucide-react';
 
 const Navbar = () => {
   const [activeNav, setActiveNav] = useState('');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const isClickScrolling = useRef(false);
   const scrollTimeout = useRef(null);
+  const navRef = useRef(null);
 
   useEffect(() => {
     const sectionIds = ['services', 'how-it-works', 'about'];
@@ -51,9 +53,34 @@ const Navbar = () => {
     };
   }, []);
 
+  // Close mobile menu when clicking outside or resizing to desktop
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+
+    const handleOutsideClick = (event) => {
+      if (navRef.current && !navRef.current.contains(event.target)) {
+        setMobileMenuOpen(false);
+      }
+    };
+
+    const handleResize = () => {
+      if (window.innerWidth > 768) {
+        setMobileMenuOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleOutsideClick);
+    window.addEventListener('resize', handleResize);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      window.removeEventListener('resize', handleResize);
+    };
+  }, [mobileMenuOpen]);
+
   const handleNavClick = (sectionId) => {
     isClickScrolling.current = true;
     setActiveNav(sectionId);
+    setMobileMenuOpen(false);
 
     if (scrollTimeout.current) clearTimeout(scrollTimeout.current);
     scrollTimeout.current = setTimeout(() => {
@@ -62,7 +89,7 @@ const Navbar = () => {
   };
 
   return (
-    <header className="navbar-container">
+    <header ref={navRef} className="navbar-container">
       <div className="logo">
         <Link
           to="/"
@@ -75,6 +102,18 @@ const Navbar = () => {
         </Link>
       </div>
 
+      {/* Mobile Three-Line Hamburger Toggle Button */}
+      <button
+        type="button"
+        className="mobile-menu-toggle"
+        onClick={() => setMobileMenuOpen((prev) => !prev)}
+        aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+        aria-expanded={mobileMenuOpen}
+      >
+        {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+      </button>
+
+      {/* Desktop Inline Navigation */}
       <nav className="nav-links">
         <a
           href="#services"
@@ -110,6 +149,65 @@ const Navbar = () => {
           Join as technician <User size={16} />
         </Link>
       </div>
+
+      {/* Expandable Mobile Dropdown Drawer */}
+      {mobileMenuOpen && (
+        <div className="mobile-nav-drawer">
+          <nav className="mobile-drawer-links">
+            <a
+              href="#services"
+              className={activeNav === 'services' ? 'active' : ''}
+              onClick={() => handleNavClick('services')}
+            >
+              Explore Services
+            </a>
+            <a
+              href="#how-it-works"
+              className={activeNav === 'how-it-works' ? 'active' : ''}
+              onClick={() => handleNavClick('how-it-works')}
+            >
+              How it Works
+            </a>
+            <a
+              href="#about"
+              className={activeNav === 'about' ? 'active' : ''}
+              onClick={() => handleNavClick('about')}
+            >
+              About
+            </a>
+          </nav>
+
+          <div className="mobile-drawer-divider" />
+
+          <div className="mobile-drawer-actions">
+            <div className="mobile-drawer-top-row">
+              <button
+                type="button"
+                className="lang-btn mobile-lang-btn"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                EN
+              </button>
+
+              <Link
+                to="/login"
+                className="login-btn mobile-login-btn"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                Log in
+              </Link>
+            </div>
+
+            <Link
+              to="/register-technician"
+              className="join-btn mobile-join-btn"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              Join as technician <User size={16} />
+            </Link>
+          </div>
+        </div>
+      )}
     </header>
   );
 };

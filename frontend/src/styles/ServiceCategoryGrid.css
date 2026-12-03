@@ -141,17 +141,34 @@
   }
 }
 
+@media (max-width: 900px) {
+  .services-icon-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 768px) {
+  .services-grid-wrapper {
+    padding: 1.25rem 1rem;
+  }
+
   .services-icon-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.6rem;
+    gap: 0.55rem;
   }
 
   .service-icon-card {
-    min-height: 76px;
+    min-height: 74px;
+    padding: 0.65rem 0.35rem;
   }
 
   .service-icon-label {
-    font-size: 0.72rem;
+    font-size: 0.7rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .services-icon-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

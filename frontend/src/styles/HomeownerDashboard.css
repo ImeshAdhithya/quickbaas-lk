@@ -10,6 +10,7 @@
   flex: 1;
   display: flex;
   width: 100%;
+  padding-top: 70px;
   position: relative;
 }
 
@@ -17,6 +18,7 @@
   position: fixed;
   top: 70px;
   left: 0;
+  bottom: 0;
   height: calc(100vh - 70px);
   width: 245px;
   z-index: 1050;
@@ -915,6 +917,7 @@
   justify-content: center;
   z-index: 1200;
   padding: 1rem;
+  overflow-y: auto;
 }
 
 .booking-modal-card {
@@ -922,6 +925,8 @@
   border-radius: 1rem;
   width: 100%;
   max-width: 480px;
+  max-height: 90vh;
+  overflow-y: auto;
   padding: 1.5rem;
   box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
 }
@@ -991,6 +996,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
   background: #eff6ff;
   padding: 0.5rem 0.75rem;
   border-radius: 0.5rem;
@@ -1042,10 +1049,11 @@
 
 @media (max-width: 960px) {
   .dashboard-page .footer-top {
-    grid-template-columns: 1fr;
-    justify-items: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
     text-align: center;
-    gap: 1.5rem;
+    gap: 1.25rem;
   }
 
   .dashboard-page .footer-brand {
@@ -1062,13 +1070,34 @@
   }
 
   .dashboard-page .footer-socials {
-    justify-self: center;
+    justify-content: center;
   }
 }
 
 @media (max-width: 768px) {
+  .dashboard-shell {
+    padding-top: 108px;
+  }
+
+  .dashboard-sidebar {
+    top: 108px;
+    height: calc(100vh - 108px);
+    padding: 1.5rem 0.75rem 1.25rem;
+  }
+
+  .dashboard-shell.sidebar-collapsed .dashboard-sidebar {
+    width: 56px;
+    padding: 1.5rem 0.4rem 1.25rem;
+  }
+
+  .dashboard-main-workspace,
+  .dashboard-shell.sidebar-collapsed .dashboard-main-workspace {
+    margin-left: 56px;
+  }
+
   .dashboard-container {
-    padding: 1.25rem 1rem 2rem 1rem;
+    padding: 1rem 0.85rem 1.75rem 0.85rem;
+    gap: 1rem;
   }
 
   .dashboard-page .footer-inner {
@@ -1078,7 +1107,16 @@
   .dashboard-hero-banner {
     flex-direction: column;
     align-items: flex-start;
-    padding: 1.5rem;
+    padding: 1.35rem 1.15rem;
+    gap: 1.1rem;
+  }
+
+  .welcome-title {
+    font-size: 1.45rem;
+  }
+
+  .welcome-subtitle {
+    font-size: 0.88rem;
   }
 
   .dashboard-hero-right {
@@ -1088,9 +1126,58 @@
 
   .hero-handwritten-tagline {
     text-align: left;
+    font-size: 0.95rem;
+  }
+
+  .hero-house-graphic {
+    width: 76px;
+    height: 76px;
   }
 
   .dashboard-kpi-grid {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .recent-activity-card,
+  .dashboard-support-card {
+    padding: 1.15rem;
+  }
+
+  .recent-activity-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .recent-item-right {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .dashboard-support-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .support-card-badge {
+    width: 64px;
+    height: 64px;
+  }
+
+  .search-input,
+  .location-input {
+    min-width: 100%;
+  }
+
+  .find-tech-btn {
+    width: 100%;
+  }
+
+  .technicians-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .modal-row {
     grid-template-columns: 1fr;
   }
 }
