@@ -1,0 +1,229 @@
+/* QuickBaas.lk Dark Marketplace Footer */
+.qb-footer {
+  width: 100%;
+  margin-top: auto;
+  background-color: #1c2430;
+  color: #e2e8f0;
+  box-sizing: border-box;
+}
+
+.qb-footer-main {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 3.25rem 2rem 2.75rem 2rem;
+  box-sizing: border-box;
+}
+
+.qb-footer-grid {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr 1fr 1fr 1.15fr;
+  gap: 2.25rem;
+  align-items: start;
+}
+
+/* Brand Column */
+.qb-footer-brand-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-right: 1rem;
+}
+
+.qb-footer-logo-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-decoration: none;
+  margin-bottom: 1rem;
+}
+
+.qb-footer-logo {
+  height: 44px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.qb-footer-brand-name {
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: #38bdf8;
+  letter-spacing: -0.02em;
+}
+
+.qb-footer-brand-name span {
+  color: #4ade80;
+}
+
+.qb-footer-desc {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: #cbd5e1;
+  max-width: 290px;
+}
+
+/* Link Columns */
+.qb-footer-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.qb-footer-heading {
+  margin: 0 0 1.15rem 0;
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 0.01em;
+}
+
+.qb-footer-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.qb-footer-list li a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: #cbd5e1;
+  font-size: 0.9rem;
+  text-decoration: none;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.qb-footer-arrow {
+  color: #94a3b8;
+  flex-shrink: 0;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.qb-footer-list li a:hover {
+  color: #ffffff;
+  transform: translateX(3px);
+}
+
+.qb-footer-list li a:hover .qb-footer-arrow {
+  color: #38bdf8;
+}
+
+/* Connect With Us Column */
+.qb-footer-socials {
+  display: flex;
+  align-items: center;
+  gap: 1.15rem;
+  flex-wrap: wrap;
+}
+
+.qb-social-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  text-decoration: none;
+  color: #cbd5e1;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.qb-social-item:hover {
+  transform: translateY(-3px);
+  color: #ffffff;
+}
+
+.qb-social-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.qb-social-fb {
+  background-color: #1877f2;
+}
+
+.qb-social-yt {
+  background-color: #ff0000;
+}
+
+.qb-social-support {
+  background-color: #0ea5e9;
+}
+
+.qb-social-label {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: #cbd5e1;
+}
+
+/* Bottom Royal Blue Copyright Strip */
+.qb-footer-bottom-bar {
+  background-color: #1565d8;
+  padding: 0.85rem 1.5rem;
+  text-align: center;
+}
+
+.qb-footer-bottom-bar p {
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: #ffffff;
+}
+
+/* Tablet Responsive (<= 1080px) */
+@media (max-width: 1080px) {
+  .qb-footer-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem 1.5rem;
+  }
+
+  .qb-footer-brand-col {
+    grid-column: 1 / -1;
+    padding-right: 0;
+  }
+}
+
+/* Mobile Responsive (<= 768px) */
+@media (max-width: 768px) {
+  .qb-footer-main {
+    padding: 2.25rem 1.25rem 2rem 1.25rem;
+  }
+
+  .qb-footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.75rem 1.25rem;
+  }
+
+  .qb-footer-brand-col,
+  .qb-footer-connect-col {
+    grid-column: 1 / -1;
+  }
+
+  .qb-footer-logo {
+    height: 38px;
+  }
+
+  .qb-footer-brand-name {
+    font-size: 1.35rem;
+  }
+}
+
+/* Small Mobile (<= 480px) */
+@media (max-width: 480px) {
+  .qb-footer-grid {
+    grid-template-columns: 1fr;
+    gap: 1.65rem;
+  }
+
+  .qb-footer-bottom-bar p {
+    font-size: 0.8rem;
+  }
+}
