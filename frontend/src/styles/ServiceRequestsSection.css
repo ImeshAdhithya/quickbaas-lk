@@ -84,3 +84,25 @@
   color: var(--text-muted);
   margin: 0 0 1rem 0;
 }
+
+@media (max-width: 768px) {
+  .requests-header-row {
+    align-items: stretch;
+  }
+
+  .requests-filter-group {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .request-filter-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 0.45rem 0.65rem;
+    font-size: 0.8rem;
+  }
+
+  .requests-empty-card {
+    padding: 1.75rem 1rem;
+  }
+}

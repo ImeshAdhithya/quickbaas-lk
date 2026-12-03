@@ -1,7 +1,10 @@
-/* Dashboard Top Header: Logo Left, Search Center, Profile Right */
+/* Dashboard Top Header: Fixed Top Bar (Logo Left, Search Center, Profile Right) */
 .dashboard-page .navbar-container {
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
   z-index: 1100;
   height: 70px;
   background: linear-gradient(90deg, #ffffff 35%, #f3f7ff 70%, #e6effe 100%);
@@ -126,6 +129,7 @@
   top: calc(100% + 10px);
   right: 0;
   width: 240px;
+  max-width: calc(100vw - 2rem);
   background-color: #ffffff;
   border: 1px solid var(--border-color);
   border-radius: 0.75rem;
@@ -190,15 +194,47 @@
   background-color: #fef2f2;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 960px) {
   .dashboard-page .navbar-container {
-    grid-template-columns: auto 1fr auto;
-    padding-left: 1rem;
-    padding-right: 1rem;
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
   }
 
   .dashboard-page .nav-logo {
-    height: 44px;
+    height: 48px;
+    margin-left: 0.5rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboard-page .navbar-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: 108px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 1rem;
+    gap: 0.45rem;
+  }
+
+  .dashboard-page .nav-logo {
+    height: 42px;
     margin-left: 0;
+  }
+
+  .dashboard-topbar-search {
+    order: 3;
+    width: 100%;
+    padding: 0.42rem 0.75rem;
+  }
+
+  .profile-trigger-btn {
+    width: 38px;
+    height: 38px;
   }
 }
