@@ -1,24 +1,42 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Mail, Lock, Eye, EyeOff, AlertCircle, ShieldCheck } from 'lucide-react';
+import { supabase } from '../services/supabaseClient';
 import '../styles/Login.css';
 
 export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
   const navigate = useNavigate();
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-    if (email && password) {
-      setError(false);
-      navigate('/dashboard');
-    } else {
-      setError(true);
+    setError('');
+
+    if (!email.trim() || !password) {
+      setError('Please enter your email and password.');
+      return;
     }
+
+    setLoading(true);
+    const { data, error: loginError } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password,
+    });
+    setLoading(false);
+
+    if (loginError) {
+      setError('Incorrect email or password. Please try again.');
+      return;
+    }
+
+    // Technicians continue to onboarding, homeowners go to the dashboard
+    const role = data.user?.user_metadata?.role;
+    navigate(role === 'technician' ? '/register-technician' : '/dashboard');
   };
 
   return (
@@ -39,17 +57,17 @@ export default function Login() {
         {error && (
           <div className="login-error-alert">
             <AlertCircle size={16} />
-            <span>Incorrect email or password. Please try again.</span>
+            <span>{error}</span>
           </div>
         )}
 
         <form onSubmit={handleLogin}>
           <div className="form-group">
-            <label>Email or Phone Number</label>
+            <label>Email</label>
             <div className="input-with-icon">
               <Mail size={18} className="field-icon" />
               <input 
-                type="text" 
+                type="email" 
                 placeholder="support@quickbaas.lk" 
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -82,8 +100,8 @@ export default function Login() {
             </div>
           </div>
 
-          <button type="submit" className="login-submit-btn">
-            Log in →
+          <button type="submit" className="login-submit-btn" disabled={loading}>
+            {loading ? 'Logging in...' : 'Log in →'}
           </button>
         </form>
 

@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { User, MapPin, Settings, LogOut } from 'lucide-react';
 import '../styles/DashboardNavbar.css';
 
@@ -7,9 +7,9 @@ const DashboardNavbar = ({
   activeTab = 'services',
   onTabChange = () => {},
   bookingCount = 0,
-  userName = 'Imesh Perera',
+  userName = '',
+  onLogout = () => {},
 }) => {
-  const navigate = useNavigate();
   const [profileOpen, setProfileOpen] = useState(false);
   const dropdownRef = useRef(null);
 
@@ -79,7 +79,7 @@ const DashboardNavbar = ({
           {profileOpen && (
             <div className="profile-dropdown-menu">
               <div className="profile-dropdown-header">
-                <p className="profile-dropdown-name">{userName}</p>
+                <p className="profile-dropdown-name">{userName || 'Loading...'}</p>
                 <span className="profile-dropdown-role">Verified Homeowner ✓</span>
               </div>
 
@@ -121,7 +121,10 @@ const DashboardNavbar = ({
               <button
                 type="button"
                 className="profile-dropdown-item profile-dropdown-logout"
-                onClick={() => navigate('/')}
+                onClick={() => {
+                  setProfileOpen(false);
+                  onLogout();
+                }}
               >
                 <LogOut size={16} /> Log out
               </button>

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import DashboardNavbar from "../components/DashboardNavbar";
 import ServiceCategoryGrid from "../components/ServiceCategoryGrid";
 import Footer from "../components/Footer";
@@ -33,7 +34,11 @@ export default function HomeownerDashboard() {
 
   // Booking Modal & GPS States
   const [bookingTech, setBookingTech] = useState(null);
-  const [homeownerName, setHomeownerName] = useState("Imesh Perera");
+  const navigate = useNavigate();
+  const [homeownerName, setHomeownerName] = useState("");
+  const [homeownerEmail, setHomeownerEmail] = useState("");
+  const [homeownerPhone, setHomeownerPhone] = useState("");
+  const [nameSaved, setNameSaved] = useState(false);
   const [issueDescription, setIssueDescription] = useState("");
   const [bookingDate, setBookingDate] = useState(
     new Date().toISOString().split("T")[0],
@@ -57,6 +62,42 @@ export default function HomeownerDashboard() {
 
     if (!bookingError && bookingData) {
       setBookings(bookingData);
+    }
+  };
+
+  // Get the logged-in user (name, email, phone). Not logged in -> go to login page
+  useEffect(() => {
+    const loadUser = async () => {
+      const { data } = await supabase.auth.getSession();
+      const user = data.session?.user;
+
+      if (!user) {
+        navigate("/login");
+        return;
+      }
+
+      setHomeownerName(user.user_metadata?.full_name || user.email);
+      setHomeownerEmail(user.email || "");
+      setHomeownerPhone(user.user_metadata?.phone || "");
+    };
+
+    loadUser();
+  }, [navigate]);
+
+  // Log out properly
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    navigate("/");
+  };
+
+  // Save the changed display name to the user's account
+  const handleSaveName = async () => {
+    const { error } = await supabase.auth.updateUser({
+      data: { full_name: homeownerName.trim() },
+    });
+    if (!error) {
+      setNameSaved(true);
+      setTimeout(() => setNameSaved(false), 2000);
     }
   };
 
@@ -193,6 +234,7 @@ export default function HomeownerDashboard() {
         onTabChange={(tab) => setActiveTab(tab)}
         bookingCount={bookings.length}
         userName={homeownerName}
+        onLogout={handleLogout}
       />
 
       <div className="dashboard-container">
@@ -458,6 +500,12 @@ export default function HomeownerDashboard() {
                   <strong>Full Name:</strong> {homeownerName}
                 </p>
                 <p>
+                  <strong>Email:</strong> {homeownerEmail}
+                </p>
+                <p>
+                  <strong>Phone:</strong> {homeownerPhone || "Not added"}
+                </p>
+                <p>
                   <strong>Account Status:</strong> Verified Homeowner ✓
                 </p>
                 <p>
@@ -485,6 +533,14 @@ export default function HomeownerDashboard() {
                   value={homeownerName}
                   onChange={(e) => setHomeownerName(e.target.value)}
                 />
+                <button
+                  type="button"
+                  className="find-tech-btn"
+                  style={{ marginTop: "0.75rem" }}
+                  onClick={handleSaveName}
+                >
+                  {nameSaved ? "Saved ✓" : "Save Name"}
+                </button>
               </div>
             )}
           </div>
