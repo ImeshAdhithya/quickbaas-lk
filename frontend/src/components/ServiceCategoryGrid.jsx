@@ -29,6 +29,7 @@ import {
   Bug,
   Building2,
   HammerIcon,
+  ArrowRight,
 } from 'lucide-react';
 import '../styles/ServiceCategoryGrid.css';
 
@@ -65,33 +66,57 @@ const SERVICE_CATEGORIES = [
   { id: 'repairs-others', label: 'Repairs & Others', filterValue: '', icon: HammerIcon },
 ];
 
-export default function ServiceCategoryGrid({ onSelectCategory }) {
+export default function ServiceCategoryGrid({
+  onSelectCategory,
+  searchTerm = '',
+  selectedCategoryId = '',
+  onViewAll = () => {},
+}) {
+  const filteredCategories = SERVICE_CATEGORIES.filter((service) =>
+    service.label.toLowerCase().includes(searchTerm.trim().toLowerCase()),
+  );
+
   return (
     <section className="services-grid-wrapper">
       <div className="services-grid-header">
-        <span className="services-grid-eyebrow">BROWSE ALL SERVICES</span>
-        <h2>What do you need help with today?</h2>
-        <p>Select a service category to find verified technicians near you.</p>
+        <div className="services-title-block">
+          <span className="services-accent-bar" />
+          <div>
+            <h2>Browse All Services</h2>
+            <p>Select a service category to find verified technicians near you.</p>
+          </div>
+        </div>
+
+        <button type="button" className="view-all-services-btn" onClick={onViewAll}>
+          View All Services <ArrowRight size={15} />
+        </button>
       </div>
 
-      <div className="services-icon-grid">
-        {SERVICE_CATEGORIES.map((service) => {
-          const IconComponent = service.icon;
-          return (
-            <button
-              key={service.id}
-              type="button"
-              className="service-icon-card"
-              onClick={() => onSelectCategory(service)}
-            >
-              <div className="service-icon-circle">
-                <IconComponent size={28} strokeWidth={1.8} />
-              </div>
-              <span className="service-icon-label">{service.label}</span>
-            </button>
-          );
-        })}
-      </div>
+      {filteredCategories.length === 0 ? (
+        <div className="services-empty-search">
+          No service categories matched "{searchTerm}".
+        </div>
+      ) : (
+        <div className="services-icon-grid">
+          {filteredCategories.map((service) => {
+            const IconComponent = service.icon;
+            const isSelected = selectedCategoryId === service.id;
+            return (
+              <button
+                key={service.id}
+                type="button"
+                className={`service-icon-card ${isSelected ? 'active-category-card' : ''}`}
+                onClick={() => onSelectCategory(service)}
+              >
+                <div className="service-icon-circle">
+                  <IconComponent size={22} strokeWidth={1.85} />
+                </div>
+                <span className="service-icon-label">{service.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
     </section>
   );
 }

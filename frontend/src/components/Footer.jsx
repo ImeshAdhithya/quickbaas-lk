@@ -1,20 +1,8 @@
-import { Link } from 'react-router-dom';
-
 const Footer = () => {
   return (
     <footer className="main-footer" id="faqs">
       <div className="footer-inner">
         <div className="footer-top">
-          <div className="footer-brand">
-            <Link to="/">
-              <img
-                src="/main.png"
-                alt="QuickBaas.lk Logo"
-                className="footer-logo"
-              />
-            </Link>
-          </div>
-
           <nav className="footer-links" aria-label="Footer navigation">
             <a href="#about">About</a>
             <a href="#faqs">FAQs</a>

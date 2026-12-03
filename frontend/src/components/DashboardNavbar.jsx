@@ -1,19 +1,19 @@
 import { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { User, MapPin, Settings, LogOut } from 'lucide-react';
+import { User, MapPin, Settings, LogOut, Search, X } from 'lucide-react';
 import '../styles/DashboardNavbar.css';
 
 const DashboardNavbar = ({
-  activeTab = 'services',
   onTabChange = () => {},
-  bookingCount = 0,
+  serviceSearch = '',
+  onServiceSearchChange = () => {},
   userName = 'Imesh Perera',
 }) => {
   const navigate = useNavigate();
   const [profileOpen, setProfileOpen] = useState(false);
   const dropdownRef = useRef(null);
 
-  // Close dropdown when clicking outside
+  // Close profile dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
@@ -26,42 +26,34 @@ const DashboardNavbar = ({
 
   return (
     <header className="navbar-container">
-      {/* Left: Brand Logo */}
-      <div className="logo">
-        <Link to="/">
+      {/* Left: Brand Logo (Redirects to Home Page) */}
+      <div className="dashboard-brand-group">
+        <Link to="/" className="logo-home-link" title="Go to Home Page">
           <img src="/main.png" alt="QuickBaas Logo" className="nav-logo" />
         </Link>
       </div>
 
-      {/* Center: Dashboard Navigation Tabs */}
-      <nav className="dashboard-tabs" aria-label="Dashboard Sections">
-        <button
-          type="button"
-          className={`dashboard-tab-btn ${activeTab === 'services' ? 'active' : ''}`}
-          onClick={() => onTabChange('services')}
-        >
-          Services
-        </button>
-
-        <button
-          type="button"
-          className={`dashboard-tab-btn ${activeTab === 'requests' ? 'active' : ''}`}
-          onClick={() => onTabChange('requests')}
-        >
-          My service request
-          {bookingCount > 0 && (
-            <span className="tab-count-badge">{bookingCount}</span>
-          )}
-        </button>
-
-        <button
-          type="button"
-          className={`dashboard-tab-btn ${activeTab === 'map' ? 'active' : ''}`}
-          onClick={() => onTabChange('map')}
-        >
-          Technicians on Map
-        </button>
-      </nav>
+      {/* Center: Live Service Search Bar */}
+      <div className="dashboard-topbar-search">
+        <Search size={18} className="topbar-search-icon" />
+        <input
+          type="text"
+          value={serviceSearch}
+          onChange={(e) => onServiceSearchChange(e.target.value)}
+          placeholder="Search for a service..."
+          aria-label="Search for a service"
+        />
+        {serviceSearch && (
+          <button
+            type="button"
+            className="topbar-search-clear"
+            onClick={() => onServiceSearchChange('')}
+            aria-label="Clear search"
+          >
+            <X size={15} />
+          </button>
+        )}
+      </div>
 
       {/* Right: Profile Icon & Dropdown */}
       <div className="nav-actions" ref={dropdownRef}>
