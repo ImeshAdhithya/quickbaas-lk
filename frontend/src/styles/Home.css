@@ -337,24 +337,31 @@ html {
 
 /* How QuickBaas Works (Rounded Blue-Tint Container) */
 .how-it-works-section {
-  padding: 2rem 5% 3.5rem 5%;
+  width: 100%;
   max-width: 1200px;
   margin: 0 auto;
+  padding: 2rem 5% 3.5rem 5%;
+  box-sizing: border-box;
 }
 
 .how-it-works-card {
+  width: 100%;
+  box-sizing: border-box;
   background: linear-gradient(135deg, #f3f7fe 0%, #ebf2fe 100%);
   border: 1px solid #dbeafe;
   border-radius: 1.5rem;
   padding: 3rem 2.5rem;
   display: grid;
-  grid-template-columns: 0.9fr 2.1fr;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 2.1fr);
   align-items: center;
   gap: 2.25rem;
 }
 
 .how-it-works-intro {
   text-align: left;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
 }
 
 .how-it-works-intro h2 {
@@ -395,19 +402,26 @@ html {
 
 .steps-flow {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   gap: 0.75rem;
+  min-width: 0;
+  width: 100%;
 }
 
 .step-card {
   position: relative;
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 0;
+  box-sizing: border-box;
   background: #ffffff;
   padding: 1.85rem 1.15rem 1.45rem 1.15rem;
   border-radius: 1rem;
   text-align: center;
   border: 1px solid rgba(226, 232, 240, 0.9);
   box-shadow: 0 6px 18px -4px rgba(15, 23, 42, 0.05);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .step-number-pill {
@@ -421,6 +435,7 @@ html {
   font-weight: 700;
   padding: 0.2rem 0.65rem;
   border-radius: 999px;
+  white-space: nowrap;
   box-shadow: 0 3px 8px rgba(29, 78, 216, 0.3);
 }
 
@@ -433,21 +448,28 @@ html {
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   margin: 0 auto 0.9rem auto;
 }
 
 .step-card h3 {
+  width: 100%;
   margin: 0 0 0.45rem 0;
   font-size: 1rem;
   font-weight: 700;
   color: var(--text-dark);
+  overflow-wrap: break-word;
+  word-wrap: break-word;
 }
 
 .step-card p {
+  width: 100%;
   color: var(--text-muted);
   font-size: 0.82rem;
   line-height: 1.45;
   margin: 0;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
 }
 
 .step-connector-arrow {
