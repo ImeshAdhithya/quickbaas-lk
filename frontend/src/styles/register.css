@@ -1,0 +1,53 @@
+.register-success-alert {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background-color: #dcfce7;
+  color: #15803d;
+  padding: 0.7rem 1rem;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  margin-bottom: 1.2rem;
+  border: 1px solid #86efac;
+}
+
+.register-tech-link {
+  margin-top: 0.6rem;
+}
+
+.login-submit-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.role-toggle {
+  display: flex;
+  gap: 0.4rem;
+  background: #f1f5f9;
+  border-radius: 10px;
+  padding: 0.3rem;
+  margin-bottom: 1.3rem;
+}
+
+.role-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.55rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.role-btn.active {
+  background: var(--primary-blue);
+  color: white;
+  box-shadow: none;
+}
