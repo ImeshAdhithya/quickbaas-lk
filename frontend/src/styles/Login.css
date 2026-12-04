@@ -4,7 +4,7 @@
   display: flex;
   flex-direction: column;
   background: #e6f3ff;
-  padding-top: 70px;
+  padding-top: 104px;
   box-sizing: border-box;
 }
 
@@ -13,7 +13,7 @@
   flex: 1;
   display: grid;
   grid-template-columns: 1.12fr 0.88fr;
-  min-height: calc(100vh - 70px);
+  min-height: calc(100vh - 104px);
   width: 100%;
   position: relative;
   overflow: hidden;
@@ -358,7 +358,7 @@
 /* Mobile Responsive (<= 768px) */
 @media (max-width: 768px) {
   .login-page-wrapper {
-    padding-top: 64px;
+    padding-top: 98px;
   }
 
   .login-split-main {

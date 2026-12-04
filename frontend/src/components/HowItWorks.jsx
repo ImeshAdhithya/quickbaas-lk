@@ -1,51 +1,47 @@
 import { Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, ShieldCheck, CheckCircle2, ArrowRight } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 
 const stepsData = [
   {
     number: '01',
     icon: Search,
-    title: 'Search & Book',
-    description:
-      'Select the service you need, choose your preferred time slot, and book your location.',
+    titleKey: 'hiwStep1Title',
+    descKey: 'hiwStep1Desc',
   },
   {
     number: '02',
     icon: ShieldCheck,
-    title: 'Get Verified Pros',
-    description:
-      'We match you with the highest-rated background-checked professional nearest to your location.',
+    titleKey: 'hiwStep2Title',
+    descKey: 'hiwStep2Desc',
   },
   {
     number: '03',
     icon: CheckCircle2,
-    title: 'Job Done & Pay',
-    description:
-      'Relax while the work gets done professionally. Pay securely online or cash upon completion.',
+    titleKey: 'hiwStep3Title',
+    descKey: 'hiwStep3Desc',
   },
 ];
 
 const HowItWorks = () => {
   const navigate = useNavigate();
+  const { t } = useLanguage();
 
   return (
     <section className="how-it-works-section" id="how-it-works">
       <div className="how-it-works-card">
         {/* Left Column: Title, Subtitle & Learn More CTA */}
         <div className="how-it-works-intro">
-          <span className="sub-title sub-title-line-left">SIMPLE STEPS</span>
-          <h2>How QuickBaas Works</h2>
-          <p>
-            Get your home repairs sorted in three simple steps without the
-            hassle.
-          </p>
+          <span className="sub-title sub-title-line-left">{t('hiwSubTitle')}</span>
+          <h2>{t('hiwHeading')}</h2>
+          <p>{t('hiwDesc')}</p>
           <button
             type="button"
             className="learn-more-btn"
             onClick={() => navigate('/login')}
           >
-            Learn More <ArrowRight size={16} />
+            {t('hiwLearnMore')} <ArrowRight size={16} />
           </button>
         </div>
 
@@ -60,8 +56,8 @@ const HowItWorks = () => {
                   <div className="step-icon-circle">
                     <IconComp size={22} />
                   </div>
-                  <h3>{step.title}</h3>
-                  <p>{step.description}</p>
+                  <h3>{t(step.titleKey)}</h3>
+                  <p>{t(step.descKey)}</p>
                 </div>
 
                 {index < stepsData.length - 1 && (

@@ -31,39 +31,40 @@ import {
   HammerIcon,
   ArrowRight,
 } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 import '../styles/ServiceCategoryGrid.css';
 
 const SERVICE_CATEGORIES = [
-  { id: 'masons', label: 'Masons', filterValue: 'Masonry', icon: BrickWall },
-  { id: 'carpenters', label: 'Carpenters', filterValue: 'Carpenter', icon: Hammer },
-  { id: 'plumbers', label: 'Plumbers', filterValue: 'Plumber', icon: Wrench },
-  { id: 'tile', label: 'Tile', filterValue: 'Tile', icon: Grid2x2 },
-  { id: 'electricians', label: 'Electricians', filterValue: 'Electrician', icon: Zap },
-  { id: 'painters', label: 'Painters', filterValue: 'Painter', icon: Paintbrush },
-  { id: 'landscaping', label: 'Landscaping', filterValue: 'Landscaping', icon: Trees },
-  { id: 'stones', label: 'Stones/ Sand/ Soil', filterValue: 'Stones', icon: Truck },
-  { id: 'equipment', label: 'Equipment Repairing', filterValue: 'Equipment', icon: Cog },
-  { id: 'contractors', label: 'Contractors', filterValue: 'Contractor', icon: HardHat },
-  { id: 'welding', label: 'Welding', filterValue: 'Welding', icon: Flame },
-  { id: 'ac', label: 'A/C', filterValue: 'AC', icon: Wind },
-  { id: 'professionals', label: 'Professionals', filterValue: 'Professional', icon: Briefcase },
-  { id: 'concrete', label: 'Concrete Slab', filterValue: 'Concrete', icon: Layers },
-  { id: 'cushion', label: 'Cushion Works', filterValue: 'Cushion', icon: Armchair },
-  { id: 'gully', label: 'Gully Bowser', filterValue: 'Gully', icon: Droplets },
-  { id: 'well', label: 'Well', filterValue: 'Well', icon: Container },
-  { id: 'aluminium', label: 'Aluminium', filterValue: 'Aluminium', icon: Maximize2 },
-  { id: 'ceiling', label: 'Ceiling', filterValue: 'Ceiling', icon: LayoutGrid },
-  { id: 'rent-tools', label: 'Rent Tools', filterValue: 'Tools', icon: Settings },
-  { id: 'chair-weavers', label: 'Chair Weavers', filterValue: 'Chair', icon: Sofa },
-  { id: 'cleaners', label: 'Cleaners', filterValue: 'Cleaner', icon: Sparkles },
-  { id: 'vehicle', label: 'Vehicle Repairs', filterValue: 'Vehicle', icon: Car },
-  { id: 'cctv', label: 'CCTV', filterValue: 'CCTV', icon: Cctv },
-  { id: 'curtains', label: 'Curtains', filterValue: 'Curtain', icon: Blinds },
-  { id: 'solar', label: 'Solar Panel Fixing', filterValue: 'Solar', icon: Sun },
-  { id: 'movers', label: 'Movers', filterValue: 'Mover', icon: PackageOpen },
-  { id: 'pest', label: 'Pest Control', filterValue: 'Pest', icon: Bug },
-  { id: 'demolishers', label: 'House Demolishers', filterValue: 'Demolish', icon: Building2 },
-  { id: 'repairs-others', label: 'Repairs & Others', filterValue: '', icon: HammerIcon },
+  { id: 'masons', labelKey: 'srvMasons', filterValue: 'Masonry', icon: BrickWall },
+  { id: 'carpenters', labelKey: 'srvCarpenters', filterValue: 'Carpenter', icon: Hammer },
+  { id: 'plumbers', labelKey: 'srvPlumbers', filterValue: 'Plumber', icon: Wrench },
+  { id: 'tile', labelKey: 'srvTile', filterValue: 'Tile', icon: Grid2x2 },
+  { id: 'electricians', labelKey: 'srvElectricians', filterValue: 'Electrician', icon: Zap },
+  { id: 'painters', labelKey: 'srvPainters', filterValue: 'Painter', icon: Paintbrush },
+  { id: 'landscaping', labelKey: 'srvLandscaping', filterValue: 'Landscaping', icon: Trees },
+  { id: 'stones', labelKey: 'srvStones', filterValue: 'Stones', icon: Truck },
+  { id: 'equipment', labelKey: 'srvEquipment', filterValue: 'Equipment', icon: Cog },
+  { id: 'contractors', labelKey: 'srvContractors', filterValue: 'Contractor', icon: HardHat },
+  { id: 'welding', labelKey: 'srvWelding', filterValue: 'Welding', icon: Flame },
+  { id: 'ac', labelKey: 'srvAc', filterValue: 'AC', icon: Wind },
+  { id: 'professionals', labelKey: 'srvProfessionals', filterValue: 'Professional', icon: Briefcase },
+  { id: 'concrete', labelKey: 'srvConcrete', filterValue: 'Concrete', icon: Layers },
+  { id: 'cushion', labelKey: 'srvCushion', filterValue: 'Cushion', icon: Armchair },
+  { id: 'gully', labelKey: 'srvGully', filterValue: 'Gully', icon: Droplets },
+  { id: 'well', labelKey: 'srvWell', filterValue: 'Well', icon: Container },
+  { id: 'aluminium', labelKey: 'srvAluminium', filterValue: 'Aluminium', icon: Maximize2 },
+  { id: 'ceiling', labelKey: 'srvCeiling', filterValue: 'Ceiling', icon: LayoutGrid },
+  { id: 'rent-tools', labelKey: 'srvRentTools', filterValue: 'Tools', icon: Settings },
+  { id: 'chair-weavers', labelKey: 'srvChairWeavers', filterValue: 'Chair', icon: Sofa },
+  { id: 'cleaners', labelKey: 'srvCleaners', filterValue: 'Cleaner', icon: Sparkles },
+  { id: 'vehicle', labelKey: 'srvVehicle', filterValue: 'Vehicle', icon: Car },
+  { id: 'cctv', labelKey: 'srvCctv', filterValue: 'CCTV', icon: Cctv },
+  { id: 'curtains', labelKey: 'srvCurtains', filterValue: 'Curtain', icon: Blinds },
+  { id: 'solar', labelKey: 'srvSolar', filterValue: 'Solar', icon: Sun },
+  { id: 'movers', labelKey: 'srvMovers', filterValue: 'Mover', icon: PackageOpen },
+  { id: 'pest', labelKey: 'srvPest', filterValue: 'Pest', icon: Bug },
+  { id: 'demolishers', labelKey: 'srvDemolishers', filterValue: 'Demolish', icon: Building2 },
+  { id: 'repairs-others', labelKey: 'srvRepairsOthers', filterValue: '', icon: HammerIcon },
 ];
 
 export default function ServiceCategoryGrid({
@@ -72,9 +73,16 @@ export default function ServiceCategoryGrid({
   selectedCategoryId = '',
   onViewAll = () => {},
 }) {
-  const filteredCategories = SERVICE_CATEGORIES.filter((service) =>
-    service.label.toLowerCase().includes(searchTerm.trim().toLowerCase()),
-  );
+  const { t } = useLanguage();
+
+  const filteredCategories = SERVICE_CATEGORIES.filter((service) => {
+    const localizedLabel = t(service.labelKey).toLowerCase();
+    const query = searchTerm.trim().toLowerCase();
+    return (
+      localizedLabel.includes(query) ||
+      service.filterValue.toLowerCase().includes(query)
+    );
+  });
 
   return (
     <section className="services-grid-wrapper">
@@ -82,36 +90,37 @@ export default function ServiceCategoryGrid({
         <div className="services-title-block">
           <span className="services-accent-bar" />
           <div>
-            <h2>Browse All Services</h2>
-            <p>Select a service category to find verified technicians near you.</p>
+            <h2>{t('gridTitle')}</h2>
+            <p>{t('gridSubtitle')}</p>
           </div>
         </div>
 
         <button type="button" className="view-all-services-btn" onClick={onViewAll}>
-          View All Services <ArrowRight size={15} />
+          {t('gridViewAllBtn')} <ArrowRight size={15} />
         </button>
       </div>
 
       {filteredCategories.length === 0 ? (
         <div className="services-empty-search">
-          No service categories matched "{searchTerm}".
+          {t('gridEmptySearch')} "{searchTerm}".
         </div>
       ) : (
         <div className="services-icon-grid">
           {filteredCategories.map((service) => {
             const IconComponent = service.icon;
             const isSelected = selectedCategoryId === service.id;
+            const label = t(service.labelKey);
             return (
               <button
                 key={service.id}
                 type="button"
                 className={`service-icon-card ${isSelected ? 'active-category-card' : ''}`}
-                onClick={() => onSelectCategory(service)}
+                onClick={() => onSelectCategory({ ...service, label })}
               >
                 <div className="service-icon-circle">
                   <IconComponent size={22} strokeWidth={1.85} />
                 </div>
-                <span className="service-icon-label">{service.label}</span>
+                <span className="service-icon-label">{label}</span>
               </button>
             );
           })}

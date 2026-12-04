@@ -1,6 +1,7 @@
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import { useEffect } from 'react';
+import { useLanguage } from '../context/LanguageContext';
 import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
 import markerIcon from 'leaflet/dist/images/marker-icon.png';
 import markerShadow from 'leaflet/dist/images/marker-shadow.png';
@@ -29,6 +30,7 @@ export default function TechnicianMap({
   onSelectTech,
   onBookTech,
 }) {
+  const { t } = useLanguage();
   const defaultCenter = [6.9022, 79.8612]; // Colombo area center
   const mapCenter = selectedTech
     ? [selectedTech.latitude, selectedTech.longitude]
@@ -73,7 +75,7 @@ export default function TechnicianMap({
                   📍 {tech.city}
                 </div>
                 <div style={{ fontWeight: 600, marginTop: '4px' }}>
-                  Rs. {Number(tech.base_rate).toLocaleString()} / visit
+                  Rs. {Number(tech.base_rate).toLocaleString()} {t('mapPerVisit')}
                 </div>
                 {onBookTech && (
                   <button
@@ -91,7 +93,7 @@ export default function TechnicianMap({
                       fontWeight: 600,
                     }}
                   >
-                    Book Now
+                    {t('mapBookNow')}
                   </button>
                 )}
               </div>

@@ -6,6 +6,7 @@ import Footer from "../components/Footer";
 import TechnicianMap from "../components/TechnicianMap";
 import { supabase } from "../services/supabaseClient";
 import ServiceRequestsSection from "../components/ServiceRequestsSection";
+import { useLanguage } from "../context/LanguageContext";
 import {
   MapPin,
   CheckCircle,
@@ -32,11 +33,11 @@ import "../styles/HomeownerDashboard.css";
 const VALID_TABS = ["services", "requests", "map", "profile", "addresses", "settings"];
 
 export default function HomeownerDashboard() {
+  const { t } = useLanguage();
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const sidebarRef = useRef(null);
 
-  // Sync active tab with URL query (?tab=...) so browser Back button returns to previous section
   const rawTab = searchParams.get("tab");
   const activeTab = VALID_TABS.includes(rawTab) ? rawTab : "services";
 
@@ -49,7 +50,6 @@ export default function HomeownerDashboard() {
     }
   };
 
-  // Navigate back to previous section in browser history (fallback to 'services')
   const handleBackNavigation = () => {
     if (window.history.length > 1 && rawTab) {
       navigate(-1);
@@ -58,7 +58,6 @@ export default function HomeownerDashboard() {
     }
   };
 
-  // Compact icon rail by default; clicking a sidebar icon expands the panel
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [serviceSearch, setServiceSearch] = useState("");
   const [selectedCategoryId, setSelectedCategoryId] = useState("");
@@ -68,12 +67,10 @@ export default function HomeownerDashboard() {
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // Search & Map Selection States
   const [searchQuery, setSearchQuery] = useState("");
   const [locationQuery, setLocationQuery] = useState("");
   const [selectedTech, setSelectedTech] = useState(null);
 
-  // Booking Modal & GPS States
   const [bookingTech, setBookingTech] = useState(null);
   const [homeownerName, setHomeownerName] = useState("Imesh Perera");
   const [issueDescription, setIssueDescription] = useState("");
@@ -90,7 +87,6 @@ export default function HomeownerDashboard() {
   });
   const [submitting, setSubmitting] = useState(false);
 
-  // Collapse sidebar when clicking anywhere outside the sidebar panel
   useEffect(() => {
     if (!sidebarOpen) return;
 
@@ -106,7 +102,6 @@ export default function HomeownerDashboard() {
     };
   }, [sidebarOpen]);
 
-  // Reload bookings after creating or paying for a booking
   const loadBookings = async () => {
     const { data: bookingData, error: bookingError } = await supabase
       .from("bookings")
@@ -118,7 +113,6 @@ export default function HomeownerDashboard() {
     }
   };
 
-  // Initial load of verified technicians & bookings
   useEffect(() => {
     let isMounted = true;
 
@@ -147,7 +141,6 @@ export default function HomeownerDashboard() {
     };
   }, []);
 
-  // Live service search from top bar
   const handleTopServiceSearch = (value) => {
     setServiceSearch(value);
     if (activeTab !== "services") {
@@ -155,7 +148,6 @@ export default function HomeownerDashboard() {
     }
   };
 
-  // Expand sidebar on icon click; collapse only when clicking the same active item while expanded
   const handleSidebarIconClick = (tab) => {
     if (sidebarOpen && activeTab === tab) {
       setSidebarOpen(false);
@@ -165,7 +157,6 @@ export default function HomeownerDashboard() {
     handleTabChange(tab);
   };
 
-  // When a service icon is clicked from the Services tab
   const handleSelectServiceCategory = (service) => {
     setSelectedCategoryId(service.id);
     setSearchQuery(service.filterValue);
@@ -174,7 +165,6 @@ export default function HomeownerDashboard() {
     handleTabChange("map");
   };
 
-  // Filter technicians by service specialty or city
   const filteredTechnicians = technicians.filter((tech) => {
     const matchesService =
       !searchQuery ||
@@ -188,7 +178,6 @@ export default function HomeownerDashboard() {
     return matchesService && matchesLocation;
   });
 
-  // Detect Homeowner Live GPS Location
   const handleDetectGPS = () => {
     if (!navigator.geolocation) {
       alert("GPS not supported on this browser");
@@ -206,14 +195,12 @@ export default function HomeownerDashboard() {
     );
   };
 
-  // Open Booking Modal for a technician
   const openBookingModal = (tech) => {
     setBookingTech(tech);
     setSelectedTech(tech);
     setIssueDescription("");
   };
 
-  // Submit new booking to Supabase
   const handleConfirmBooking = async (e) => {
     e.preventDefault();
     if (!bookingTech) return;
@@ -248,7 +235,6 @@ export default function HomeownerDashboard() {
     handleTabChange("requests");
   };
 
-  // Simulate payment update in Supabase
   const handleSimulatePayment = async (bookingId) => {
     const { error } = await supabase
       .from("bookings")
@@ -287,17 +273,17 @@ export default function HomeownerDashboard() {
                 type="button"
                 className={`sidebar-nav-item ${activeTab === "services" ? "active" : ""}`}
                 onClick={() => handleSidebarIconClick("services")}
-                title="Services"
+                title={t("sideServices")}
               >
                 <LayoutGrid size={20} className="sidebar-item-icon" />
-                <span className="sidebar-item-label">Services</span>
+                <span className="sidebar-item-label">{t("sideServices")}</span>
               </button>
 
               <button
                 type="button"
                 className={`sidebar-nav-item ${activeTab === "requests" ? "active" : ""}`}
                 onClick={() => handleSidebarIconClick("requests")}
-                title="My service request"
+                title={t("sideRequests")}
               >
                 <span className="sidebar-icon-badge-wrap">
                   <ClipboardList size={20} className="sidebar-item-icon" />
@@ -305,7 +291,7 @@ export default function HomeownerDashboard() {
                     <span className="sidebar-mini-dot">{bookings.length}</span>
                   )}
                 </span>
-                <span className="sidebar-item-label">My service request</span>
+                <span className="sidebar-item-label">{t("sideRequests")}</span>
                 {bookings.length > 0 && (
                   <span className="sidebar-badge">{bookings.length}</span>
                 )}
@@ -315,21 +301,21 @@ export default function HomeownerDashboard() {
                 type="button"
                 className={`sidebar-nav-item ${activeTab === "map" ? "active" : ""}`}
                 onClick={() => handleSidebarIconClick("map")}
-                title="Technicians on Map"
+                title={t("sideMap")}
               >
                 <MapPin size={20} className="sidebar-item-icon" />
-                <span className="sidebar-item-label">Technicians on Map</span>
+                <span className="sidebar-item-label">{t("sideMap")}</span>
               </button>
             </nav>
           </div>
 
-          {/* Sidebar Promo / Quick Start Card (Visible when expanded) */}
+          {/* Sidebar Promo / Quick Start Card */}
           <div className="sidebar-help-card">
             <div className="sidebar-house-illustration">
               <HomeIcon size={34} strokeWidth={1.75} />
             </div>
-            <h4>Need help at home?</h4>
-            <p>Find verified technicians near you quickly.</p>
+            <h4>{t("sideHelpTitle")}</h4>
+            <p>{t("sideHelpDesc")}</p>
             <button
               type="button"
               className="sidebar-cta-btn"
@@ -338,7 +324,7 @@ export default function HomeownerDashboard() {
                 handleTabChange("map");
               }}
             >
-              Get Started <ArrowRight size={15} />
+              {t("sideGetStarted")} <ArrowRight size={15} />
             </button>
           </div>
         </aside>
@@ -346,29 +332,27 @@ export default function HomeownerDashboard() {
         {/* Main Workspace Content */}
         <main className="dashboard-main-workspace">
           <div className="dashboard-container">
-            {/* TAB 1: SERVICES (Default View on Login) */}
+            {/* TAB 1: SERVICES */}
             {activeTab === "services" && (
               <>
-                {/* Welcome Hero Banner */}
                 <section className="dashboard-hero-banner">
                   <div className="dashboard-hero-left">
-                    <h1 className="welcome-title">Hello, {homeownerName}!</h1>
-                    <p className="welcome-subtitle">
-                      Choose a service below to locate verified technicians on
-                      the live map and book instantly.
-                    </p>
+                    <h1 className="welcome-title">
+                      {t("dashHello")}, {homeownerName}!
+                    </h1>
+                    <p className="welcome-subtitle">{t("dashHeroSub")}</p>
 
                     <div className="account-status-pill">
                       <CheckCircle size={16} />
-                      <span>Account Status: Verified Homeowner ✓</span>
+                      <span>{t("dashAccountStatus")}</span>
                     </div>
                   </div>
 
                   <div className="dashboard-hero-right">
                     <span className="hero-handwritten-tagline">
-                      Your Home.
+                      {t("dashTaglineLine1")}
                       <br />
-                      Our Priority.
+                      {t("dashTaglineLine2")}
                     </span>
                     <div className="hero-house-graphic" aria-hidden="true">
                       <HomeIcon size={76} strokeWidth={1.4} />
@@ -387,7 +371,7 @@ export default function HomeownerDashboard() {
                       <Calendar size={22} />
                     </div>
                     <div className="kpi-text">
-                      <span className="kpi-label">My Requests</span>
+                      <span className="kpi-label">{t("dashKpiRequests")}</span>
                       <strong className="kpi-value">{bookings.length}</strong>
                     </div>
                     <ChevronRight size={18} className="kpi-arrow" />
@@ -402,7 +386,7 @@ export default function HomeownerDashboard() {
                       <Users size={22} />
                     </div>
                     <div className="kpi-text">
-                      <span className="kpi-label">Available Technicians Nearby</span>
+                      <span className="kpi-label">{t("dashKpiNearby")}</span>
                       <strong className="kpi-value">
                         {technicians.length > 0 ? `${technicians.length}+` : "100+"}
                       </strong>
@@ -415,8 +399,8 @@ export default function HomeownerDashboard() {
                       <Zap size={22} />
                     </div>
                     <div className="kpi-text">
-                      <span className="kpi-label">Quick Booking</span>
-                      <strong className="kpi-subvalue">(2–3 Hours)</strong>
+                      <span className="kpi-label">{t("dashKpiQuick")}</span>
+                      <strong className="kpi-subvalue">{t("dashKpiQuickSub")}</strong>
                     </div>
                     <Clock size={22} className="kpi-trailing-icon" />
                   </div>
@@ -427,10 +411,10 @@ export default function HomeownerDashboard() {
                     </div>
                     <div className="kpi-text">
                       <strong className="kpi-trusted-title">
-                        Trusted & Verified Professionals
+                        {t("dashKpiTrusted")}
                       </strong>
                       <span className="kpi-trusted-sub">
-                        Safe and reliable service
+                        {t("dashKpiTrustedSub")}
                       </span>
                     </div>
                   </div>
@@ -450,26 +434,23 @@ export default function HomeownerDashboard() {
 
                 {/* Bottom 2-Column Activity & Support Row */}
                 <section className="dashboard-bottom-grid">
-                  {/* Left: Your Recent Activity */}
                   <div className="recent-activity-card">
                     <div className="recent-activity-header">
                       <div className="recent-activity-title">
                         <Clock size={18} className="recent-clock-icon" />
-                        <h3>Your Recent Activity</h3>
+                        <h3>{t("dashRecentTitle")}</h3>
                       </div>
                       <button
                         type="button"
                         className="view-all-services-btn"
                         onClick={() => handleTabChange("requests")}
                       >
-                        View All <ArrowRight size={15} />
+                        {t("dashViewAll")} <ArrowRight size={15} />
                       </button>
                     </div>
 
                     {recentBookings.length === 0 ? (
-                      <p className="recent-empty-text">
-                        No recent service requests yet. Select a category above to book your first technician.
-                      </p>
+                      <p className="recent-empty-text">{t("dashRecentEmpty")}</p>
                     ) : (
                       <div className="recent-activity-list">
                         {recentBookings.map((item) => {
@@ -487,9 +468,11 @@ export default function HomeownerDashboard() {
                                   <Wrench size={17} />
                                 </div>
                                 <div>
-                                  <h4>{item.service_category} Service Request</h4>
+                                  <h4>
+                                    {item.service_category} {t("dashServiceRequestSuffix")}
+                                  </h4>
                                   <p>
-                                    Requested on {item.booking_date} •{" "}
+                                    {t("dashRequestedOn")} {item.booking_date} •{" "}
                                     <span
                                       className={
                                         isCompleted
@@ -497,7 +480,9 @@ export default function HomeownerDashboard() {
                                           : "status-text-pending"
                                       }
                                     >
-                                      {isCompleted ? "Completed" : "Pending"}
+                                      {isCompleted
+                                        ? t("dashStatusCompleted")
+                                        : t("dashStatusPending")}
                                     </span>
                                   </p>
                                 </div>
@@ -509,7 +494,9 @@ export default function HomeownerDashboard() {
                                     isCompleted ? "pill-completed" : "pill-pending"
                                   }`}
                                 >
-                                  {isCompleted ? "Completed" : "Pending"}
+                                  {isCompleted
+                                    ? t("dashStatusCompleted")
+                                    : t("dashStatusPending")}
                                 </span>
                                 <ChevronRight size={16} className="kpi-arrow" />
                               </div>
@@ -523,14 +510,14 @@ export default function HomeownerDashboard() {
                   {/* Right: Support CTA Banner */}
                   <div className="dashboard-support-card">
                     <div className="support-card-content">
-                      <h3>Need help finding the right technician?</h3>
-                      <p>Our support team is here to help you.</p>
+                      <h3>{t("dashSupportTitle")}</h3>
+                      <p>{t("dashSupportDesc")}</p>
                       <button
                         type="button"
                         className="contact-support-btn"
                         onClick={() => handleTabChange("map")}
                       >
-                        Contact Support <ArrowRight size={16} />
+                        {t("dashContactSupport")} <ArrowRight size={16} />
                       </button>
                     </div>
                     <div className="support-card-badge" aria-hidden="true">
@@ -560,7 +547,7 @@ export default function HomeownerDashboard() {
                   {selectedServiceLabel && (
                     <div style={{ marginBottom: "0.85rem" }}>
                       <span className="booking-badge" style={{ marginBottom: 0 }}>
-                        Showing: {selectedServiceLabel}
+                        {t("mapShowing")} {selectedServiceLabel}
                       </span>
                     </div>
                   )}
@@ -579,15 +566,15 @@ export default function HomeownerDashboard() {
                         }}
                         className="dashboard-filter-select"
                       >
-                        <option value="">All Service Categories</option>
-                        <option value="Plumber">Plumbing & Pipework</option>
-                        <option value="Electrician">Electrical Wiring</option>
-                        <option value="AC">AC & HVAC Repair</option>
-                        <option value="Carpenter">Carpentry & Masonry</option>
-                        <option value="Masonry">Masonry</option>
-                        <option value="Tile">Tile</option>
-                        <option value="Painter">Painters</option>
-                        <option value="CCTV">CCTV</option>
+                        <option value="">{t("mapAllCategories")}</option>
+                        <option value="Plumber">{t("srvPlumbers")}</option>
+                        <option value="Electrician">{t("srvElectricians")}</option>
+                        <option value="AC">{t("srvAc")}</option>
+                        <option value="Carpenter">{t("srvCarpenters")}</option>
+                        <option value="Masonry">{t("srvMasons")}</option>
+                        <option value="Tile">{t("srvTile")}</option>
+                        <option value="Painter">{t("srvPainters")}</option>
+                        <option value="CCTV">{t("srvCctv")}</option>
                       </select>
                     </div>
 
@@ -598,7 +585,7 @@ export default function HomeownerDashboard() {
                         onChange={(e) => setLocationQuery(e.target.value)}
                         className="dashboard-filter-select"
                       >
-                        <option value="">All Cities (Sri Lanka)</option>
+                        <option value="">{t("mapAllCities")}</option>
                         <option value="Colombo">Colombo</option>
                         <option value="Nugegoda">Nugegoda</option>
                         <option value="Dehiwala">Dehiwala</option>
@@ -613,7 +600,7 @@ export default function HomeownerDashboard() {
                       className="find-tech-btn"
                       onClick={handleDetectGPS}
                     >
-                      Use My Live GPS
+                      {t("mapUseLiveGps")}
                     </button>
                   </form>
                 </div>
@@ -622,9 +609,9 @@ export default function HomeownerDashboard() {
                 <div className="dashboard-section">
                   <div className="section-header">
                     <div>
-                      <span className="sub-title">LIVE TECHNICIAN RADAR</span>
+                      <span className="sub-title">{t("mapRadarSub")}</span>
                       <h2>
-                        Nearby Technicians on Map ({filteredTechnicians.length})
+                        {t("mapRadarTitle")} ({filteredTechnicians.length})
                       </h2>
                     </div>
                   </div>
@@ -641,13 +628,13 @@ export default function HomeownerDashboard() {
                 <div className="dashboard-section">
                   <div className="section-header">
                     <div>
-                      <span className="sub-title">VERIFIED PROFESSIONALS</span>
-                      <h2>Select & Book a Technician</h2>
+                      <span className="sub-title">{t("mapVerifiedSub")}</span>
+                      <h2>{t("mapSelectBookTitle")}</h2>
                     </div>
                   </div>
 
                   {loading ? (
-                    <p>Loading verified technicians from database...</p>
+                    <p>{t("mapLoadingTechs")}</p>
                   ) : filteredTechnicians.length === 0 ? (
                     <div
                       className="services-grid-wrapper"
@@ -656,7 +643,7 @@ export default function HomeownerDashboard() {
                       <p
                         style={{ color: "var(--text-muted)", marginBottom: "1rem" }}
                       >
-                        No verified technicians found for this filter yet.
+                        {t("mapNoTechsFound")}
                       </p>
                       <button
                         type="button"
@@ -667,7 +654,7 @@ export default function HomeownerDashboard() {
                           setSelectedServiceLabel("");
                         }}
                       >
-                        Show All Technicians
+                        {t("mapShowAllTechs")}
                       </button>
                     </div>
                   ) : (
@@ -693,13 +680,13 @@ export default function HomeownerDashboard() {
                               <MapPin size={14} /> {tech.city}
                             </span>
                             <span>
-                              <CheckCircle size={14} color="#15803d" /> NIC Verified
+                              <CheckCircle size={14} color="#15803d" /> {t("mapNicVerified")}
                             </span>
                           </div>
                           <div className="tech-footer">
                             <div>
                               <span className="price-label">
-                                Starting visit fee
+                                {t("mapStartingFee")}
                               </span>
                               <span className="price-value">
                                 Rs. {Number(tech.base_rate).toLocaleString()}
@@ -713,7 +700,7 @@ export default function HomeownerDashboard() {
                                 openBookingModal(tech);
                               }}
                             >
-                              Book Now
+                              {t("mapBookNow")}
                             </button>
                           </div>
                         </div>
@@ -738,36 +725,36 @@ export default function HomeownerDashboard() {
                   }}
                 >
                   <h2 style={{ margin: 0 }}>
-                    {activeTab === "profile" && "My Profile"}
-                    {activeTab === "addresses" && "Saved Service Addresses"}
-                    {activeTab === "settings" && "Account Settings"}
+                    {activeTab === "profile" && t("dashProfile")}
+                    {activeTab === "addresses" && t("profSavedAddressesTitle")}
+                    {activeTab === "settings" && t("dashSettings")}
                   </h2>
                   <button
                     type="button"
                     className="logout-btn"
                     onClick={handleBackNavigation}
                   >
-                    <ArrowLeft size={16} /> Back
+                    <ArrowLeft size={16} /> {t("profBackBtn")}
                   </button>
                 </div>
 
                 {activeTab === "profile" && (
                   <div>
                     <p>
-                      <strong>Full Name:</strong> {homeownerName}
+                      <strong>{t("profFullName")}</strong> {homeownerName}
                     </p>
                     <p>
-                      <strong>Account Status:</strong> Verified Homeowner ✓
+                      <strong>{t("profAccountStatus")}</strong> {t("dashVerifiedBadge")}
                     </p>
                     <p>
-                      <strong>Default Address:</strong> {customerAddress}
+                      <strong>{t("profDefaultAddress")}</strong> {customerAddress}
                     </p>
                   </div>
                 )}
 
                 {activeTab === "addresses" && (
                   <div className="modal-field" style={{ maxWidth: "480px" }}>
-                    <label>Primary Service Address</label>
+                    <label>{t("profPrimaryAddressLabel")}</label>
                     <input
                       type="text"
                       value={customerAddress}
@@ -778,7 +765,7 @@ export default function HomeownerDashboard() {
 
                 {activeTab === "settings" && (
                   <div className="modal-field" style={{ maxWidth: "480px" }}>
-                    <label>Display Name</label>
+                    <label>{t("profDisplayNameLabel")}</label>
                     <input
                       type="text"
                       value={homeownerName}
@@ -800,7 +787,9 @@ export default function HomeownerDashboard() {
           <div className="booking-modal-card">
             <div className="booking-modal-header">
               <div>
-                <h3>Book {bookingTech.full_name}</h3>
+                <h3>
+                  {t("modalBookTitle")} {bookingTech.full_name}
+                </h3>
                 <p>
                   {bookingTech.specialty} • {bookingTech.city} (Rs.{" "}
                   {Number(bookingTech.base_rate).toLocaleString()})
@@ -820,7 +809,7 @@ export default function HomeownerDashboard() {
               className="booking-modal-form"
             >
               <div className="modal-field">
-                <label>Your Name</label>
+                <label>{t("modalYourName")}</label>
                 <input
                   type="text"
                   required
@@ -830,11 +819,11 @@ export default function HomeownerDashboard() {
               </div>
 
               <div className="modal-field">
-                <label>Describe the Issue</label>
+                <label>{t("modalDescribeIssue")}</label>
                 <textarea
                   rows="3"
                   required
-                  placeholder="e.g., Kitchen sink pipe leaking urgently..."
+                  placeholder={t("modalIssuePlaceholder")}
                   value={issueDescription}
                   onChange={(e) => setIssueDescription(e.target.value)}
                 />
@@ -842,7 +831,7 @@ export default function HomeownerDashboard() {
 
               <div className="modal-row">
                 <div className="modal-field">
-                  <label>Preferred Date</label>
+                  <label>{t("modalPreferredDate")}</label>
                   <input
                     type="date"
                     required
@@ -851,7 +840,7 @@ export default function HomeownerDashboard() {
                   />
                 </div>
                 <div className="modal-field">
-                  <label>Time Slot</label>
+                  <label>{t("modalTimeSlot")}</label>
                   <select
                     value={timeSlot}
                     onChange={(e) => setTimeSlot(e.target.value)}
@@ -865,7 +854,7 @@ export default function HomeownerDashboard() {
               </div>
 
               <div className="modal-field">
-                <label>Service Address & GPS Pin</label>
+                <label>{t("modalServiceAddress")}</label>
                 <input
                   type="text"
                   required
@@ -881,7 +870,7 @@ export default function HomeownerDashboard() {
                     className="gps-detect-btn"
                     onClick={handleDetectGPS}
                   >
-                    <Crosshair size={14} /> Update Live GPS
+                    <Crosshair size={14} /> {t("modalUpdateGps")}
                   </button>
                 </div>
               </div>
@@ -891,9 +880,7 @@ export default function HomeownerDashboard() {
                 className="confirm-booking-btn"
                 disabled={submitting}
               >
-                {submitting
-                  ? "Confirming Booking..."
-                  : "Confirm & Send Booking Request"}
+                {submitting ? t("modalConfirming") : t("modalConfirmBtn")}
               </button>
             </form>
           </div>

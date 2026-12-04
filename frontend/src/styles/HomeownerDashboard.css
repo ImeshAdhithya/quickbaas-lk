@@ -10,16 +10,16 @@
   flex: 1;
   display: flex;
   width: 100%;
-  padding-top: 70px;
+  padding-top: 104px;
   position: relative;
 }
 
 .dashboard-sidebar {
   position: fixed;
-  top: 70px;
+  top: 104px;
   left: 0;
   bottom: 0;
-  height: calc(100vh - 70px);
+  height: calc(100vh - 104px);
   width: 245px;
   z-index: 1050;
   background-color: #ffffff;
@@ -1076,12 +1076,12 @@
 
 @media (max-width: 768px) {
   .dashboard-shell {
-    padding-top: 108px;
+    padding-top: 142px;
   }
 
   .dashboard-sidebar {
-    top: 108px;
-    height: calc(100vh - 108px);
+    top: 142px;
+    height: calc(100vh - 142px);
     padding: 1.5rem 0.75rem 1.25rem;
   }
 

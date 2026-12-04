@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { CreditCard } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 import '../styles/ServiceRequestsSection.css';
 
 const STATUS_TABS = [
-  { key: 'requested', label: 'Requested' },
-  { key: 'accepted', label: 'Accepted' },
-  { key: 'in_progress', label: 'In Progress' },
-  { key: 'completed', label: 'Completed' },
-  { key: 'cancelled', label: 'Cancelled' },
+  { key: 'requested', labelKey: 'reqTabRequested' },
+  { key: 'accepted', labelKey: 'reqTabAccepted' },
+  { key: 'in_progress', labelKey: 'reqTabInProgress' },
+  { key: 'completed', labelKey: 'reqTabCompleted' },
+  { key: 'cancelled', labelKey: 'reqTabCancelled' },
 ];
 
 export default function ServiceRequestsSection({
@@ -15,6 +16,7 @@ export default function ServiceRequestsSection({
   onSimulatePayment,
   onBrowseServices,
 }) {
+  const { t } = useLanguage();
   // Default filter is 'requested'
   const [statusFilter, setStatusFilter] = useState('requested');
 
@@ -26,16 +28,17 @@ export default function ServiceRequestsSection({
   );
 
   const activeTabInfo =
-    STATUS_TABS.find((t) => t.key === statusFilter) || STATUS_TABS[0];
+    STATUS_TABS.find((tab) => tab.key === statusFilter) || STATUS_TABS[0];
+  const activeTabLabel = t(activeTabInfo.labelKey);
 
   return (
     <div className="dashboard-section">
       <div className="requests-header-row">
         <div className="section-header" style={{ marginBottom: 0 }}>
           <div>
-            <span className="sub-title">YOUR SERVICE REQUESTS</span>
+            <span className="sub-title">{t('reqSubTitle')}</span>
             <h2>
-              {activeTabInfo.label} Bookings ({displayedBookings.length})
+              {activeTabLabel} {t('reqBookingsSuffix')} ({displayedBookings.length})
             </h2>
           </div>
         </div>
@@ -59,7 +62,7 @@ export default function ServiceRequestsSection({
                 }`}
                 onClick={() => setStatusFilter(tab.key)}
               >
-                {tab.label}
+                {t(tab.labelKey)}
                 <span className="request-filter-count">{count}</span>
               </button>
             );
@@ -70,15 +73,15 @@ export default function ServiceRequestsSection({
       {displayedBookings.length === 0 ? (
         <div className="requests-empty-card">
           <p>
-            No <strong>{activeTabInfo.label.toLowerCase()}</strong> service
-            requests found.
+            {t('reqEmptyPrefix')} <strong>{activeTabLabel.toLowerCase()}</strong>{' '}
+            {t('reqEmptySuffix')}
           </p>
           <button
             type="button"
             className="find-tech-btn"
             onClick={onBrowseServices}
           >
-            Browse Services
+            {t('reqBrowseBtn')}
           </button>
         </div>
       ) : (
@@ -101,17 +104,19 @@ export default function ServiceRequestsSection({
                   <span className="service-tag">
                     • {b.service_category} ({b.booking_date} | {b.time_slot})
                   </span>
-                  <h3>Technician: {b.technician_name}</h3>
+                  <h3>
+                    {t('reqTechnicianLabel')} {b.technician_name}
+                  </h3>
                   <p>
-                    <strong>Issue:</strong> {b.issue_description} —{' '}
-                    <strong>Address:</strong> {b.customer_address}
+                    <strong>{t('reqIssueLabel')}</strong> {b.issue_description} —{' '}
+                    <strong>{t('reqAddressLabel')}</strong> {b.customer_address}
                   </p>
                   <p style={{ marginTop: '0.35rem', fontSize: '0.85rem' }}>
-                    Estimated Fee:{' '}
+                    {t('reqEstimatedFee')}{' '}
                     <strong>
                       Rs. {Number(b.estimated_amount).toLocaleString()}
                     </strong>{' '}
-                    | Payment:{' '}
+                    | {t('reqPaymentLabel')}{' '}
                     <strong
                       style={{
                         color:
@@ -121,8 +126,8 @@ export default function ServiceRequestsSection({
                       }}
                     >
                       {b.payment_status === 'paid_simulated'
-                        ? 'Paid (Simulated) ✓'
-                        : 'Unpaid'}
+                        ? t('reqPaidSimulated')
+                        : t('reqUnpaid')}
                     </strong>
                   </p>
                 </div>
@@ -139,7 +144,7 @@ export default function ServiceRequestsSection({
                           size={15}
                           style={{ marginRight: '6px', verticalAlign: 'middle' }}
                         />
-                        Pay Rs. {Number(b.estimated_amount).toLocaleString()}
+                        {t('reqPayBtn')} {Number(b.estimated_amount).toLocaleString()}
                       </button>
                     )}
                 </div>
