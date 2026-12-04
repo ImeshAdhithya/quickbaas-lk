@@ -30,7 +30,14 @@ import {
 } from "lucide-react";
 import "../styles/HomeownerDashboard.css";
 
-const VALID_TABS = ["services", "requests", "map", "profile", "addresses", "settings"];
+const VALID_TABS = [
+  "services",
+  "requests",
+  "map",
+  "profile",
+  "addresses",
+  "settings",
+];
 
 export default function HomeownerDashboard() {
   const { t } = useLanguage();
@@ -260,7 +267,9 @@ export default function HomeownerDashboard() {
         userName={homeownerName}
       />
 
-      <div className={`dashboard-shell ${sidebarOpen ? "sidebar-expanded" : "sidebar-collapsed"}`}>
+      <div
+        className={`dashboard-shell ${sidebarOpen ? "sidebar-expanded" : "sidebar-collapsed"}`}
+      >
         {/* Left Navigation Icon Rail & Expandable Sidebar */}
         <aside
           ref={sidebarRef}
@@ -335,27 +344,23 @@ export default function HomeownerDashboard() {
             {/* TAB 1: SERVICES */}
             {activeTab === "services" && (
               <>
-                <section className="dashboard-hero-banner">
-                  <div className="dashboard-hero-left">
+                <section
+                  className="dashboard-hero-banner"
+                  style={{
+                    backgroundImage: `url("/homeowner-welcome-banner.png")`,
+                  }}
+                >
+                  <div className="dashboard-hero-overlay" aria-hidden="true" />
+
+                  <div className="dashboard-hero-left dashboard-hero-left-shifted">
                     <h1 className="welcome-title">
-                      {t("dashHello")}, {homeownerName}!
+                      {t("dashHello")}, <span>{homeownerName}!</span>
                     </h1>
                     <p className="welcome-subtitle">{t("dashHeroSub")}</p>
 
                     <div className="account-status-pill">
                       <CheckCircle size={16} />
                       <span>{t("dashAccountStatus")}</span>
-                    </div>
-                  </div>
-
-                  <div className="dashboard-hero-right">
-                    <span className="hero-handwritten-tagline">
-                      {t("dashTaglineLine1")}
-                      <br />
-                      {t("dashTaglineLine2")}
-                    </span>
-                    <div className="hero-house-graphic" aria-hidden="true">
-                      <HomeIcon size={76} strokeWidth={1.4} />
                     </div>
                   </div>
                 </section>
@@ -388,7 +393,9 @@ export default function HomeownerDashboard() {
                     <div className="kpi-text">
                       <span className="kpi-label">{t("dashKpiNearby")}</span>
                       <strong className="kpi-value">
-                        {technicians.length > 0 ? `${technicians.length}+` : "100+"}
+                        {technicians.length > 0
+                          ? `${technicians.length}+`
+                          : "100+"}
                       </strong>
                     </div>
                     <ChevronRight size={18} className="kpi-arrow" />
@@ -400,7 +407,9 @@ export default function HomeownerDashboard() {
                     </div>
                     <div className="kpi-text">
                       <span className="kpi-label">{t("dashKpiQuick")}</span>
-                      <strong className="kpi-subvalue">{t("dashKpiQuickSub")}</strong>
+                      <strong className="kpi-subvalue">
+                        {t("dashKpiQuickSub")}
+                      </strong>
                     </div>
                     <Clock size={22} className="kpi-trailing-icon" />
                   </div>
@@ -450,7 +459,9 @@ export default function HomeownerDashboard() {
                     </div>
 
                     {recentBookings.length === 0 ? (
-                      <p className="recent-empty-text">{t("dashRecentEmpty")}</p>
+                      <p className="recent-empty-text">
+                        {t("dashRecentEmpty")}
+                      </p>
                     ) : (
                       <div className="recent-activity-list">
                         {recentBookings.map((item) => {
@@ -469,7 +480,8 @@ export default function HomeownerDashboard() {
                                 </div>
                                 <div>
                                   <h4>
-                                    {item.service_category} {t("dashServiceRequestSuffix")}
+                                    {item.service_category}{" "}
+                                    {t("dashServiceRequestSuffix")}
                                   </h4>
                                   <p>
                                     {t("dashRequestedOn")} {item.booking_date} •{" "}
@@ -491,7 +503,9 @@ export default function HomeownerDashboard() {
                               <div className="recent-item-right">
                                 <span
                                   className={`activity-pill ${
-                                    isCompleted ? "pill-completed" : "pill-pending"
+                                    isCompleted
+                                      ? "pill-completed"
+                                      : "pill-pending"
                                   }`}
                                 >
                                   {isCompleted
@@ -546,7 +560,10 @@ export default function HomeownerDashboard() {
                 >
                   {selectedServiceLabel && (
                     <div style={{ marginBottom: "0.85rem" }}>
-                      <span className="booking-badge" style={{ marginBottom: 0 }}>
+                      <span
+                        className="booking-badge"
+                        style={{ marginBottom: 0 }}
+                      >
                         {t("mapShowing")} {selectedServiceLabel}
                       </span>
                     </div>
@@ -568,7 +585,9 @@ export default function HomeownerDashboard() {
                       >
                         <option value="">{t("mapAllCategories")}</option>
                         <option value="Plumber">{t("srvPlumbers")}</option>
-                        <option value="Electrician">{t("srvElectricians")}</option>
+                        <option value="Electrician">
+                          {t("srvElectricians")}
+                        </option>
                         <option value="AC">{t("srvAc")}</option>
                         <option value="Carpenter">{t("srvCarpenters")}</option>
                         <option value="Masonry">{t("srvMasons")}</option>
@@ -641,7 +660,10 @@ export default function HomeownerDashboard() {
                       style={{ textAlign: "center" }}
                     >
                       <p
-                        style={{ color: "var(--text-muted)", marginBottom: "1rem" }}
+                        style={{
+                          color: "var(--text-muted)",
+                          marginBottom: "1rem",
+                        }}
                       >
                         {t("mapNoTechsFound")}
                       </p>
@@ -680,7 +702,8 @@ export default function HomeownerDashboard() {
                               <MapPin size={14} /> {tech.city}
                             </span>
                             <span>
-                              <CheckCircle size={14} color="#15803d" /> {t("mapNicVerified")}
+                              <CheckCircle size={14} color="#15803d" />{" "}
+                              {t("mapNicVerified")}
                             </span>
                           </div>
                           <div className="tech-footer">
@@ -744,10 +767,12 @@ export default function HomeownerDashboard() {
                       <strong>{t("profFullName")}</strong> {homeownerName}
                     </p>
                     <p>
-                      <strong>{t("profAccountStatus")}</strong> {t("dashVerifiedBadge")}
+                      <strong>{t("profAccountStatus")}</strong>{" "}
+                      {t("dashVerifiedBadge")}
                     </p>
                     <p>
-                      <strong>{t("profDefaultAddress")}</strong> {customerAddress}
+                      <strong>{t("profDefaultAddress")}</strong>{" "}
+                      {customerAddress}
                     </p>
                   </div>
                 )}
