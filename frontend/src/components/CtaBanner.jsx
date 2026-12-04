@@ -1,8 +1,10 @@
 import { useNavigate } from 'react-router-dom';
 import { Home, CheckCircle2, ArrowRight } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 
 const CtaBanner = () => {
   const navigate = useNavigate();
+  const { t } = useLanguage();
 
   return (
     <section className="cta-banner-section" id="about">
@@ -16,10 +18,8 @@ const CtaBanner = () => {
           </div>
 
           <div className="cta-banner-text">
-            <h2>Ready to get started?</h2>
-            <p>
-              Connect with skilled, verified local technicians whenever your home needs care.
-            </p>
+            <h2>{t('ctaTitle')}</h2>
+            <p>{t('ctaDesc')}</p>
           </div>
         </div>
 
@@ -28,7 +28,7 @@ const CtaBanner = () => {
           className="cta-join-btn"
           onClick={() => navigate('/login')}
         >
-          Join Now <ArrowRight size={18} />
+          {t('ctaJoinBtn')} <ArrowRight size={18} />
         </button>
       </div>
     </section>

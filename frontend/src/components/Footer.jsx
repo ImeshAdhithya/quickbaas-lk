@@ -1,8 +1,11 @@
 import { Link } from 'react-router-dom';
 import { ChevronRight, MessageCircle } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 import '../styles/Footer.css';
 
 const Footer = () => {
+  const { t } = useLanguage();
+
   return (
     <footer className="qb-footer" id="faqs">
       <div className="qb-footer-main">
@@ -15,41 +18,36 @@ const Footer = () => {
               onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
             >
               <img src="/main.png" alt="QuickBaas.lk" className="qb-footer-logo" />
-           {/*   { <span className="qb-footer-brand-name">
-                QuickBaas<span>.lk</span>
-              </span>} */}
             </Link>
-            <p className="qb-footer-desc">
-              Find and hire trusted technicians near you for all your home service needs in Sri Lanka
-            </p>
+            <p className="qb-footer-desc">{t('footerDesc')}</p>
           </div>
 
-          {/* Column 2: How to add services */}
+          {/* Column 2: Become a Technician */}
           <div className="qb-footer-col">
-            <h4 className="qb-footer-heading">Become a Technician</h4>
+            <h4 className="qb-footer-heading">{t('footerBecomeTech')}</h4>
             <ul className="qb-footer-list">
               <li>
                 <Link to="/register-technician">
                   <ChevronRight size={15} className="qb-footer-arrow" />
-                  <span>Add Your Service</span>
+                  <span>{t('footerAddService')}</span>
                 </Link>
               </li>
               <li>
                 <Link to="/login">
                   <ChevronRight size={15} className="qb-footer-arrow" />
-                  <span>Manage Your Profile</span>
+                  <span>{t('footerManageProfile')}</span>
                 </Link>
               </li>
               <li>
                 <a href="#how-it-works">
                   <ChevronRight size={15} className="qb-footer-arrow" />
-                  <span>Booking Guide</span>
+                  <span>{t('footerBookingGuide')}</span>
                 </a>
               </li>
               <li>
                 <a href="#services">
                   <ChevronRight size={15} className="qb-footer-arrow" />
-                  <span>Service Guidelines</span>
+                  <span>{t('footerServiceGuide')}</span>
                 </a>
               </li>
             </ul>
@@ -57,30 +55,30 @@ const Footer = () => {
 
           {/* Column 3: Help & Support */}
           <div className="qb-footer-col">
-            <h4 className="qb-footer-heading">Help &amp; Support</h4>
+            <h4 className="qb-footer-heading">{t('footerHelpSupport')}</h4>
             <ul className="qb-footer-list">
               <li>
                 <a href="#faqs">
                   <ChevronRight size={15} className="qb-footer-arrow" />
-                  <span>FAQ</span>
+                  <span>{t('footerFaq')}</span>
                 </a>
               </li>
               <li>
                 <a href="#contact">
                   <ChevronRight size={15} className="qb-footer-arrow" />
-                  <span>Contact Us</span>
+                  <span>{t('footerContactUs')}</span>
                 </a>
               </li>
               <li>
                 <a href="#support">
                   <ChevronRight size={15} className="qb-footer-arrow" />
-                  <span>Support Center</span>
+                  <span>{t('footerSupportCenter')}</span>
                 </a>
               </li>
               <li>
                 <a href="#terms">
                   <ChevronRight size={15} className="qb-footer-arrow" />
-                  <span>Terms &amp; Conditions</span>
+                  <span>{t('footerTerms')}</span>
                 </a>
               </li>
             </ul>
@@ -88,30 +86,30 @@ const Footer = () => {
 
           {/* Column 4: About Us */}
           <div className="qb-footer-col">
-            <h4 className="qb-footer-heading">About Us</h4>
+            <h4 className="qb-footer-heading">{t('footerAboutUs')}</h4>
             <ul className="qb-footer-list">
               <li>
                 <a href="#about">
                   <ChevronRight size={15} className="qb-footer-arrow" />
-                  <span>About QuickBaas.lk</span>
+                  <span>{t('footerAboutQb')}</span>
                 </a>
               </li>
               <li>
                 <a href="#mission">
                   <ChevronRight size={15} className="qb-footer-arrow" />
-                  <span>Our Mission</span>
+                  <span>{t('footerOurMission')}</span>
                 </a>
               </li>
               <li>
                 <a href="#privacy">
                   <ChevronRight size={15} className="qb-footer-arrow" />
-                  <span>Privacy Policy</span>
+                  <span>{t('footerPrivacy')}</span>
                 </a>
               </li>
               <li>
                 <Link to="#register-technician">
                   <ChevronRight size={15} className="qb-footer-arrow" />
-                  <span>Careers</span>
+                  <span>{t('footerCareers')}</span>
                 </Link>
               </li>
             </ul>
@@ -119,7 +117,7 @@ const Footer = () => {
 
           {/* Column 5: Connect with us */}
           <div className="qb-footer-col qb-footer-connect-col">
-            <h4 className="qb-footer-heading">Connect with us</h4>
+            <h4 className="qb-footer-heading">{t('footerConnect')}</h4>
             <div className="qb-footer-socials">
               <a
                 href="#facebook"
@@ -155,7 +153,7 @@ const Footer = () => {
                 <span className="qb-social-circle qb-social-support">
                   <MessageCircle size={18} />
                 </span>
-                <span className="qb-social-label">Support</span>
+                <span className="qb-social-label">{t('footerSupportLabel')}</span>
               </a>
             </div>
           </div>
@@ -164,7 +162,7 @@ const Footer = () => {
 
       {/* Bottom Royal Blue Copyright Bar */}
       <div className="qb-footer-bottom-bar">
-        <p>&copy; 2026 QuickBaas.lk - All rights reserved</p>
+        <p>{t('footerRights')}</p>
       </div>
     </footer>
   );

@@ -1,24 +1,27 @@
 import { ShieldCheck, Tag, Headphones } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 
 const featuresData = [
   {
     icon: ShieldCheck,
-    title: 'Police Verified Pros',
-    description: 'Every technician undergoes rigorous background checks and identity verification for your safety.',
+    titleKey: 'featVerifiedTitle',
+    descKey: 'featVerifiedDesc',
   },
   {
     icon: Tag,
-    title: 'Upfront Pricing',
-    description: 'No hidden charges or surprise fees. Know exact rates before you confirm any booking.',
+    titleKey: 'featPricingTitle',
+    descKey: 'featPricingDesc',
   },
   {
     icon: Headphones,
-    title: 'Dedicated Support',
-    description: 'Our customer care team is available across Sinhala, Tamil, and English to assist you anytime.',
+    titleKey: 'featSupportTitle',
+    descKey: 'featSupportDesc',
   },
 ];
 
 const Features = () => {
+  const { t } = useLanguage();
+
   return (
     <section className="features-banner" id="verified">
       <div className="features-grid">
@@ -30,8 +33,8 @@ const Features = () => {
                 <IconComp size={20} />
               </div>
               <div className="feature-content">
-                <h4>{item.title}</h4>
-                <p>{item.description}</p>
+                <h4>{t(item.titleKey)}</h4>
+                <p>{t(item.descKey)}</p>
               </div>
             </div>
           );

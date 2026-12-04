@@ -1,0 +1,88 @@
+/* Top Utility Bar (Matching Footer Dark Background #1c2430) */
+.top-utility-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: 34px;
+  background-color: #1c2430;
+  color: #e2e8f0;
+  z-index: 1150;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.top-utility-inner {
+  width: 100%;
+  height: 100%;
+  padding: 0 2.5rem;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 1.35rem;
+  box-sizing: border-box;
+}
+
+.top-utility-home-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  color: #ffffff;
+  text-decoration: none !important;
+  transition: color 0.2s ease;
+}
+
+.top-utility-home-link:hover {
+  color: #38bdf8;
+}
+
+.top-utility-lang-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  line-height: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  padding: 0 0.25rem;
+  margin: 0;
+  color: #cbd5e1;
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  letter-spacing: 0.01em;
+  transform: none !important;
+  transition: color 0.2s ease;
+}
+
+.top-utility-lang-btn:hover,
+.top-utility-lang-btn:focus,
+.top-utility-lang-btn.active {
+  color: #ffffff;
+  font-weight: 600;
+  transform: none !important;
+}
+
+@media (max-width: 1024px) {
+  .top-utility-inner {
+    padding: 0 1.25rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .top-utility-inner {
+    padding: 0 1rem;
+    gap: 1rem;
+  }
+
+  .top-utility-lang-btn {
+    font-size: 0.78rem;
+  }
+}

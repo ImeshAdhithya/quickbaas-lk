@@ -1,7 +1,7 @@
 /* Dashboard Top Header: Fixed Top Bar (Logo Left, Search Center, Profile Right) */
 .dashboard-page .navbar-container {
   position: fixed;
-  top: 0;
+  top: 34px;
   left: 0;
   right: 0;
   width: 100%;
@@ -210,7 +210,7 @@
 @media (max-width: 768px) {
   .dashboard-page .navbar-container {
     position: fixed;
-    top: 0;
+    top: 34px;
     left: 0;
     right: 0;
     width: 100%;

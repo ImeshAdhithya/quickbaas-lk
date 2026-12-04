@@ -10,30 +10,32 @@ import {
   LayoutGrid,
   ArrowRight,
 } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 
 const categoriesData = [
-  { icon: Wrench, title: 'Plumber', desc: 'Leaks, pipes & fittings' },
-  { icon: Zap, title: 'Electrician', desc: 'Wiring, lights & faults' },
-  { icon: Snowflake, title: 'AC Repair', desc: 'Service & gas refilling' },
-  { icon: Hammer, title: 'Carpenter', desc: 'Furniture & doors' },
-  { icon: Paintbrush, title: 'Painter', desc: 'Interior & exterior' },
-  { icon: Home, title: 'Mason', desc: 'Tiling & construction' },
-  { icon: Sparkles, title: 'Cleaning', desc: 'Deep home cleaning' },
-  { icon: LayoutGrid, title: 'More Services', desc: 'CCTV, Appliances & more' },
+  { icon: Wrench, titleKey: 'catPlumberTitle', descKey: 'catPlumberDesc' },
+  { icon: Zap, titleKey: 'catElectricianTitle', descKey: 'catElectricianDesc' },
+  { icon: Snowflake, titleKey: 'catAcTitle', descKey: 'catAcDesc' },
+  { icon: Hammer, titleKey: 'catCarpenterTitle', descKey: 'catCarpenterDesc' },
+  { icon: Paintbrush, titleKey: 'catPainterTitle', descKey: 'catPainterDesc' },
+  { icon: Home, titleKey: 'catMasonTitle', descKey: 'catMasonDesc' },
+  { icon: Sparkles, titleKey: 'catCleaningTitle', descKey: 'catCleaningDesc' },
+  { icon: LayoutGrid, titleKey: 'catMoreTitle', descKey: 'catMoreDesc' },
 ];
 
 const Categories = () => {
   const navigate = useNavigate();
+  const { t } = useLanguage();
 
   return (
     <section className="categories-section" id="services">
       <div className="section-header">
         <div>
-          <span className="sub-title sub-title-line-right">CATEGORIES</span>
-          <h2>Explore Professional Services</h2>
+          <span className="sub-title sub-title-line-right">{t('catSubTitle')}</span>
+          <h2>{t('catHeading')}</h2>
         </div>
         <Link to="/login" className="view-all">
-          View all categories <ArrowRight size={16} />
+          {t('catViewAll')} <ArrowRight size={16} />
         </Link>
       </div>
 
@@ -54,8 +56,8 @@ const Categories = () => {
               <div className="icon-wrapper">
                 <IconComponent size={24} />
               </div>
-              <h3>{cat.title}</h3>
-              <p>{cat.desc}</p>
+              <h3>{t(cat.titleKey)}</h3>
+              <p>{t(cat.descKey)}</p>
             </div>
           );
         })}

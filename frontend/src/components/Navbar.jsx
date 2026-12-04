@@ -1,9 +1,12 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { User, Menu, X } from 'lucide-react';
+import TopUtilityBar from './TopUtilityBar';
+import { useLanguage } from '../context/LanguageContext';
 import '../styles/Navbar.css';
 
 const Navbar = () => {
+  const { t } = useLanguage();
   const [activeNav, setActiveNav] = useState('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const isClickScrolling = useRef(false);
@@ -90,126 +93,120 @@ const Navbar = () => {
   };
 
   return (
-    <header ref={navRef} className="navbar-container">
-      <div className="logo">
-        <Link
-          to="/"
-          onClick={() => {
-            handleNavClick('');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
+    <>
+      <TopUtilityBar />
+
+      <header ref={navRef} className="navbar-container">
+        <div className="logo">
+          <Link
+            to="/"
+            onClick={() => {
+              handleNavClick('');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          >
+            <img src="/main.png" alt="QuickBaas Logo" className="nav-logo" />
+          </Link>
+        </div>
+
+        {/* Mobile Three-Line Hamburger Toggle Button */}
+        <button
+          type="button"
+          className="mobile-menu-toggle"
+          onClick={() => setMobileMenuOpen((prev) => !prev)}
+          aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-expanded={mobileMenuOpen}
         >
-          <img src="/main.png" alt="QuickBaas Logo" className="nav-logo" />
-        </Link>
-      </div>
+          {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+        </button>
 
-      {/* Mobile Three-Line Hamburger Toggle Button */}
-      <button
-        type="button"
-        className="mobile-menu-toggle"
-        onClick={() => setMobileMenuOpen((prev) => !prev)}
-        aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-        aria-expanded={mobileMenuOpen}
-      >
-        {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-      </button>
+        {/* Desktop Inline Navigation */}
+        <nav className="nav-links">
+          <a
+            href="#services"
+            className={activeNav === 'services' ? 'active' : ''}
+            onClick={() => handleNavClick('services')}
+          >
+            {t('navExplore')}
+          </a>
+          <a
+            href="#how-it-works"
+            className={activeNav === 'how-it-works' ? 'active' : ''}
+            onClick={() => handleNavClick('how-it-works')}
+          >
+            {t('navHowItWorks')}
+          </a>
+          <a
+            href="#about"
+            className={activeNav === 'about' ? 'active' : ''}
+            onClick={() => handleNavClick('about')}
+          >
+            {t('navAbout')}
+          </a>
+        </nav>
 
-      {/* Desktop Inline Navigation */}
-      <nav className="nav-links">
-        <a
-          href="#services"
-          className={activeNav === 'services' ? 'active' : ''}
-          onClick={() => handleNavClick('services')}
-        >
-          Explore Services
-        </a>
-        <a
-          href="#how-it-works"
-          className={activeNav === 'how-it-works' ? 'active' : ''}
-          onClick={() => handleNavClick('how-it-works')}
-        >
-          How it Works
-        </a>
-        <a
-          href="#about"
-          className={activeNav === 'about' ? 'active' : ''}
-          onClick={() => handleNavClick('about')}
-        >
-          About
-        </a>
-      </nav>
+        <div className="nav-actions">
+          <Link to="/login" className="login-btn">
+            {t('navLogin')}
+          </Link>
 
-      <div className="nav-actions">
-        <button type="button" className="lang-btn">EN</button>
+          <Link to="/register-technician" className="join-btn">
+            {t('navJoinTech')} <User size={16} />
+          </Link>
+        </div>
 
-        <Link to="/login" className="login-btn">
-          Log in
-        </Link>
-
-        <Link to="/register-technician" className="join-btn">
-          Join as technician <User size={16} />
-        </Link>
-      </div>
-
-      {/* Expandable Mobile Dropdown Drawer */}
-      {mobileMenuOpen && (
-        <div className="mobile-nav-drawer">
-          <nav className="mobile-drawer-links">
-            <a
-              href="#services"
-              className={activeNav === 'services' ? 'active' : ''}
-              onClick={() => handleNavClick('services')}
-            >
-              Explore Services
-            </a>
-            <a
-              href="#how-it-works"
-              className={activeNav === 'how-it-works' ? 'active' : ''}
-              onClick={() => handleNavClick('how-it-works')}
-            >
-              How it Works
-            </a>
-            <a
-              href="#about"
-              className={activeNav === 'about' ? 'active' : ''}
-              onClick={() => handleNavClick('about')}
-            >
-              About
-            </a>
-          </nav>
-
-          <div className="mobile-drawer-divider" />
-
-          <div className="mobile-drawer-actions">
-            <div className="mobile-drawer-top-row">
-              <button
-                type="button"
-                className="lang-btn mobile-lang-btn"
-                onClick={() => setMobileMenuOpen(false)}
+        {/* Expandable Mobile Dropdown Drawer */}
+        {mobileMenuOpen && (
+          <div className="mobile-nav-drawer">
+            <nav className="mobile-drawer-links">
+              <a
+                href="#services"
+                className={activeNav === 'services' ? 'active' : ''}
+                onClick={() => handleNavClick('services')}
               >
-                EN
-              </button>
+                {t('navExplore')}
+              </a>
+              <a
+                href="#how-it-works"
+                className={activeNav === 'how-it-works' ? 'active' : ''}
+                onClick={() => handleNavClick('how-it-works')}
+              >
+                {t('navHowItWorks')}
+              </a>
+              <a
+                href="#about"
+                className={activeNav === 'about' ? 'active' : ''}
+                onClick={() => handleNavClick('about')}
+              >
+                {t('navAbout')}
+              </a>
+            </nav>
+
+            <div className="mobile-drawer-divider" />
+
+            <div className="mobile-drawer-actions">
+              <div className="mobile-drawer-top-row">
+                <Link
+                  to="/login"
+                  className="login-btn mobile-login-btn"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  {t('navLogin')}
+                </Link>
+              </div>
 
               <Link
-                to="/login"
-                className="login-btn mobile-login-btn"
+                to="/register-technician"
+                className="join-btn mobile-join-btn"
                 onClick={() => setMobileMenuOpen(false)}
               >
-                Log in
+                {t('navJoinTech')} <User size={16} />
               </Link>
             </div>
-
-            <Link
-              to="/register-technician"
-              className="join-btn mobile-join-btn"
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              Join as technician <User size={16} />
-            </Link>
           </div>
-        </div>
-      )}
-    </header>
+        )}
+      </header>
+    </>
   );
 };
 

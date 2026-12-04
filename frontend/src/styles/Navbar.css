@@ -9,7 +9,7 @@
   background-color: #ffffff;
   box-shadow: 0 6px 18px -2px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.08);
   position: fixed;
-  top: 0;
+  top: 34px;
   left: 0;
   right: 0;
   width: 100%;
@@ -103,7 +103,7 @@
 /* Home Navbar: Fixed Wide Edge Alignment (Logo Left, Links Center, Actions Right) */
 .home-page .navbar-container {
   position: fixed;
-  top: 0;
+  top: 34px;
   left: 0;
   right: 0;
   width: 100%;
@@ -209,7 +209,7 @@
     min-height: 64px;
     gap: 0.5rem;
     position: fixed;
-    top: 0;
+    top: 34px;
     left: 0;
     right: 0;
     width: 100%;

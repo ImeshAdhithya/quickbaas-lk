@@ -1,8 +1,10 @@
 import { useNavigate } from 'react-router-dom';
 import { ShieldCheck, Tag, ThumbsUp, ArrowRight } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 
 const Hero = () => {
   const navigate = useNavigate();
+  const { t } = useLanguage();
 
   return (
     <section className="hero-section">
@@ -13,38 +15,35 @@ const Hero = () => {
         {/* Left Column: Headline, Trust Pills & CTA */}
         <div className="hero-content">
           <h1 className="hero-title">
-            Expert technicians at your doorstep, <span>on demand.</span>
+            {t('heroTitleMain')} <span>{t('heroTitleHighlight')}</span>
           </h1>
 
-          <p className="hero-subtitle">
-            Connect with background-checked plumbers, electricians, carpenters,
-            and professional cleaners across Sri Lanka instantly.
-          </p>
+          <p className="hero-subtitle">{t('heroSubtitle')}</p>
 
           <div className="hero-cta-row">
             <div className="trust-badges">
               <span className="trust-pill">
                 <ShieldCheck size={16} className="trust-pill-icon" />
                 <span>
-                  100% Background
+                  {t('heroBadgeVerified1')}
                   <br />
-                  Verified
+                  {t('heroBadgeVerified2')}
                 </span>
               </span>
               <span className="trust-pill">
                 <Tag size={16} className="trust-pill-icon" />
                 <span>
-                  Fixed Transparent
+                  {t('heroBadgePricing1')}
                   <br />
-                  Pricing
+                  {t('heroBadgePricing2')}
                 </span>
               </span>
               <span className="trust-pill">
                 <ThumbsUp size={16} className="trust-pill-icon" />
                 <span>
-                  Satisfaction
+                  {t('heroBadgeSatisfaction1')}
                   <br />
-                  Guaranteed
+                  {t('heroBadgeSatisfaction2')}
                 </span>
               </span>
             </div>
@@ -54,7 +53,7 @@ const Hero = () => {
               className="find-baas-btn"
               onClick={() => navigate('/login')}
             >
-              Find Pros <ArrowRight size={18} />
+              {t('heroFindPros')} <ArrowRight size={18} />
             </button>
           </div>
         </div>

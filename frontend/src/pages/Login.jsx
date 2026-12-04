@@ -3,11 +3,13 @@ import { useNavigate, Link } from 'react-router-dom';
 import { Mail, Lock, Eye, EyeOff, AlertCircle, ArrowRight } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
+import { useLanguage } from '../context/LanguageContext';
 import '../styles/Login.css';
 
-const CROSSFADE_SECONDS = 0.3; /* 1.15; */
+const CROSSFADE_SECONDS = 0.3;
 
 export default function Login() {
+  const { t } = useLanguage();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -56,20 +58,17 @@ export default function Login() {
             nextVid.play().catch(() => {});
           }
 
-          // Smooth ease-in-out progress (0 -> 1)
           const rawProgress = Math.min(1, Math.max(0, 1 - remaining / CROSSFADE_SECONDS));
           const eased = rawProgress * rawProgress * (3 - 2 * rawProgress);
 
           activeVid.style.opacity = String(1 - eased);
           nextVid.style.opacity = String(eased);
 
-          // Subtle soft mist pulse peaking at midpoint of crossfade
           if (mist) {
             const pulse = Math.sin(rawProgress * Math.PI) * 0.12;
             mist.style.opacity = String(pulse);
           }
         } else if (isCrossfadingRef.current && (remaining <= 0 || activeVid.ended)) {
-          // Complete swap to next layer
           activeVid.pause();
           activeVid.currentTime = 0;
           activeVid.style.opacity = '0';
@@ -133,7 +132,6 @@ export default function Login() {
             controlsList="nodownload nofullscreen noremoteplayback"
             onContextMenu={(e) => e.preventDefault()}
           />
-          {/* <div ref={mistPulseRef} className="login-loop-mist-pulse" /> */}
           <div className="login-video-blend-overlay" />
         </section>
 
@@ -145,20 +143,20 @@ export default function Login() {
             </div>
 
             <div className="login-heading-block">
-              <h1>Welcome Back!</h1>
-              <p>Sign in to continue to your QuickBaas.lk account.</p>
+              <h1>{t('loginWelcome')}</h1>
+              <p>{t('loginSubtitle')}</p>
             </div>
 
             {error && (
               <div className="login-error-alert" role="alert">
                 <AlertCircle size={16} />
-                <span>Please enter your email/phone number and password.</span>
+                <span>{t('loginError')}</span>
               </div>
             )}
 
             <form onSubmit={handleLogin} className="login-actual-form">
               <div className="login-field-group">
-                <label htmlFor="login-email">Email or Phone Number</label>
+                <label htmlFor="login-email">{t('loginEmailLabel')}</label>
                 <div className="login-pill-input">
                   <Mail size={18} className="login-input-icon" />
                   <input
@@ -172,13 +170,13 @@ export default function Login() {
               </div>
 
               <div className="login-field-group">
-                <label htmlFor="login-password">Password</label>
+                <label htmlFor="login-password">{t('loginPasswordLabel')}</label>
                 <div className="login-pill-input">
                   <Lock size={18} className="login-input-icon" />
                   <input
                     id="login-password"
                     type={showPassword ? 'text' : 'password'}
-                    placeholder="At least 8 characters"
+                    placeholder={t('loginPasswordPlaceholder')}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                   />
@@ -198,19 +196,19 @@ export default function Login() {
                     onClick={(e) => e.preventDefault()}
                     className="login-forgot-link"
                   >
-                    Forgot Password?
+                    {t('loginForgot')}
                   </a>
                 </div>
               </div>
 
               <button type="submit" className="login-primary-pill-btn">
-                <span>Log In</span>
+                <span>{t('loginSubmit')}</span>
                 <ArrowRight size={18} />
               </button>
             </form>
 
             <div className="login-or-divider">
-              <span>or</span>
+              <span>{t('loginOr')}</span>
             </div>
 
             <button
@@ -236,13 +234,13 @@ export default function Login() {
                   d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
                 />
               </svg>
-              <span>Sign in with Google</span>
+              <span>{t('loginGoogle')}</span>
             </button>
 
             <p className="login-register-prompt">
-              Don&apos;t have an account?{' '}
+              {t('loginNoAccount')}{' '}
               <Link to="/" className="login-register-link">
-                Register
+                {t('loginRegister')}
               </Link>
             </p>
           </div>

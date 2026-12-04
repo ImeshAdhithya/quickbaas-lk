@@ -3,7 +3,7 @@ html {
 }
 
 .home-page {
-  padding-top: 70px;
+  padding-top: 104px;
 }
 
 /* Hero Section (Two-Column Marketplace Layout with Radial Glow & Bottom Wave) */
@@ -619,7 +619,7 @@ html {
 /* Mobile Layout (<= 768px) */
 @media (max-width: 768px) {
   .home-page {
-    padding-top: 64px;
+    padding-top: 98px;
   }
 
   .hero-section {
