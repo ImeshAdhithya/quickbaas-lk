@@ -104,12 +104,10 @@ export default function Login() {
 
   return (
     <div className="login-page-wrapper">
-      {/* භාෂාව මාරු කිරීමට සහ Home පිටුවට යාමට ඉහළ කළු තීරුව පමණක් තබා ඇත */}
       <TopUtilityBar />
 
       {/* Split-Screen Main Content */}
       <main className="login-split-main">
-        {/* සුදු තීරුවක් නොමැතිව වම් පස ඉහළ කෙළවරේ පාවෙන Logo එක පමණක් */}
         <Link to="/" className="login-floating-logo-link" title="Back to Home">
           <img src="/main.png" alt="QuickBaas.lk" className="login-floating-logo" />
         </Link>
