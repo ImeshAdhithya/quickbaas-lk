@@ -7,8 +7,9 @@
   width: 100%;
   z-index: 1100;
   height: 70px;
-  background: linear-gradient(90deg, #ffffff 35%, #f3f7ff 70%, #e6effe 100%);
-  border-bottom: 1px solid rgba(219, 234, 254, 0.85);
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+  box-shadow: 0 6px 18px -2px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.08);
   padding-left: 2rem;
   padding-right: 2rem;
   max-width: 100%;
@@ -220,6 +221,8 @@
     align-items: center;
     padding: 0.5rem 1rem;
     gap: 0.45rem;
+    background: #ffffff;
+    box-shadow: 0 6px 18px -2px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.08);
   }
 
   .dashboard-page .nav-logo {

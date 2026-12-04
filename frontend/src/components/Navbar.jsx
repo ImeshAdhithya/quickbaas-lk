@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { User, Menu, X } from 'lucide-react';
+import '../styles/Navbar.css';
 
 const Navbar = () => {
   const [activeNav, setActiveNav] = useState('');
