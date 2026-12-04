@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Mail, Lock, Eye, EyeOff, AlertCircle, ArrowRight } from 'lucide-react';
-import Navbar from '../components/Navbar';
+import TopUtilityBar from '../components/TopUtilityBar';
 import Footer from '../components/Footer';
 import { useLanguage } from '../context/LanguageContext';
 import '../styles/Login.css';
@@ -104,10 +104,14 @@ export default function Login() {
 
   return (
     <div className="login-page-wrapper">
-      <Navbar />
+      <TopUtilityBar />
 
       {/* Split-Screen Main Content */}
       <main className="login-split-main">
+        <Link to="/" className="login-floating-logo-link" title="Back to Home">
+          <img src="/main.png" alt="QuickBaas.lk" className="login-floating-logo" />
+        </Link>
+
         {/* Left & Full-Bleed Background: Dual-Layer Crossfading Walking Technician Video */}
         <section className="login-video-side" aria-hidden="true">
           <video
