@@ -20,13 +20,13 @@ const Footer = () => {
               </span>} */}
             </Link>
             <p className="qb-footer-desc">
-              Find and hire trusted technicians near you for all your home service needs in Sri Lanka.
+              Find and hire trusted technicians near you for all your home service needs in Sri Lanka
             </p>
           </div>
 
           {/* Column 2: How to add services */}
           <div className="qb-footer-col">
-            <h4 className="qb-footer-heading">How to add services</h4>
+            <h4 className="qb-footer-heading">Become a Technician</h4>
             <ul className="qb-footer-list">
               <li>
                 <Link to="/register-technician">
