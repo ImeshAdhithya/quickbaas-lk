@@ -1,205 +1,443 @@
-.login-page-container {
-  min-height: 90vh;
+/* QuickBaas.lk Split-Screen Video Login Page (Dual-Layer Crossfade + Boxless Glass) */
+.login-page-wrapper {
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
+  background: #e6f3ff;
+  padding-top: 70px;
+  box-sizing: border-box;
+}
+
+/* Fixed Top Navigation Bar (Matches Home Page Left Logo) */
+.login-top-navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: 70px;
+  z-index: 1000;
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(219, 234, 254, 0.85);
+  padding: 0 2rem;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+}
+
+.login-top-logo-link {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.login-top-logo {
+  height: 58px;
+  width: auto;
+  display: block;
+  margin-left: 1.5rem;
+  object-fit: contain;
+}
+
+/* Full-Bleed Canvas with Seamless Atmospheric Glass Blur */
+.login-split-main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1.12fr 0.88fr;
+  min-height: calc(100vh - 70px);
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(125deg, #bae6fd 0%, #e0f2fe 55%, #f0f9ff 100%);
+}
+
+/* Full-Width Background Video Layer */
+.login-video-side {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.login-hero-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 18% center;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Stacked Dual-Video Layers for Seamless Forward Crossfade */
+.login-video-layer {
+  position: absolute;
+  inset: 0;
+  will-change: opacity;
+}
+
+/* Subtle Soft Mist Pulse During Loop Dissolve */
+.login-loop-mist-pulse {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(
+    circle at 28% 52%,
+    rgba(224, 242, 254, 0.85) 0%,
+    rgba(186, 230, 253, 0.55) 45%,
+    rgba(240, 249, 255, 0.35) 100%
+  );
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  pointer-events: none;
+  will-change: opacity;
+}
+
+/* Full-Panel Frosted Glass & Sky-Blue/White Cloud Mist (Boxless Glass Effect) */
+.login-video-blend-overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 68% 20%, rgba(255, 255, 255, 0.88) 0%, rgba(224, 242, 254, 0.45) 34%, transparent 64%),
+    radial-gradient(circle at 58% 78%, rgba(56, 189, 248, 0.46) 0%, rgba(125, 211, 252, 0.45) 36%, transparent 68%),
+    radial-gradient(circle at 88% 65%, rgba(186, 230, 253, 0.58) 0%, transparent 60%),
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0) 36%,
+      rgba(235, 246, 255, 0.46) 50%,
+      rgba(240, 249, 255, 0.68) 66%,
+      rgba(245, 251, 255, 0.78) 100%
+    );
+  backdrop-filter: blur(12px) saturate(120%);
+  -webkit-backdrop-filter: blur(12px) saturate(120%);
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    transparent 34%,
+    rgba(0, 0, 0, 0.48) 45%,
+    rgba(0, 0, 0, 0.92) 56%,
+    #000000 66%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    transparent 34%,
+    rgba(0, 0, 0, 0.48) 45%,
+    rgba(0, 0, 0, 0.92) 56%,
+    #000000 66%
+  );
+  pointer-events: none;
+}
+
+.login-video-side::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 40% 52% at 74% 42%, rgba(255, 255, 255, 0.62) 0%, transparent 74%),
+    radial-gradient(ellipse 35% 48% at 54% 72%, rgba(56, 189, 248, 0.28) 0%, transparent 74%);
+  pointer-events: none;
+}
+
+/* Right Login Form Container (Directly on Frosted Glass Surface) */
+.login-form-side {
+  grid-column: 2;
+  display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #f8fafc;
-  padding: 2rem 1rem;
+  padding: 2.5rem 3rem 2.5rem 1.5rem;
+  background: transparent;
+  position: relative;
+  z-index: 3;
+}
+
+/* Boxless Clean Form Container */
+.login-form-box {
   width: 100%;
+  max-width: 410px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
   box-sizing: border-box;
 }
 
-.login-brand-header {
-  text-align: center;
-  margin-bottom: 1.5rem;
+.login-form-brand {
+  margin-bottom: 1.2rem;
 }
 
-.login-brand-header h2 {
-  font-size: 1.8rem;
-  margin: 0;
+.login-form-logo {
+  height: 54px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+}
+
+.login-heading-block h1 {
+  margin: 0 0 0.42rem 0;
+  font-size: 2.15rem;
   font-weight: 800;
   color: var(--text-dark);
+  letter-spacing: -0.02em;
 }
 
-.login-brand-header h2 span {
-  color: var(--primary-blue);
-}
-
-.login-brand-header p {
-  margin: 0.3rem 0 0 0;
-  color: var(--text-muted);
-  font-size: 0.85rem;
-}
-
-.login-card {
-  background: white;
-  border: 1px solid var(--border-color);
-  border-radius: 16px;
-  padding: 2.2rem;
-  width: 100%;
-  max-width: 420px;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
-  box-sizing: border-box;
-}
-
-.login-card-title h3 {
-  margin: 0 0 0.3rem 0;
-  font-size: 1.4rem;
-  color: var(--text-dark);
-}
-
-.login-card-title p {
-  margin: 0 0 1.5rem 0;
-  color: var(--text-muted);
-  font-size: 0.85rem;
+.login-heading-block p {
+  margin: 0 0 1.65rem 0;
+  font-size: 0.94rem;
+  color: #334155;
+  line-height: 1.5;
 }
 
 .login-error-alert {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  background-color: #fee2e2;
+  background-color: rgba(254, 226, 226, 0.92);
   color: #b91c1c;
   padding: 0.7rem 1rem;
-  border-radius: 8px;
-  font-size: 0.8rem;
-  margin-bottom: 1.2rem;
+  border-radius: 0.75rem;
+  font-size: 0.82rem;
+  margin-bottom: 1.15rem;
   border: 1px solid #fca5a5;
 }
 
-.form-group {
-  margin-bottom: 1.2rem;
+/* Form Inputs */
+.login-actual-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
 }
 
-.form-group label {
+.login-field-group label {
   display: block;
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-size: 0.85rem;
+  font-weight: 700;
   color: var(--text-dark);
-  margin-bottom: 0.4rem;
+  margin-bottom: 0.45rem;
 }
 
-.password-label-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-}
-
-.forgot-link {
-  font-size: 0.75rem;
-  color: var(--primary-blue);
-  text-decoration: none;
-  font-weight: 600;
-}
-
-.input-with-icon {
+/* Frosted Glass Input Pills */
+.login-pill-input {
   display: flex;
   align-items: center;
-  background: #f8fafc;
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  padding: 0.6rem 0.8rem;
-  gap: 0.6rem;
+  gap: 0.65rem;
+  background-color: rgba(255, 255, 255, 0.68);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  border-radius: 0.8rem;
+  padding: 0.78rem 1rem;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.input-with-icon:focus-within {
+.login-pill-input:focus-within {
+  background-color: rgba(255, 255, 255, 0.95);
   border-color: var(--primary-blue);
-  background: white;
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
 }
 
-.field-icon {
-  color: var(--text-muted);
+.login-input-icon {
+  color: var(--primary-blue);
   flex-shrink: 0;
 }
 
-.input-with-icon input {
+.login-pill-input input {
   border: none;
   outline: none;
   background: transparent;
   width: 100%;
   min-width: 0;
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   color: var(--text-dark);
 }
 
-.eye-btn {
+.login-pill-input input::placeholder {
+  color: #64748b;
+}
+
+.login-eye-toggle {
   background: none;
   border: none;
   cursor: pointer;
-  color: var(--text-muted);
+  color: #475569;
   padding: 0;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   flex-shrink: 0;
 }
 
-.login-submit-btn {
-  width: 100%;
-  background-color: var(--primary-blue);
-  color: white;
-  border: none;
-  padding: 0.8rem;
-  border-radius: 8px;
-  font-weight: 600;
-  font-size: 0.95rem;
-  cursor: pointer;
-  margin-top: 0.5rem;
-  transition: background-color 0.2s;
-}
-
-.login-submit-btn:hover {
-  background-color: var(--primary-hover);
-}
-
-.login-footer-text {
-  text-align: center;
-  margin-top: 1.5rem;
-  font-size: 0.85rem;
-  color: var(--text-muted);
-}
-
-.text-link-btn {
-  background: none;
-  border: none;
+.login-eye-toggle:hover {
   color: var(--primary-blue);
-  font-weight: 600;
-  cursor: pointer;
-  padding: 0;
-  font-size: 0.85rem;
 }
 
-.ssl-secure-badge {
+.login-forgot-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.45rem;
+}
+
+.login-forgot-link {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--primary-blue);
+  text-decoration: none;
+}
+
+.login-forgot-link:hover {
+  text-decoration: underline;
+}
+
+/* Primary Royal Blue Pill Submit Button */
+.login-primary-pill-btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: #0b5ed7;
+  color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  padding: 0.88rem 1.5rem;
+  font-size: 0.98rem;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 0.25rem;
+  box-shadow: 0 8px 20px -4px rgba(11, 94, 215, 0.45);
+  transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.login-primary-pill-btn:hover {
+  background-color: #094db3;
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px -4px rgba(11, 94, 215, 0.52);
+}
+
+/* Divider */
+.login-or-divider {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
-  margin-top: 1.5rem;
-  font-size: 0.8rem;
-  color: #15803d;
-  font-weight: 500;
+  margin: 0.95rem 0;
+  color: #475569;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+/* Google Sign-In Glass Pill Button */
+.login-google-pill-btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  background-color: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--text-dark);
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  border-radius: 999px;
+  padding: 0.82rem 1.5rem;
+  font-size: 0.94rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+  transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.login-google-pill-btn:hover {
+  background-color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.1);
+}
+
+/* Bottom Register Prompt */
+.login-register-prompt {
   text-align: center;
+  margin: 1.3rem 0 0 0;
+  font-size: 0.88rem;
+  color: #1e293b;
+  font-weight: 500;
 }
 
+.login-register-link {
+  color: #0b5ed7;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.login-register-link:hover {
+  text-decoration: underline;
+}
+
+/* Tablet Responsive (<= 1024px) */
+@media (max-width: 1024px) {
+  .login-split-main {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .login-form-side {
+    padding: 2rem 1.75rem;
+  }
+}
+
+/* Mobile Responsive (<= 768px) */
 @media (max-width: 768px) {
-  .login-page-container {
-    padding: 1.5rem 1rem;
+  .login-page-wrapper {
+    padding-top: 64px;
   }
 
-  .login-card {
-    padding: 1.5rem 1.25rem;
+  .login-top-navbar {
+    height: 64px;
+    padding: 0.5rem 1rem;
   }
 
-  .login-brand-header h2 {
-    font-size: 1.55rem;
+  .login-top-logo {
+    height: 44px;
+    margin-left: 0;
   }
-}
 
-@media (max-width: 480px) {
-  .login-card {
-    padding: 1.25rem 1rem;
-    border-radius: 12px;
+  .login-split-main {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+
+  .login-video-side {
+    position: relative;
+    min-height: 230px;
+    max-height: 260px;
+  }
+
+  .login-hero-video {
+    object-position: center center;
+  }
+
+  .login-video-blend-overlay {
+    -webkit-mask-image: linear-gradient(180deg, transparent 35%, #000000 100%);
+    mask-image: linear-gradient(180deg, transparent 35%, #000000 100%);
+  }
+
+  .login-video-side::after {
+    background: linear-gradient(
+      180deg,
+      rgba(230, 243, 255, 0) 45%,
+      #e6f3ff 100%
+    );
+  }
+
+  .login-form-side {
+    grid-column: 1;
+    padding: 1.25rem 1.25rem 2.5rem 1.25rem;
+  }
+
+  .login-heading-block h1 {
+    font-size: 1.75rem;
   }
 }
