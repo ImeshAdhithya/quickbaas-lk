@@ -8,39 +8,6 @@
   box-sizing: border-box;
 }
 
-/* Fixed Top Navigation Bar (Matches Home Page Left Logo) */
-.login-top-navbar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  width: 100%;
-  height: 70px;
-  z-index: 1000;
-  background: rgba(255, 255, 255, 0.82);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgba(219, 234, 254, 0.85);
-  padding: 0 2rem;
-  display: flex;
-  align-items: center;
-  box-sizing: border-box;
-}
-
-.login-top-logo-link {
-  display: inline-flex;
-  align-items: center;
-  text-decoration: none;
-}
-
-.login-top-logo {
-  height: 58px;
-  width: auto;
-  display: block;
-  margin-left: 1.5rem;
-  object-fit: contain;
-}
-
 /* Full-Bleed Canvas with Seamless Atmospheric Glass Blur */
 .login-split-main {
   flex: 1;
@@ -392,16 +359,6 @@
 @media (max-width: 768px) {
   .login-page-wrapper {
     padding-top: 64px;
-  }
-
-  .login-top-navbar {
-    height: 64px;
-    padding: 0.5rem 1rem;
-  }
-
-  .login-top-logo {
-    height: 44px;
-    margin-left: 0;
   }
 
   .login-split-main {

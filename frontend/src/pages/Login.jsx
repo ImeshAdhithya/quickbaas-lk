@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Mail, Lock, Eye, EyeOff, AlertCircle, ArrowRight } from 'lucide-react';
+import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import '../styles/Login.css';
 
@@ -104,16 +105,7 @@ export default function Login() {
 
   return (
     <div className="login-page-wrapper">
-      {/* Fixed Top Navigation Bar (Left Logo as Home Page) */}
-      <header className="login-top-navbar">
-        <Link
-          to="/"
-          className="login-top-logo-link"
-          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-        >
-          <img src="/main.png" alt="QuickBaas.lk" className="login-top-logo" />
-        </Link>
-      </header>
+      <Navbar />
 
       {/* Split-Screen Main Content */}
       <main className="login-split-main">
