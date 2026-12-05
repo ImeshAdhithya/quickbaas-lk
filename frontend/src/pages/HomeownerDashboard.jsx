@@ -79,7 +79,7 @@ export default function HomeownerDashboard() {
   const [selectedTech, setSelectedTech] = useState(null);
 
   const [bookingTech, setBookingTech] = useState(null);
-  const [homeownerName, setHomeownerName] = useState("Imesh Perera");
+  const [homeownerName, setHomeownerName] = useState("Supun Perera");
   const [issueDescription, setIssueDescription] = useState("");
   const [bookingDate, setBookingDate] = useState(
     new Date().toISOString().split("T")[0],
