@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { Mail, Lock, Eye, EyeOff, AlertCircle, ArrowRight } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, AlertCircle } from 'lucide-react';
 import TopUtilityBar from '../components/TopUtilityBar';
 import Footer from '../components/Footer';
 import { useLanguage } from '../context/LanguageContext';
@@ -207,7 +207,6 @@ export default function Login() {
 
               <button type="submit" className="login-primary-pill-btn">
                 <span>{t('loginSubmit')}</span>
-                <ArrowRight size={18} />
               </button>
             </form>
 

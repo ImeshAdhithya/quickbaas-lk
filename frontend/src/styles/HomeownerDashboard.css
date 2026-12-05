@@ -680,14 +680,41 @@ transform: translateY(-2px);
 
 /* Right Support CTA Card */
 .dashboard-support-card {
+position: relative;
+  overflow: hidden;
   background: linear-gradient(125deg, #e7f0fe 0%, #d5e5fd 100%);
+  background-size: cover;
+  background-position: right center;
+  background-repeat: no-repeat;
   border: 1px solid #dbeafe;
   border-radius: 1.1rem;
   padding: 1.5rem 1.75rem;
+  min-height: 185px;
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-start;
   align-items: center;
   gap: 1.25rem;
+}
+
+.support-card-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(224, 242, 254, 0.92) 0%,
+    rgba(224, 242, 254, 0.72) 48%,
+    rgba(224, 242, 254, 0.08) 78%,
+    rgba(224, 242, 254, 0) 100%
+  );
+  z-index: 1;
+  pointer-events: none;
+}
+
+.support-card-content {
+  position: relative;
+  z-index: 2;
+  max-width: 265px;
+  text-align: left;
 }
 
 .support-card-content h3 {
@@ -701,7 +728,7 @@ transform: translateY(-2px);
 .support-card-content p {
   margin: 0 0 1.1rem 0;
   font-size: 0.88rem;
-  color: #475569;
+  color: #334155;
 }
 
 .contact-support-btn {

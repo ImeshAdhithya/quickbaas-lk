@@ -25,8 +25,7 @@ import {
   ShieldCheck,
   Wrench,
   Home as HomeIcon,
-  ChevronRight,
-  Headphones,
+  ChevronRight
 } from "lucide-react";
 import "../styles/HomeownerDashboard.css";
 
@@ -522,7 +521,14 @@ export default function HomeownerDashboard() {
                   </div>
 
                   {/* Right: Support CTA Banner */}
-                  <div className="dashboard-support-card">
+                  <div
+                    className="dashboard-support-card"
+                    style={{
+                      backgroundImage: `url("/support-banner.png")`,
+                    }}
+                  >
+                    <div className="support-card-overlay" aria-hidden="true" />
+
                     <div className="support-card-content">
                       <h3>{t("dashSupportTitle")}</h3>
                       <p>{t("dashSupportDesc")}</p>
@@ -533,9 +539,6 @@ export default function HomeownerDashboard() {
                       >
                         {t("dashContactSupport")} <ArrowRight size={16} />
                       </button>
-                    </div>
-                    <div className="support-card-badge" aria-hidden="true">
-                      <Headphones size={48} strokeWidth={1.6} />
                     </div>
                   </div>
                 </section>
