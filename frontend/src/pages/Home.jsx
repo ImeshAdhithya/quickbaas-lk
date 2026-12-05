@@ -12,9 +12,11 @@ const Home = () => {
       <Navbar />
       <main>
         <Hero />
-        <Categories />
-        <HowItWorks />
-        <CtaBanner />
+        <div className="home-gradient-canvas">
+          <Categories />
+          <HowItWorks />
+          <CtaBanner />
+        </div>
       </main>
       <Footer />
     </div>
