@@ -347,14 +347,17 @@
 }
 
 .kpi-card {
+  position: relative;
+  z-index: 1;
+  background-color: rgba(248, 251, 255, 0.92);
   background: linear-gradient(
     145deg,
-    rgba(255, 255, 255, 0.82) 0%,
-    rgba(219, 234, 254, 0.48) 100%
+    rgba(255, 255, 255, 0.9) 0%,
+    rgba(219, 234, 254, 0.65) 100%
   );
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(191, 219, 254, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(191, 219, 254, 0.95);
   border-radius: 1rem;
   padding: 1rem 1.15rem;
   display: flex;
@@ -578,20 +581,23 @@
 }
 
 .recent-activity-item {
+  position: relative;
+  z-index: 1;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 0.75rem;
   padding: 0.75rem 0.9rem;
   border-radius: 0.75rem;
+  background-color: rgba(248, 251, 255, 0.92);
   background: linear-gradient(
     145deg,
-    rgba(255, 255, 255, 0.82) 0%,
-    rgba(219, 234, 254, 0.48) 100%
+    rgba(255, 255, 255, 0.9) 0%,
+    rgba(219, 234, 254, 0.65) 100%
   );
-  backdrop-filter: blur(10px);
- -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(191, 219, 254, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(191, 219, 254, 0.95);
   box-shadow:
     inset 0 1px 1px rgba(255, 255, 255, 0.95),
     0 4px 12px -4px rgba(29, 78, 216, 0.12);
@@ -600,7 +606,7 @@
 }
 
 .recent-activity-item:hover {
-transform: translateY(-2px);
+  transform: translateY(-2px);
   background: linear-gradient(
     145deg,
     rgba(239, 246, 255, 0.94) 0%,
@@ -680,7 +686,7 @@ transform: translateY(-2px);
 
 /* Right Support CTA Card */
 .dashboard-support-card {
-position: relative;
+  position: relative;
   overflow: hidden;
   background: linear-gradient(125deg, #e7f0fe 0%, #d5e5fd 100%);
   background-size: cover;
@@ -1346,13 +1352,19 @@ position: relative;
   }
 
   .dashboard-kpi-grid {
+    display: grid;
     grid-template-columns: 1fr;
     gap: 0.75rem;
+    width: 100%;
   }
 
   .kpi-card {
+    width: 100%;
+    box-sizing: border-box;
     padding: 0.9rem 1rem;
     gap: 0.75rem;
+    transform: translateZ(0);
+    -webkit-transform: translateZ(0);
   }
 
   .dashboard-kpi-grid .kpi-card:nth-child(3),
@@ -1382,8 +1394,12 @@ position: relative;
   }
 
   .recent-activity-item {
+    width: 100%;
+    box-sizing: border-box;
     flex-direction: column;
     align-items: flex-start;
+    transform: translateZ(0);
+    -webkit-transform: translateZ(0);
   }
 
   .recent-item-right {
@@ -1394,8 +1410,24 @@ position: relative;
   .dashboard-support-card {
     flex-direction: column;
     align-items: flex-start;
+    padding: 1.25rem 1.15rem;
+    min-height: 175px;
+    background-position: 78% center;
   }
 
+  .support-card-overlay {
+    background: linear-gradient(
+      90deg,
+      rgba(224, 242, 254, 0.95) 0%,
+      rgba(224, 242, 254, 0.85) 60%,
+      rgba(224, 242, 254, 0.25) 100%
+    );
+  }
+
+  .support-card-content {
+    max-width: 215px;
+  }
+  
   .support-card-badge {
     width: 64px;
     height: 64px;
