@@ -150,7 +150,7 @@ const Navbar = () => {
             {t('navLogin')}
           </Link>
 
-          <Link to="/register-technician" className="join-btn">
+          <Link to="/technician-register" className="join-btn">
             {t('navJoinTech')} <User size={16} />
           </Link>
         </div>

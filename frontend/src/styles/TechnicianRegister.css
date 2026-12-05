@@ -1,0 +1,790 @@
+/* QuickBaas.lk Technician Registration Page */
+.tech-reg-page-wrapper {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #e6f3ff;
+  padding-top: 34px;
+  box-sizing: border-box;
+}
+
+.tech-reg-main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1.3fr 0.7fr;
+  min-height: calc(100vh - 34px);
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(125deg, #bae6fd 0%, #e0f2fe 55%, #dcfce7 100%);
+}
+
+.tech-reg-avatar-img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  flex-shrink: 0;
+  display: block;
+  filter: drop-shadow(0 6px 14px rgba(11, 94, 215, 0.22));
+}
+
+/* Floating Top-Left Brand Logo */
+.tech-reg-floating-logo-link {
+  position: absolute;
+  top: 6px;
+  left: 3.5rem;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  transition:
+    transform 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.tech-reg-floating-logo-link:hover {
+  transform: scale(1.03);
+  opacity: 0.92;
+}
+
+.tech-reg-floating-logo {
+  height: 58px;
+  max-height: 100%;
+  width: auto;
+  display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 10px rgba(255, 255, 255, 0.9));
+}
+
+/* Full-Bleed Background Layer */
+.tech-reg-bg-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.tech-reg-bg-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right 22%;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Left Side Soft Frosted Blend Matched to Shifted Form */
+.tech-reg-bg-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(240, 249, 255, 0.88) 0%,
+    rgba(235, 247, 255, 0.82) 48%,
+    rgba(235, 247, 255, 0.38) 65%,
+    transparent 80%
+  );
+  backdrop-filter: blur(10px) saturate(115%);
+  -webkit-backdrop-filter: blur(10px) saturate(115%);
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    #000000 0%,
+    #000000 52%,
+    rgba(0, 0, 0, 0.55) 65%,
+    transparent 78%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    #000000 0%,
+    #000000 52%,
+    rgba(0, 0, 0, 0.55) 65%,
+    transparent 78%
+  );
+  pointer-events: none;
+}
+
+/* Left Boxless Form Container (Shifted Slightly Right with Breathing Space) */
+.tech-reg-form-side {
+  grid-column: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 5.5rem 2.5rem 3.5rem 7.5rem;
+  position: relative;
+  z-index: 3;
+}
+
+.tech-reg-form-box {
+  width: 100%;
+  max-width: 650px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  box-sizing: border-box;
+}
+
+.tech-reg-mobile-brand {
+  display: none;
+}
+
+/* Heading */
+.tech-reg-heading-block {
+  margin-bottom: 1.75rem;
+}
+
+.tech-reg-title-row {
+  display: flex;
+  align-items: center;
+  gap: 1.05rem;
+}
+
+.tech-reg-badge-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #0b5ed7 0%, #1d4ed8 100%);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 8px 18px -4px rgba(11, 94, 215, 0.4);
+}
+
+.tech-reg-heading-block h1 {
+  margin: 0 0 0.25rem 0;
+  font-size: 1.95rem;
+  font-weight: 800;
+  color: var(--text-dark);
+  letter-spacing: -0.02em;
+}
+
+.tech-reg-heading-block p {
+  margin: 0;
+  font-size: 0.92rem;
+  color: #334155;
+  line-height: 1.45;
+}
+
+/* 3-Step Progress Stepper */
+.tech-reg-stepper {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: 1.9rem;
+}
+
+.tech-reg-step-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-shrink: 0;
+}
+
+.tech-reg-step-circle {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.88);
+  border: 1.5px solid #cbd5e1;
+  color: #64748b;
+  font-size: 0.84rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.tech-reg-step-item.active .tech-reg-step-circle {
+  background-color: #0b5ed7;
+  border-color: #0b5ed7;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(11, 94, 215, 0.35);
+}
+
+.tech-reg-step-item.completed .tech-reg-step-circle {
+  background-color: #16a34a;
+  border-color: #16a34a;
+  color: #ffffff;
+}
+
+.tech-reg-step-label {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.tech-reg-step-item.active .tech-reg-step-label {
+  color: #0b5ed7;
+  font-weight: 700;
+}
+
+.tech-reg-step-item.completed .tech-reg-step-label {
+  color: #0f172a;
+}
+
+.tech-reg-step-line {
+  flex: 1;
+  height: 2.5px;
+  background-color: rgba(148, 163, 184, 0.45);
+  border-radius: 999px;
+  min-width: 22px;
+  transition: background-color 0.25s ease;
+}
+
+.tech-reg-step-line.filled {
+  background-color: #0b5ed7;
+}
+
+/* Error Alert */
+.tech-reg-error-alert {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  background-color: rgba(254, 226, 226, 0.94);
+  color: #b91c1c;
+  padding: 0.72rem 1.05rem;
+  border-radius: 0.8rem;
+  font-size: 0.84rem;
+  margin-bottom: 1.15rem;
+  border: 1px solid #fca5a5;
+}
+
+/* Consistent Pill Inputs with Professional Spacing */
+.tech-reg-actual-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.3rem;
+}
+
+.tech-reg-two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+}
+
+.tech-reg-field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.tech-reg-field-group label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.req-star {
+  color: #dc2626;
+}
+
+.tech-reg-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.tech-reg-count-pill {
+  background-color: #0b5ed7;
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.18rem 0.65rem;
+  border-radius: 999px;
+}
+
+.tech-reg-pill-input {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  background-color: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  border-radius: 0.85rem;
+  padding: 0.82rem 1.05rem;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.tech-reg-pill-input:focus-within {
+  background-color: rgba(255, 255, 255, 0.98);
+  border-color: #0b5ed7;
+  box-shadow: 0 0 0 3px rgba(11, 94, 215, 0.14);
+}
+
+.tech-reg-input-icon {
+  color: #0b5ed7;
+  flex-shrink: 0;
+}
+
+.tech-reg-pill-input input,
+.tech-reg-select {
+  border: none;
+  outline: none;
+  background: transparent;
+  width: 100%;
+  min-width: 0;
+  font-size: 0.92rem;
+  color: var(--text-dark);
+  font-family: inherit;
+}
+
+/* Remove Up/Down Number Input Spinners */
+.tech-reg-pill-input input[type="number"]::-webkit-outer-spin-button,
+.tech-reg-pill-input input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.tech-reg-pill-input input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.tech-reg-pill-input input::placeholder {
+  color: #64748b;
+}
+
+.tech-reg-eye-toggle {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #475569;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.tech-reg-eye-toggle:hover {
+  color: #0b5ed7;
+}
+
+/* Step 2: Skills Selection Chips & Scrollable List */
+.tech-reg-selected-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 0.15rem;
+}
+
+.tech-reg-selected-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background-color: #0b5ed7;
+  color: #ffffff;
+  font-size: 0.77rem;
+  font-weight: 600;
+  padding: 0.28rem 0.7rem;
+  border-radius: 999px;
+}
+
+.tech-reg-selected-chip button {
+  background: none;
+  border: none;
+  color: #ffffff;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.tech-reg-skill-search {
+  padding: 0.65rem 0.95rem;
+}
+
+.tech-reg-skills-box {
+  max-height: 165px;
+  overflow-y: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  background-color: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1.5px solid rgba(255, 255, 255, 0.94);
+  border-radius: 0.85rem;
+}
+
+.tech-reg-skill-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background-color: #ffffff;
+  color: #1e293b;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  padding: 0.36rem 0.8rem;
+  font-size: 0.79rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.tech-reg-skill-option:hover {
+  border-color: #0b5ed7;
+  color: #0b5ed7;
+}
+
+.tech-reg-skill-option.selected {
+  background-color: #eff6ff;
+  border-color: #0b5ed7;
+  color: #0b5ed7;
+}
+
+/* Textarea (Resize Handle Removed) */
+.tech-reg-textarea-wrap {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  background-color: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  border-radius: 0.85rem;
+  padding: 0.82rem 1.05rem;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+}
+
+.tech-reg-textarea-wrap:focus-within {
+  background-color: rgba(255, 255, 255, 0.98);
+  border-color: #0b5ed7;
+  box-shadow: 0 0 0 3px rgba(11, 94, 215, 0.14);
+}
+
+.tech-reg-textarea-icon {
+  color: #0b5ed7;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.tech-reg-textarea-wrap textarea {
+  border: none;
+  outline: none;
+  background: transparent;
+  width: 100%;
+  resize: none;
+  font-size: 0.92rem;
+  color: var(--text-dark);
+  font-family: inherit;
+  line-height: 1.48;
+}
+
+.tech-reg-textarea-wrap textarea::placeholder {
+  color: #64748b;
+}
+
+/* Step 3: NIC Upload Cards */
+.tech-reg-upload-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 175px;
+  background-color: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 2px dashed #93c5fd;
+  border-radius: 1rem;
+  padding: 1.1rem;
+  cursor: pointer;
+  text-align: center;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.tech-reg-upload-card:hover {
+  border-color: #0b5ed7;
+  background-color: rgba(255, 255, 255, 0.96);
+}
+
+.tech-reg-upload-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.tech-reg-upload-circle {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background-color: #eff6ff;
+  color: #0b5ed7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tech-reg-upload-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.tech-reg-upload-hint {
+  font-size: 0.76rem;
+  color: #64748b;
+}
+
+.tech-reg-preview-box {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.tech-reg-preview-box img {
+  width: 100%;
+  max-height: 125px;
+  object-fit: cover;
+  border-radius: 0.65rem;
+}
+
+.tech-reg-uploaded-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.77rem;
+  font-weight: 600;
+  color: #16a34a;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Action Buttons */
+.tech-reg-actions-row {
+  display: flex;
+  align-items: center;
+  margin-top: 0.65rem;
+}
+
+.tech-reg-actions-row.split {
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.tech-reg-primary-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  background-color: #0b5ed7;
+  color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  padding: 0.9rem 2.25rem;
+  font-size: 0.96rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 20px -4px rgba(11, 94, 215, 0.45);
+  transition:
+    background-color 0.2s ease,
+    transform 0.15s ease;
+}
+
+.tech-reg-primary-pill-btn:hover {
+  background-color: #094db3;
+  transform: translateY(-1px);
+}
+
+.tech-reg-secondary-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  background-color: rgba(255, 255, 255, 0.9);
+  color: #0f172a;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 999px;
+  padding: 0.86rem 1.6rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.tech-reg-secondary-pill-btn:hover {
+  background-color: #ffffff;
+}
+
+.tech-reg-login-prompt {
+  margin: 1.5rem 0 0 0;
+  font-size: 0.9rem;
+  color: #1e293b;
+  font-weight: 500;
+}
+
+.tech-reg-login-link {
+  color: #0b5ed7;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.tech-reg-login-link:hover {
+  text-decoration: underline;
+}
+
+/* =========================================================
+   SMALL LAPTOP RESPONSIVE (<= 1200px)
+   ========================================================= */
+@media (max-width: 1200px) {
+  .tech-reg-form-side {
+    padding: 5.25rem 2rem 3rem 4.5rem;
+  }
+
+  .tech-reg-form-box {
+    max-width: 580px;
+  }
+}
+
+/* =========================================================
+   TABLET RESPONSIVE (<= 1024px)
+   ========================================================= */
+@media (max-width: 1024px) {
+  .tech-reg-floating-logo-link {
+    top: 10px;
+    left: 1.75rem;
+  }
+
+  .tech-reg-floating-logo {
+    height: 50px;
+  }
+
+  .tech-reg-main {
+    grid-template-columns: 1fr;
+  }
+
+  .tech-reg-bg-image {
+    object-position: 82% 20%;
+  }
+
+  .tech-reg-bg-overlay {
+    background: rgba(240, 249, 255, 0.86);
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .tech-reg-form-side {
+    justify-content: center;
+    padding: 5.5rem 2rem 3rem 2rem;
+  }
+
+  .tech-reg-form-box {
+    max-width: 640px;
+  }
+}
+
+/* =========================================================
+   MOBILE RESPONSIVE (<= 768px)
+   ========================================================= */
+@media (max-width: 768px) {
+  .tech-reg-page-wrapper {
+    padding-top: 32px;
+  }
+
+  .tech-reg-floating-logo-link {
+    display: none;
+  }
+
+  .tech-reg-mobile-brand {
+    display: flex;
+    margin-bottom: 1.15rem;
+  }
+
+  .tech-reg-mobile-logo {
+    height: 48px;
+    width: auto;
+  }
+
+  .tech-reg-form-side {
+    padding: 1.5rem 1.25rem 2.75rem 1.25rem;
+  }
+
+  .tech-reg-heading-block {
+    margin-bottom: 1.35rem;
+  }
+
+  .tech-reg-heading-block h1 {
+    font-size: 1.65rem;
+  }
+
+  .tech-reg-stepper {
+    gap: 0.4rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .tech-reg-step-label {
+    font-size: 0.74rem;
+  }
+
+  .tech-reg-actual-form {
+    gap: 1.05rem;
+  }
+
+  .tech-reg-two-col {
+    grid-template-columns: 1fr;
+    gap: 1.05rem;
+  }
+
+  .tech-reg-actions-row,
+  .tech-reg-actions-row.split {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .tech-reg-primary-pill-btn,
+  .tech-reg-secondary-pill-btn {
+    width: 100%;
+  }
+}
+
+/* =========================================================
+   SMALL MOBILE SCREENS (<= 480px)
+   ========================================================= */
+@media (max-width: 480px) {
+  .tech-reg-title-row {
+    align-items: flex-start;
+  }
+
+  .tech-reg-badge-icon {
+    width: 42px;
+    height: 42px;
+  }
+
+  .tech-reg-heading-block h1 {
+    font-size: 1.48rem;
+  }
+
+  .tech-reg-step-circle {
+    width: 28px;
+    height: 28px;
+    font-size: 0.76rem;
+  }
+
+  .tech-reg-step-label {
+    font-size: 0.68rem;
+  }
+
+  .tech-reg-avatar-img {
+    width: 52px;
+    height: 52px;
+  }
+}
