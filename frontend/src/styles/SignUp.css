@@ -1,0 +1,455 @@
+/* QuickBaas.lk Split-Screen Video Sign Up Page (Dual-Layer Crossfade + Boxless Form) */
+.signup-page-wrapper {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #e6f3ff;
+  padding-top: 34px;
+  box-sizing: border-box;
+}
+
+/* Full-Bleed Canvas */
+.signup-split-main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1.12fr 0.88fr;
+  min-height: calc(100vh - 34px);
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(125deg, #bae6fd 0%, #e0f2fe 55%, #f0f9ff 100%);
+}
+
+/* Floating Top-Left Logo on Sign Up Page (Aligned with Home & Login Logo) */
+.signup-floating-logo-link {
+  position: absolute;
+  top: 6px;
+  left: 3.5rem;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.signup-floating-logo-link:hover {
+  transform: scale(1.03);
+  opacity: 0.92;
+}
+
+.signup-floating-logo {
+  height: 58px;
+  max-height: 100%;
+  width: auto;
+  display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 10px rgba(255, 255, 255, 0.85));
+}
+
+/* Full-Width Background Video Layer */
+.signup-video-side {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.signup-hero-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 18% center;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+
+.signup-video-layer {
+  position: absolute;
+  inset: 0;
+  will-change: opacity;
+}
+
+.signup-loop-mist-pulse {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(
+    circle at 28% 52%,
+    rgba(224, 242, 254, 0.85) 0%,
+    rgba(186, 230, 253, 0.55) 45%,
+    rgba(240, 249, 255, 0.35) 100%
+  );
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  pointer-events: none;
+  will-change: opacity;
+}
+
+/* Seamless Sky-Blue/White Blend Overlay (Boxless Form Surface) */
+.signup-video-blend-overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 68% 20%, rgba(255, 255, 255, 0.88) 0%, rgba(224, 242, 254, 0.45) 34%, transparent 64%),
+    radial-gradient(circle at 58% 78%, rgba(56, 189, 248, 0.46) 0%, rgba(125, 211, 252, 0.45) 36%, transparent 68%),
+    radial-gradient(circle at 88% 65%, rgba(186, 230, 253, 0.58) 0%, transparent 60%),
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0) 36%,
+      rgba(235, 246, 255, 0.46) 50%,
+      rgba(240, 249, 255, 0.68) 66%,
+      rgba(245, 251, 255, 0.78) 100%
+    );
+  backdrop-filter: blur(12px) saturate(120%);
+  -webkit-backdrop-filter: blur(12px) saturate(120%);
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    transparent 34%,
+    rgba(0, 0, 0, 0.48) 45%,
+    rgba(0, 0, 0, 0.92) 56%,
+    #000000 66%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    transparent 34%,
+    rgba(0, 0, 0, 0.48) 45%,
+    rgba(0, 0, 0, 0.92) 56%,
+    #000000 66%
+  );
+  pointer-events: none;
+}
+
+.signup-video-side::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 40% 52% at 74% 42%, rgba(255, 255, 255, 0.62) 0%, transparent 74%),
+    radial-gradient(ellipse 35% 48% at 54% 72%, rgba(56, 189, 248, 0.28) 0%, transparent 74%);
+  pointer-events: none;
+}
+
+/* Right Sign Up Form Container (Without Glass Effect Border Box) */
+.signup-form-side {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2.25rem 3rem 2.25rem 1.5rem;
+  background: transparent;
+  position: relative;
+  z-index: 3;
+}
+
+.signup-form-box {
+  width: 100%;
+  max-width: 440px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  box-sizing: border-box;
+}
+
+.signup-form-brand {
+  display: flex;
+  justify-content: flex-start;
+  margin-bottom: 1.2rem;
+}
+
+.signup-form-logo {
+  height: 54px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+}
+
+.signup-heading-block {
+  text-align: left;
+}
+
+.signup-heading-block h1 {
+  margin: 0 0 0.35rem 0;
+  font-size: 2.05rem;
+  font-weight: 800;
+  color: var(--text-dark);
+  letter-spacing: -0.02em;
+}
+
+.signup-heading-block p {
+  margin: 0 0 1.35rem 0;
+  font-size: 0.9rem;
+  color: #334155;
+  line-height: 1.45;
+}
+
+.signup-error-alert {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background-color: rgba(254, 226, 226, 0.92);
+  color: #b91c1c;
+  padding: 0.65rem 1rem;
+  border-radius: 0.75rem;
+  font-size: 0.82rem;
+  margin-bottom: 1rem;
+  border: 1px solid #fca5a5;
+}
+
+/* Form Inputs */
+.signup-actual-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.signup-name-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.signup-pill-input {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  background-color: rgba(255, 255, 255, 0.76);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  border-radius: 0.8rem;
+  padding: 0.74rem 0.95rem;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.signup-pill-input:focus-within {
+  background-color: rgba(255, 255, 255, 0.96);
+  border-color: var(--primary-blue);
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+}
+
+.signup-input-icon {
+  color: var(--primary-blue);
+  flex-shrink: 0;
+}
+
+.signup-pill-input input {
+  border: none;
+  outline: none;
+  background: transparent;
+  width: 100%;
+  min-width: 0;
+  font-size: 0.9rem;
+  color: var(--text-dark);
+}
+
+.signup-pill-input input::placeholder {
+  color: #64748b;
+}
+
+.signup-eye-toggle {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #475569;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.signup-eye-toggle:hover {
+  color: var(--primary-blue);
+}
+
+/* Terms Checkbox */
+.signup-terms-label {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.83rem;
+  color: #1e293b;
+  font-weight: 500;
+  cursor: pointer;
+  margin-top: 0.1rem;
+}
+
+.signup-terms-label input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  accent-color: #0b5ed7;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.signup-terms-label a {
+  color: #0b5ed7;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.signup-terms-label a:hover {
+  text-decoration: underline;
+}
+
+/* Primary Royal Blue Pill Submit Button */
+.signup-primary-pill-btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #0b5ed7;
+  color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  padding: 0.85rem 1.5rem;
+  font-size: 0.98rem;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 0.15rem;
+  box-shadow: 0 8px 20px -4px rgba(11, 94, 215, 0.45);
+  transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.signup-primary-pill-btn:hover {
+  background-color: #094db3;
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px -4px rgba(11, 94, 215, 0.52);
+}
+
+/* Divider */
+.signup-or-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0.8rem 0;
+  color: #475569;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+/* Google Sign-Up Pill Button */
+.signup-google-pill-btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  background-color: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--text-dark);
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  border-radius: 999px;
+  padding: 0.8rem 1.5rem;
+  font-size: 0.94rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+  transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.signup-google-pill-btn:hover {
+  background-color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.1);
+}
+
+/* Bottom Login Redirect Prompt */
+.signup-login-prompt {
+  text-align: center;
+  margin: 1.15rem 0 0 0;
+  font-size: 0.88rem;
+  color: #1e293b;
+  font-weight: 500;
+}
+
+.signup-login-link {
+  color: #0b5ed7;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.signup-login-link:hover {
+  text-decoration: underline;
+}
+
+/* Tablet Responsive (<= 1024px) */
+@media (max-width: 1024px) {
+  .signup-floating-logo-link {
+    top: 10px;
+    left: 1.75rem;
+  }
+
+  .signup-floating-logo {
+    height: 50px;
+  }
+
+  .signup-split-main {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .signup-form-side {
+    padding: 2rem 1.75rem;
+  }
+}
+
+/* Mobile Responsive (<= 768px) */
+@media (max-width: 768px) {
+  .signup-page-wrapper {
+    padding-top: 32px;
+  }
+
+  .signup-floating-logo-link {
+    display: none;
+  }
+
+  .signup-split-main {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+
+  .signup-video-side {
+    position: relative;
+    min-height: 230px;
+    max-height: 260px;
+  }
+
+  .signup-hero-video {
+    object-position: center center;
+  }
+
+  .signup-video-blend-overlay {
+    -webkit-mask-image: linear-gradient(180deg, transparent 35%, #000000 100%);
+    mask-image: linear-gradient(180deg, transparent 35%, #000000 100%);
+  }
+
+  .signup-video-side::after {
+    background: linear-gradient(
+      180deg,
+      rgba(230, 243, 255, 0) 45%,
+      #e6f3ff 100%
+    );
+  }
+
+  .signup-form-side {
+    grid-column: 1;
+    padding: 1.25rem 1.25rem 2.5rem 1.25rem;
+  }
+
+  .signup-heading-block h1 {
+    font-size: 1.75rem;
+  }
+
+  .signup-name-row {
+    grid-template-columns: 1fr;
+  }
+}

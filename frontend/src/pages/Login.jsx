@@ -242,7 +242,7 @@ export default function Login() {
 
             <p className="login-register-prompt">
               {t('loginNoAccount')}{' '}
-              <Link to="/" className="login-register-link">
+              <Link to="/signup" className="login-register-link">
                 {t('loginRegister')}
               </Link>
             </p>
