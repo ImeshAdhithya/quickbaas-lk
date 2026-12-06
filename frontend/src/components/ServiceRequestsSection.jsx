@@ -93,7 +93,7 @@ export default function ServiceRequestsSection({
             return (
               <div
                 key={b.id}
-                className={`active-booking-card ${
+                className={`active-booking-card status-${normalizedStatus} ${
                   isCompleted ? 'completed-card' : ''
                 }`}
               >

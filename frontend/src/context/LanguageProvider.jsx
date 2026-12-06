@@ -102,7 +102,7 @@ const translations = {
     // Login Page
     loginWelcome: "Welcome Back!",
     loginSubtitle: "Sign in to continue to your QuickBaas.lk account.",
-    loginEmailLabel: "Email or Phone Number",
+    loginEmailLabel: "Email",
     loginPasswordLabel: "Password",
     loginPasswordPlaceholder: "At least 8 characters",
     loginForgot: "Forgot Password?",
@@ -111,7 +111,23 @@ const translations = {
     loginGoogle: "Sign in with Google",
     loginNoAccount: "Don't have an account?",
     loginRegister: "Register",
-    loginError: "Please enter your email/phone number and password.",
+    loginError: "Please enter your email and password.",
+
+    loginErrorInvalid: "Incorrect email or password. Please try again.",
+    loginErrorConfirm: "Please confirm your email first. Check your inbox.",
+    loginSigningIn: "Signing in...",
+    signupCreating: "Creating account...",
+    signupSuccessConfirm:
+      "Account created! Please check your email to confirm, then log in.",
+    profEmail: "Email:",
+    profPhone: "Phone:",
+    profSaveName: "Save Name",
+    profSaved: "Saved ✓",
+    profNotAdded: "Not added",
+
+    notifTitle: "Notifications",
+    notifEmpty: "No notifications yet.",
+    notifMarkRead: "Mark all as read",
 
     // Sign Up Page
     signupTitle: "Sign Up",
@@ -222,41 +238,10 @@ const translations = {
     dashSupportDesc: "Our support team is here to help you.",
     dashContactSupport: "Contact Support",
 
-    // Technician Dashboard
-    techVerifiedBadge: "Verified Technician ✓",
-    techHeroSub:
-      "Manage your jobs, track your earnings, and grow your business with QuickBaas.lk.",
-    techVerifiedStatus: "You are Verified Technician ✓",
-    techSideDashboard: "Dashboard",
-    techSideMyJobs: "My Jobs",
-    techSideAvailability: "Availability",
-    techSideEarnings: "Earnings",
-    techSideReviews: "Reviews",
-    techSideSupport: "Support",
-    techSidePromoTitle: "Ready for Jobs?",
-    techSidePromoDesc:
-      "Keep your schedule updated to receive instant bookings.",
-    techUpdateAvailability: "Update Availability",
-    techKpiTotalJobs: "Total Jobs",
-    techKpiCompletedJobs: "Completed Jobs",
-    techKpiTotalEarnings: "Total Earnings",
-    techKpiRating: "Rating",
-    techUpcomingJobs: "Upcoming Jobs",
-    techStatusConfirmed: "Confirmed",
-    techGrowTitle: "Grow Your Business",
-    techGrowDesc:
-      "Get more bookings and increase your earnings with QuickBaas.lk.",
-    techViewTips: "View Tips",
-    techQuickActions: "Quick Actions",
-    techManageSkills: "Manage Skills",
-    techViewProfile: "View Profile",
-    techAcceptJobBtn: "Accept Job",
-    techOnlineStatusLabel: "Live Booking Status",
-
     // Dashboard Map, Directory & Profile Tabs
     mapShowing: "Showing:",
     mapAllCategories: "All Service Categories",
-    mapAllCities: "All Cities (Sri Lanka)",
+    mapAllDistricts: "All Districts (Sri Lanka)",
     mapUseLiveGps: "Use My Live GPS",
     mapRadarSub: "LIVE TECHNICIAN RADAR",
     mapRadarTitle: "Nearby Technicians on Map",
@@ -449,7 +434,7 @@ const translations = {
     // Login Page
     loginWelcome: "නැවතත් සාදරයෙන් පිළිගනිමු!",
     loginSubtitle: "ඔබගේ QuickBaas.lk ගිණුමට පිවිසීමට විස්තර ඇතුළත් කරන්න.",
-    loginEmailLabel: "විද්‍යුත් තැපෑල හෝ දුරකථන අංකය",
+    loginEmailLabel: "විද්‍යුත් තැපෑල (Email)",
     loginPasswordLabel: "මුරපදය",
     loginPasswordPlaceholder: "අවම වශයෙන් අක්ෂර 8ක්",
     loginForgot: "මුරපදය අමතක වුණාද?",
@@ -459,7 +444,24 @@ const translations = {
     loginNoAccount: "තවමත් ගිණුමක් නොමැතිද?",
     loginRegister: "ලියාපදිංචි වන්න",
     loginError:
-      "කරුණාකර ඔබගේ විද්‍යුත් තැපෑල/දුරකථන අංකය සහ මුරපදය ඇතුළත් කරන්න.",
+      "කරුණාකර ඔබගේ විද්‍යුත් තැපෑල සහ මුරපදය ඇතුළත් කරන්න.",
+
+    loginErrorInvalid: "විද්‍යුත් තැපෑල හෝ මුරපදය වැරදියි. නැවත උත්සාහ කරන්න.",
+    loginErrorConfirm:
+      "කරුණාකර මුලින්ම ඔබගේ විද්‍යුත් තැපෑල තහවුරු කරන්න. ඔබගේ ඉන්බොක්ස් එක පරීක්ෂා කරන්න.",
+    loginSigningIn: "පිවිසෙමින්...",
+    signupCreating: "ගිණුම සාදමින්...",
+    signupSuccessConfirm:
+      "ගිණුම සාදා අවසන්! කරුණාකර ඔබගේ විද්‍යුත් තැපෑල තහවුරු කර පසුව පිවිසෙන්න.",
+    profEmail: "විද්‍යුත් තැපෑල:",
+    profPhone: "දුරකථන:",
+    profSaveName: "නම සුරකින්න",
+    profSaved: "සුරැකිණි ✓",
+    profNotAdded: "එක් කර නැත",
+
+    notifTitle: "දැනුම්දීම්",
+    notifEmpty: "තවමත් දැනුම්දීම් නොමැත.",
+    notifMarkRead: "සියල්ල කියවූ ලෙස සලකුණු කරන්න",
 
     // Sign Up Page
     signupTitle: "ලියාපදිංචි වන්න",
@@ -573,41 +575,10 @@ const translations = {
     dashSupportDesc: "අපගේ සහාය කණ්ඩායම ඔබට උදව් කිරීමට සූදානම්.",
     dashContactSupport: "සහාය අමතන්න",
 
-    // Technician Dashboard
-    techVerifiedBadge: "තහවුරු කළ කාර්මික ශිල්පියෙකි ✓",
-    techHeroSub:
-      "ඔබේ වැඩ කළමනාකරණය කරන්න, ඉපැයීම් නිරීක්ෂණය කරන්න, සහ QuickBaas.lk සමඟ ඔබේ ව්‍යාපාරය දියුණු කරගන්න.",
-    techVerifiedStatus: "ඔබ තහවුරු කළ කාර්මික ශිල්පියෙකි ✓",
-    techSideDashboard: "උපකරණ පුවරුව",
-    techSideMyJobs: "මගේ වැඩ",
-    techSideAvailability: "ලබා ගත හැකි වේලාවන්",
-    techSideEarnings: "ඉපැයීම්",
-    techSideReviews: "සමාලෝචන",
-    techSideSupport: "සහාය",
-    techSidePromoTitle: "වැඩ සඳහා සූදානම්ද?",
-    techSidePromoDesc:
-      "ක්ෂණික වෙන්කරවා ගැනීම් ලබා ගැනීමට ඔබේ කාලසටහන යාවත්කාලීනව තබා ගන්න.",
-    techUpdateAvailability: "කාලසටහන යාවත්කාලීන කරන්න",
-    techKpiTotalJobs: "මුළු වැඩ ප්‍රමාණය",
-    techKpiCompletedJobs: "සම්පූර්ණ කළ වැඩ",
-    techKpiTotalEarnings: "මුළු ඉපැයීම්",
-    techKpiRating: "ශ්‍රේණිගත කිරීම",
-    techUpcomingJobs: "ඉදිරි වැඩ කටයුතු",
-    techStatusConfirmed: "තහවුරු කළ",
-    techGrowTitle: "ඔබේ ව්‍යාපාරය දියුණු කරගන්න",
-    techGrowDesc:
-      "QuickBaas.lk සමඟ තවත් ඇණවුම් ලබාගෙන ඔබේ ආදායම වැඩි කරගන්න.",
-    techViewTips: "උපදෙස් බලන්න",
-    techQuickActions: "ක්ෂණික ක්‍රියාමාර්ග",
-    techManageSkills: "කුසලතා කළමනාකරණය",
-    techViewProfile: "ගිණුම බලන්න",
-    techAcceptJobBtn: "වැඩය භාරගන්න",
-    techOnlineStatusLabel: "සජීවී වෙන්කරවා ගැනීමේ තත්ත්වය",
-
     // Dashboard Map, Directory & Profile Tabs
     mapShowing: "පෙන්වන්නේ:",
     mapAllCategories: "සියලුම සේවා කාණ්ඩ",
-    mapAllCities: "සියලුම නගර (ශ්‍රී ලංකාව)",
+    mapAllDistricts: "සියලුම දිස්ත්‍රික්ක (ශ්‍රී ලංකාව)",
     mapUseLiveGps: "මගේ සජීවී GPS භාවිතා කරන්න",
     mapRadarSub: "සජීවී කාර්මික ශිල්පී රේඩාර්",
     mapRadarTitle: "සිතියමේ අසල සිටින කාර්මික ශිල්පීන්",
@@ -803,7 +774,7 @@ const translations = {
     // Login Page
     loginWelcome: "மீண்டும் வருக!",
     loginSubtitle: "உங்கள் QuickBaas.lk கணக்கில் தொடர உள்நுழையவும்.",
-    loginEmailLabel: "மின்னஞ்சல் அல்லது தொலைபேசி எண்",
+    loginEmailLabel: "மின்னஞ்சல்",
     loginPasswordLabel: "கடவுச்சொல்",
     loginPasswordPlaceholder: "குறைந்தது 8 எழுத்துக்கள்",
     loginForgot: "கடவுச்சொல்லை மறந்துவிட்டீர்களா?",
@@ -813,7 +784,25 @@ const translations = {
     loginNoAccount: "கணக்கு இல்லையா?",
     loginRegister: "பதிவு செய்யவும்",
     loginError:
-      "உங்கள் மின்னஞ்சல்/தொலைபேசி எண் மற்றும் கடவுச்சொல்லை உள்ளிடவும்.",
+      "உங்கள் மின்னஞ்சல் மற்றும் கடவுச்சொல்லை உள்ளிடவும்.",
+
+    loginErrorInvalid:
+      "மின்னஞ்சல் அல்லது கடவுச்சொல் தவறானது. மீண்டும் முயற்சிக்கவும்.",
+    loginErrorConfirm:
+      "முதலில் உங்கள் மின்னஞ்சலை உறுதிப்படுத்தவும். உங்கள் இன்பாக்ஸைச் சரிபார்க்கவும்.",
+    loginSigningIn: "உள்நுழைகிறது...",
+    signupCreating: "கணக்கு உருவாக்கப்படுகிறது...",
+    signupSuccessConfirm:
+      "கணக்கு உருவாக்கப்பட்டது! உங்கள் மின்னஞ்சலை உறுதிப்படுத்திய பின் உள்நுழையவும்.",
+    profEmail: "மின்னஞ்சல்:",
+    profPhone: "தொலைபேசி:",
+    profSaveName: "பெயரைச் சேமி",
+    profSaved: "சேமிக்கப்பட்டது ✓",
+    profNotAdded: "சேர்க்கப்படவில்லை",
+
+    notifTitle: "அறிவிப்புகள்",
+    notifEmpty: "இதுவரை அறிவிப்புகள் இல்லை.",
+    notifMarkRead: "அனைத்தையும் படித்ததாகக் குறி",
 
     // Sign Up Page
     signupTitle: "பதிவு செய்க",
@@ -929,41 +918,10 @@ const translations = {
     dashSupportDesc: "எங்கள் ஆதரவு குழு உங்களுக்கு உதவ இங்கே உள்ளது.",
     dashContactSupport: "ஆதரவைத் தொடர்பு கொள்ளவும்",
 
-    // Technician Dashboard
-    techVerifiedBadge: "சரிபார்க்கப்பட்ட தொழில்நுட்பவியலாளர் ✓",
-    techHeroSub:
-      "உங்கள் பணிகளை நிர்வகிக்கவும், வருமானத்தைக் கண்காணிக்கவும், QuickBaas.lk மூலம் உங்கள் தொழிலை வளர்த்துக் கொள்ளவும்.",
-    techVerifiedStatus: "நீங்கள் சரிபார்க்கப்பட்ட தொழில்நுட்பவியலாளர் ✓",
-    techSideDashboard: "முகப்புப் பலகை",
-    techSideMyJobs: "எனது பணிகள்",
-    techSideAvailability: "கிடைக்கும் நேரம்",
-    techSideEarnings: "வருமானம்",
-    techSideReviews: "மதிப்புரைகள்",
-    techSideSupport: "ஆதரவு",
-    techSidePromoTitle: "பணிகளுக்குத் தயாரா?",
-    techSidePromoDesc:
-      "உடனடி முன்பதிவுகளைப் பெற உங்கள் கால அட்டவணையைப் புதுப்பித்த நிலையில் வைத்திருங்கள்.",
-    techUpdateAvailability: "நேரத்தைப் புதுப்பிக்கவும்",
-    techKpiTotalJobs: "மொத்த பணிகள்",
-    techKpiCompletedJobs: "முடிந்த பணிகள்",
-    techKpiTotalEarnings: "மொத்த வருமானம்",
-    techKpiRating: "மதிப்பீடு",
-    techUpcomingJobs: "வரவிருக்கும் பணிகள்",
-    techStatusConfirmed: "உறுதிப்படுத்தப்பட்டது",
-    techGrowTitle: "உங்கள் தொழிலை வளர்த்துக் கொள்ளுங்கள்",
-    techGrowDesc:
-      "QuickBaas.lk மூலம் அதிக முன்பதிவுகளைப் பெற்று உங்கள் வருமானத்தை அதிகரிக்கவும்.",
-    techViewTips: "குறிப்புகளைப் பார்க்கவும்",
-    techQuickActions: "விரைவான செயல்கள்",
-    techManageSkills: "திறன்களை நிர்வகி",
-    techViewProfile: "சுயவிவரத்தைக் காண்க",
-    techAcceptJobBtn: "பணியை ஏற்கவும்",
-    techOnlineStatusLabel: "நேரடி முன்பதிவு நிலை",
-
     // Dashboard Map, Directory & Profile Tabs
     mapShowing: "காண்பிக்கப்படுவது:",
     mapAllCategories: "அனைத்து சேவை வகைகளும்",
-    mapAllCities: "அனைத்து நகரங்களும் (இலங்கை)",
+    mapAllDistricts: "அனைத்து மாவட்டங்களும் (இலங்கை)",
     mapUseLiveGps: "எனது நேரடி GPS ஐப் பயன்படுத்தவும்",
     mapRadarSub: "நேரடி தொழில்நுட்பவியலாளர் ரேடார்",
     mapRadarTitle: "வரைபடத்தில் அருகிலுள்ள தொழில்நுட்பவியலாளர்கள்",

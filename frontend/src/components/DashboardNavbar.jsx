@@ -1,37 +1,67 @@
 import { useState, useRef, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { User, MapPin, Settings, LogOut, Search, X, Bell, CheckCheck } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { User, MapPin, Settings, LogOut, Search, X, Bell } from 'lucide-react';
 import TopUtilityBar from './TopUtilityBar';
 import { useLanguage } from '../context/LanguageContext';
 import '../styles/DashboardNavbar.css';
+
+const SEEN_KEY = 'qb_seen_notifications';
+
+const STATUS_LABEL_KEYS = {
+  accepted: 'reqTabAccepted',
+  in_progress: 'reqTabInProgress',
+  completed: 'reqTabCompleted',
+  cancelled: 'reqTabCancelled',
+};
+
+const readSeenIds = () => {
+  try {
+    return JSON.parse(localStorage.getItem(SEEN_KEY)) || [];
+  } catch {
+    return [];
+  }
+};
 
 const DashboardNavbar = ({
   onTabChange = () => {},
   serviceSearch = '',
   onServiceSearchChange = () => {},
-  userName = 'Imesh Perera',
-  roleBadgeText = '',
-  showSearch = true,
-  showNotifications = false,
+  userName = '',
+  onLogout = () => {},
   notifications = [],
-  onMarkAllRead = () => {},
-  onNotificationClick = () => {},
 }) => {
-  const navigate = useNavigate();
   const { t } = useLanguage();
   const [profileOpen, setProfileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [seenIds, setSeenIds] = useState(readSeenIds);
   const dropdownRef = useRef(null);
-  const notifRef = useRef(null);
 
-  const unreadCount = notifications.filter((item) => item.unread).length;
+  const unreadCount = notifications.filter((n) => !seenIds.includes(n.id)).length;
 
+  const saveSeenIds = (ids) => {
+    setSeenIds(ids);
+    try {
+      localStorage.setItem(SEEN_KEY, JSON.stringify(ids));
+    } catch {
+      // storage not available: the bell still works, it just forgets after a refresh
+    }
+  };
+
+  const markAllRead = () => {
+    saveSeenIds([...new Set([...seenIds, ...notifications.map((n) => n.id)])]);
+  };
+
+  const handleNotificationClick = (notification) => {
+    saveSeenIds([...new Set([...seenIds, notification.id])]);
+    setNotifOpen(false);
+    onTabChange('requests');
+  };
+
+  // Close the bell and profile dropdowns when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
         setProfileOpen(false);
-      }
-      if (notifRef.current && !notifRef.current.contains(event.target)) {
         setNotifOpen(false);
       }
     };
@@ -51,97 +81,91 @@ const DashboardNavbar = ({
           </Link>
         </div>
 
-        {/* Center: Live Service Search Bar (Hidden when showSearch={false}) */}
-        {showSearch && (
-          <div className="dashboard-topbar-search">
-            <Search size={18} className="topbar-search-icon" />
-            <input
-              type="text"
-              value={serviceSearch}
-              onChange={(e) => onServiceSearchChange(e.target.value)}
-              placeholder={t('dashSearchPlaceholder')}
-              aria-label={t('dashSearchPlaceholder')}
-            />
-            {serviceSearch && (
-              <button
-                type="button"
-                className="topbar-search-clear"
-                onClick={() => onServiceSearchChange('')}
-                aria-label="Clear search"
-              >
-                <X size={15} />
-              </button>
-            )}
-          </div>
-        )}
+        {/* Center: Live Service Search Bar */}
+        <div className="dashboard-topbar-search">
+          <Search size={18} className="topbar-search-icon" />
+          <input
+            type="text"
+            value={serviceSearch}
+            onChange={(e) => onServiceSearchChange(e.target.value)}
+            placeholder={t('dashSearchPlaceholder')}
+            aria-label={t('dashSearchPlaceholder')}
+          />
+          {serviceSearch && (
+            <button
+              type="button"
+              className="topbar-search-clear"
+              onClick={() => onServiceSearchChange('')}
+              aria-label="Clear search"
+            >
+              <X size={15} />
+            </button>
+          )}
+        </div>
 
-        {/* Right: Notification Bell (Optional) + Profile Icon & Dropdown */}
-        <div className="nav-actions" style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-          {showNotifications && (
-            <div className="notif-menu-wrapper" ref={notifRef}>
-              <button
-                type="button"
-                className="notif-trigger-btn"
-                aria-label={t('techNotifTitle') || 'Notifications'}
-                aria-expanded={notifOpen}
-                onClick={() => {
-                  setNotifOpen((prev) => !prev);
-                  setProfileOpen(false);
-                }}
-              >
-                <Bell size={20} />
-                {unreadCount > 0 && (
-                  <span className="notif-count-badge">{unreadCount}</span>
-                )}
-              </button>
+        {/* Right: Notification Bell, Profile Icon & Dropdown */}
+        <div className="nav-actions" ref={dropdownRef}>
+          <div className="notif-bell-wrapper">
+            <button
+              type="button"
+              className="notif-bell-btn"
+              aria-label={t('notifTitle')}
+              aria-expanded={notifOpen}
+              onClick={() => {
+                setNotifOpen((prev) => !prev);
+                setProfileOpen(false);
+              }}
+            >
+              <Bell size={20} />
+              {unreadCount > 0 && (
+                <span className="notif-badge">
+                  {unreadCount > 9 ? '9+' : unreadCount}
+                </span>
+              )}
+            </button>
 
-              {notifOpen && (
-                <div className="notif-dropdown-menu">
-                  <div className="notif-dropdown-header">
-                    <span>{t('techNotifTitle') || 'Notifications'}</span>
-                    {unreadCount > 0 && (
-                      <button
-                        type="button"
-                        className="notif-mark-read-btn"
-                        onClick={onMarkAllRead}
-                      >
-                        <CheckCheck size={14} /> {t('techNotifMarkRead') || 'Mark all read'}
-                      </button>
-                    )}
-                  </div>
-
-                  {notifications.length === 0 ? (
-                    <p className="notif-empty-msg">
-                      {t('techNotifEmpty') || 'No new notifications.'}
-                    </p>
-                  ) : (
-                    <div className="notif-dropdown-list">
-                      {notifications.map((notif) => (
-                        <button
-                          key={notif.id}
-                          type="button"
-                          className={`notif-dropdown-item ${notif.unread ? 'unread' : ''}`}
-                          onClick={() => {
-                            setNotifOpen(false);
-                            onNotificationClick(notif);
-                          }}
-                        >
-                          <div className="notif-item-content">
-                            <strong>{notif.title}</strong>
-                            <p>{notif.message}</p>
-                            <span>{notif.time}</span>
-                          </div>
-                          {notif.unread && <span className="notif-unread-dot" />}
-                        </button>
-                      ))}
-                    </div>
+            {notifOpen && (
+              <div className="notif-dropdown">
+                <div className="notif-header">
+                  <span className="notif-title">{t('notifTitle')}</span>
+                  {unreadCount > 0 && (
+                    <button
+                      type="button"
+                      className="notif-mark-read"
+                      onClick={markAllRead}
+                    >
+                      {t('notifMarkRead')}
+                    </button>
                   )}
                 </div>
-              )}
-            </div>
-          )}
 
-          <div className="profile-menu-wrapper" ref={dropdownRef}>
+                {notifications.length === 0 ? (
+                  <p className="notif-empty">{t('notifEmpty')}</p>
+                ) : (
+                  <ul className="notif-list">
+                    {notifications.map((n) => (
+                      <li key={n.id}>
+                        <button
+                          type="button"
+                          className={`notif-item ${
+                            seenIds.includes(n.id) ? '' : 'unread'
+                          }`}
+                          onClick={() => handleNotificationClick(n)}
+                        >
+                          <span className="notif-item-title">{n.technician}</span>
+                          <span className="notif-item-text">
+                            {n.service} — {t(STATUS_LABEL_KEYS[n.status] || n.status)}
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+          </div>
+
+          <div className="profile-menu-wrapper">
             <button
               type="button"
               className="profile-trigger-btn"
@@ -159,9 +183,7 @@ const DashboardNavbar = ({
               <div className="profile-dropdown-menu">
                 <div className="profile-dropdown-header">
                   <p className="profile-dropdown-name">{userName}</p>
-                  <span className="profile-dropdown-role">
-                    {roleBadgeText || t('dashVerifiedBadge')}
-                  </span>
+                  <span className="profile-dropdown-role">{t('dashVerifiedBadge')}</span>
                 </div>
 
                 <button
@@ -175,18 +197,16 @@ const DashboardNavbar = ({
                   <User size={16} /> {t('dashProfile')}
                 </button>
 
-                {showSearch && (
-                  <button
-                    type="button"
-                    className="profile-dropdown-item"
-                    onClick={() => {
-                      setProfileOpen(false);
-                      onTabChange('addresses');
-                    }}
-                  >
-                    <MapPin size={16} /> {t('dashAddresses')}
-                  </button>
-                )}
+                <button
+                  type="button"
+                  className="profile-dropdown-item"
+                  onClick={() => {
+                    setProfileOpen(false);
+                    onTabChange('addresses');
+                  }}
+                >
+                  <MapPin size={16} /> {t('dashAddresses')}
+                </button>
 
                 <button
                   type="button"
@@ -204,7 +224,10 @@ const DashboardNavbar = ({
                 <button
                   type="button"
                   className="profile-dropdown-item profile-dropdown-logout"
-                  onClick={() => navigate('/')}
+                  onClick={() => {
+                    setProfileOpen(false);
+                    onLogout();
+                  }}
                 >
                   <LogOut size={16} /> {t('dashLogout')}
                 </button>
