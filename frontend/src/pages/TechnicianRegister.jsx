@@ -24,6 +24,7 @@ import {
 import TopUtilityBar from "../components/TopUtilityBar";
 import Footer from "../components/Footer";
 import { useLanguage } from "../context/LanguageContext";
+import { supabase } from "../services/supabaseClient";
 import "../styles/TechnicianRegister.css";
 
 const TECHNICIAN_SKILLS = [
@@ -93,6 +94,8 @@ export default function TechnicianRegister() {
 
   const [currentStep, setCurrentStep] = useState(1);
   const [errorMsg, setErrorMsg] = useState("");
+  const [successMsg, setSuccessMsg] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   // Step 1: Basic Information
   const [firstName, setFirstName] = useState("");
@@ -280,8 +283,9 @@ export default function TechnicianRegister() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const handleFinalSubmit = (e) => {
+  const handleFinalSubmit = async (e) => {
     e.preventDefault();
+    setSuccessMsg("");
 
     if (!nicFrontFile || !nicBackFile) {
       setErrorMsg(
@@ -291,23 +295,45 @@ export default function TechnicianRegister() {
       return;
     }
 
-    const registeredTechnician = {
-      role: "technician",
-      fullName: `${firstName.trim()} ${lastName.trim()}`,
-      phone: phoneNumber.trim(),
+    setErrorMsg("");
+    setSubmitting(true);
+    const { data, error } = await supabase.auth.signUp({
       email: email.trim().toLowerCase(),
       password,
-      district,
-      hourlyRate,
-      serviceAddress: serviceAddress.trim(),
-      skills: selectedSkills,
-    };
+      options: {
+        data: {
+          role: "technician",
+          full_name: `${firstName.trim()} ${lastName.trim()}`,
+          phone: phoneNumber.trim(),
+          date_of_birth: dateOfBirth,
+          district,
+          hourly_rate: hourlyRate,
+          service_address: serviceAddress.trim(),
+          work_description: workDescription.trim(),
+          skills: selectedSkills,
+        },
+      },
+    });
+    setSubmitting(false);
 
-    localStorage.setItem("qb_registered_tech", JSON.stringify(registeredTechnician));
-    localStorage.setItem("qb_current_user", JSON.stringify(registeredTechnician));
+    if (error) {
+      setErrorMsg(error.message);
+      return;
+    }
 
-    setErrorMsg("");
-    navigate("/technician-dashboard");
+    if (data.user && data.user.identities?.length === 0) {
+      setErrorMsg("This email is already registered. Please log in instead.");
+      return;
+    }
+
+    if (data.session) {
+      navigate("/technician-dashboard");
+    } else {
+      setSuccessMsg(
+        "Account created! Check your email to confirm your account, then log in.",
+      );
+      setTimeout(() => navigate("/login"), 4000);
+    }
   };
 
   return (
@@ -432,6 +458,15 @@ export default function TechnicianRegister() {
               <div className="tech-reg-error-alert" role="alert">
                 <AlertCircle size={16} />
                 <span>{errorMsg}</span>
+              </div>
+            )}
+            {successMsg && (
+              <div
+                className="tech-reg-error-alert"
+                role="status"
+                style={{ background: "#e8f7ee", borderColor: "#2e9e5b", color: "#17663a" }}
+              >
+                <span>{successMsg}</span>
               </div>
             )}
 

@@ -4,6 +4,7 @@ import { Mail, Lock, Eye, EyeOff, AlertCircle } from 'lucide-react';
 import TopUtilityBar from '../components/TopUtilityBar';
 import Footer from '../components/Footer';
 import { useLanguage } from '../context/LanguageContext';
+import { supabase } from '../services/supabaseClient';
 import '../styles/Login.css';
 
 const CROSSFADE_SECONDS = 0.3;
@@ -14,6 +15,7 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [loading, setLoading] = useState(false);
 
   const videoARef = useRef(null);
   const videoBRef = useRef(null);
@@ -92,62 +94,55 @@ export default function Login() {
     };
   }, []);
 
-  const handleLogin = (e) => {
+  const goToDashboard = (user) => {
+    const role = user?.user_metadata?.role;
+    navigate(role === 'technician' ? '/technician-dashboard' : '/user-dashboard');
+  };
+
+  // If the user already has a valid Supabase session, skip the login form
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session?.user) goToDashboard(data.session.user);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleLogin = async (e) => {
     e.preventDefault();
+    setErrorMsg('');
 
-    const trimmedIdentifier = email.trim();
-    const normalizedIdentifier = trimmedIdentifier.toLowerCase();
-
-    if (!trimmedIdentifier || !password.trim()) {
-      setErrorMsg(t('loginError') || 'Please enter your email/phone and password.');
+    const trimmedEmail = email.trim().toLowerCase();
+    if (!trimmedEmail || !password) {
+      setErrorMsg(t('loginError') || 'Please enter your email and password.');
       return;
     }
 
-    // 1. Check registered Technician credentials (matches Phone or Email + Password)
-    try {
-      const savedTechRaw = localStorage.getItem('qb_registered_tech');
-      if (savedTechRaw) {
-        const savedTech = JSON.parse(savedTechRaw);
-        const matchesPhone = savedTech.phone && savedTech.phone === trimmedIdentifier;
-        const matchesEmail = savedTech.email && savedTech.email === normalizedIdentifier;
+    setLoading(true);
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: trimmedEmail,
+      password,
+    });
+    setLoading(false);
 
-        if ((matchesPhone || matchesEmail) && savedTech.password === password) {
-          localStorage.setItem('qb_current_user', JSON.stringify(savedTech));
-          setErrorMsg('');
-          navigate('/technician-dashboard');
-          return;
-        }
+    if (error) {
+      if (error.message?.toLowerCase().includes('email not confirmed')) {
+        setErrorMsg('Please confirm your email first. Check your inbox for the confirmation link.');
+      } else {
+        setErrorMsg('Incorrect email or password. Please try again.');
       }
-
-      // 2. Check registered Homeowner credentials (if signed up locally)
-      const savedHomeownerRaw = localStorage.getItem('qb_registered_homeowner');
-      if (savedHomeownerRaw) {
-        const savedHomeowner = JSON.parse(savedHomeownerRaw);
-        if (
-          savedHomeowner.email === normalizedIdentifier &&
-          savedHomeowner.password === password
-        ) {
-          localStorage.setItem('qb_current_user', JSON.stringify(savedHomeowner));
-          setErrorMsg('');
-          navigate('/user-dashboard');
-          return;
-        }
-      }
-    } catch {
-      // Fallback if localStorage parsing fails
+      return;
     }
 
-    // 3. Default fallback to Homeowner Dashboard for demo login
-    localStorage.setItem(
-      'qb_current_user',
-      JSON.stringify({
-        role: 'homeowner',
-        fullName: 'Supun Perera',
-        email: normalizedIdentifier,
-      }),
-    );
+    goToDashboard(data.user);
+  };
+
+  const handleGoogleLogin = async () => {
     setErrorMsg('');
-    navigate('/user-dashboard');
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: `${window.location.origin}/user-dashboard` },
+    });
+    if (error) setErrorMsg(error.message);
   };
 
   return (
@@ -213,7 +208,8 @@ export default function Login() {
                   <Mail size={18} className="login-input-icon" />
                   <input
                     id="login-email"
-                    type="text"
+                    type="email"
+                    autoComplete="email"
                     placeholder="support@quickbaas.lk"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -253,8 +249,8 @@ export default function Login() {
                 </div>
               </div>
 
-              <button type="submit" className="login-primary-pill-btn">
-                <span>{t('loginSubmit')}</span>
+              <button type="submit" className="login-primary-pill-btn" disabled={loading}>
+                <span>{loading ? '...' : t('loginSubmit')}</span>
               </button>
             </form>
 
@@ -265,7 +261,7 @@ export default function Login() {
             <button
               type="button"
               className="login-google-pill-btn"
-              onClick={() => navigate('/user-dashboard')}
+              onClick={handleGoogleLogin}
             >
               <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
                 <path

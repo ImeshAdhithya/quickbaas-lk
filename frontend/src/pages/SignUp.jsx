@@ -4,6 +4,7 @@ import { User, Mail, Lock, Eye, EyeOff, AlertCircle } from 'lucide-react';
 import TopUtilityBar from '../components/TopUtilityBar';
 import Footer from '../components/Footer';
 import { useLanguage } from '../context/LanguageContext';
+import { supabase } from '../services/supabaseClient';
 import '../styles/SignUp.css';
 
 const CROSSFADE_SECONDS = 0.3;
@@ -20,6 +21,8 @@ export default function SignUp() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [successMsg, setSuccessMsg] = useState('');
+  const [loading, setLoading] = useState(false);
 
   const videoARef = useRef(null);
   const videoBRef = useRef(null);
@@ -98,8 +101,9 @@ export default function SignUp() {
     };
   }, []);
 
-  const handleSignUp = (e) => {
+  const handleSignUp = async (e) => {
     e.preventDefault();
+    setSuccessMsg('');
 
     if (!firstName.trim() || !lastName.trim() || !email.trim() || !password.trim()) {
       setErrorMsg(t('signupErrorRequired') || 'Please fill in all required fields.');
@@ -121,18 +125,39 @@ export default function SignUp() {
       return;
     }
 
-    const registeredHomeowner = {
-      role: 'homeowner',
-      fullName: `${firstName.trim()} ${lastName.trim()}`,
+    setErrorMsg('');
+    setLoading(true);
+    const { data, error } = await supabase.auth.signUp({
       email: email.trim().toLowerCase(),
       password,
-    };
+      options: {
+        data: {
+          full_name: `${firstName.trim()} ${lastName.trim()}`,
+          role: 'homeowner',
+        },
+      },
+    });
+    setLoading(false);
 
-    localStorage.setItem('qb_registered_homeowner', JSON.stringify(registeredHomeowner));
-    localStorage.setItem('qb_current_user', JSON.stringify(registeredHomeowner));
+    if (error) {
+      setErrorMsg(error.message);
+      return;
+    }
 
-    setErrorMsg('');
-    navigate('/user-dashboard');
+    // Supabase returns a user with no identities when the email is already registered
+    if (data.user && data.user.identities?.length === 0) {
+      setErrorMsg('This email is already registered. Please log in instead.');
+      return;
+    }
+
+    if (data.session) {
+      // Email confirmation is OFF: user is already logged in
+      navigate('/user-dashboard');
+    } else {
+      // Email confirmation is ON: ask the user to confirm, then log in
+      setSuccessMsg('Account created! Check your email to confirm your account, then log in.');
+      setTimeout(() => navigate('/login'), 4000);
+    }
   };
 
   return (
@@ -189,6 +214,15 @@ export default function SignUp() {
               <div className="signup-error-alert" role="alert">
                 <AlertCircle size={16} />
                 <span>{errorMsg}</span>
+              </div>
+            )}
+            {successMsg && (
+              <div
+                className="signup-error-alert"
+                role="status"
+                style={{ background: '#e8f7ee', borderColor: '#2e9e5b', color: '#17663a' }}
+              >
+                <span>{successMsg}</span>
               </div>
             )}
 
@@ -285,8 +319,8 @@ export default function SignUp() {
                 </span>
               </label>
 
-              <button type="submit" className="signup-primary-pill-btn">
-                <span>{t('signupSubmit') || 'Sign Up'}</span>
+              <button type="submit" className="signup-primary-pill-btn" disabled={loading}>
+                <span>{loading ? '...' : t('signupSubmit') || 'Sign Up'}</span>
               </button>
             </form>
 
@@ -297,7 +331,13 @@ export default function SignUp() {
             <button
               type="button"
               className="signup-google-pill-btn"
-              onClick={() => navigate('/user-dashboard')}
+              onClick={async () => {
+                const { error } = await supabase.auth.signInWithOAuth({
+                  provider: 'google',
+                  options: { redirectTo: `${window.location.origin}/user-dashboard` },
+                });
+                if (error) setErrorMsg(error.message);
+              }}
             >
               <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
                 <path

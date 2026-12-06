@@ -123,7 +123,13 @@ export default function HomeownerDashboard() {
 
   // Log out properly
   const handleLogout = async () => {
-    await supabase.auth.signOut();
+    // scope "local" clears this browser's session without needing the network
+    const { error } = await supabase.auth.signOut({ scope: "local" });
+    if (error) console.error("Logout error:", error);
+    // Safety net: remove any leftover Supabase session keys from the browser
+    Object.keys(localStorage)
+      .filter((key) => key.startsWith("sb-"))
+      .forEach((key) => localStorage.removeItem(key));
     navigate("/");
   };
 

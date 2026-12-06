@@ -3,6 +3,7 @@ import { useSearchParams, useNavigate } from "react-router-dom";
 import DashboardNavbar from "../components/DashboardNavbar";
 import Footer from "../components/Footer";
 import { useLanguage } from "../context/LanguageContext";
+import { supabase } from "../services/supabaseClient";
 import {
   LayoutGrid,
   Briefcase,
@@ -151,6 +152,29 @@ export default function TechnicianDashboard() {
     "Saturday",
   ]);
 
+  // Real login check: not logged in -> go to login page. Otherwise load profile from Supabase.
+  useEffect(() => {
+    const loadTechnician = async () => {
+      const { data } = await supabase.auth.getSession();
+      const user = data.session?.user;
+      if (!user) {
+        navigate("/login");
+        return;
+      }
+      const meta = user.user_metadata || {};
+      setTechName(meta.full_name || user.email);
+      if (meta.district) setTechDistrict(meta.district);
+      if (meta.hourly_rate) setTechRate(String(meta.hourly_rate));
+      if (Array.isArray(meta.skills) && meta.skills.length) setTechSkills(meta.skills);
+    };
+    loadTechnician();
+  }, [navigate]);
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    navigate("/");
+  };
+
   const [jobs, setJobs] = useState(INITIAL_JOBS);
   const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS);
 
@@ -230,6 +254,7 @@ export default function TechnicianDashboard() {
       <DashboardNavbar
         onTabChange={handleTabChange}
         userName={techName}
+        onLogout={handleLogout}
         roleBadgeText={t("techVerifiedBadge") || "Verified Technician ✓"}
         showSearch={false}
         showNotifications={true}
