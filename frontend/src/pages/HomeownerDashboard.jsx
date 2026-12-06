@@ -8,6 +8,10 @@ import { supabase } from "../services/supabaseClient";
 import ServiceRequestsSection from "../components/ServiceRequestsSection";
 import { useLanguage } from "../context/LanguageContext";
 import {
+  DASHBOARD_SERVICES_30,
+  SRI_LANKA_DISTRICTS_25,
+} from "../data/serviceLocations";
+import {
   MapPin,
   CheckCircle,
   Search,
@@ -25,7 +29,7 @@ import {
   ShieldCheck,
   Wrench,
   Home as HomeIcon,
-  ChevronRight
+  ChevronRight,
 } from "lucide-react";
 import "../styles/HomeownerDashboard.css";
 
@@ -36,6 +40,26 @@ const VALID_TABS = [
   "profile",
   "addresses",
   "settings",
+];
+
+const INITIAL_HOMEOWNER_NOTIFICATIONS = [
+  {
+    id: 1,
+    title: "Booking Confirmed",
+    message:
+      "Your Plumbing Service request has been accepted by a verified technician.",
+    time: "15 mins ago",
+    unread: true,
+    targetTab: "requests",
+  },
+  {
+    id: 2,
+    title: "Technicians Available Nearby",
+    message: "Verified electricians and plumbers are active in your area.",
+    time: "1 hour ago",
+    unread: true,
+    targetTab: "map",
+  },
 ];
 
 export default function HomeownerDashboard() {
@@ -71,6 +95,9 @@ export default function HomeownerDashboard() {
 
   const [technicians, setTechnicians] = useState([]);
   const [bookings, setBookings] = useState([]);
+  const [notifications, setNotifications] = useState(
+    INITIAL_HOMEOWNER_NOTIFICATIONS,
+  );
   const [loading, setLoading] = useState(true);
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -147,6 +174,19 @@ export default function HomeownerDashboard() {
     };
   }, []);
 
+  const handleMarkAllRead = () => {
+    setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })));
+  };
+
+  const handleNotificationClick = (notif) => {
+    setNotifications((prev) =>
+      prev.map((n) => (n.id === notif.id ? { ...n, unread: false } : n)),
+    );
+    if (notif.targetTab) {
+      handleTabChange(notif.targetTab);
+    }
+  };
+
   const handleTopServiceSearch = (value) => {
     setServiceSearch(value);
     if (activeTab !== "services") {
@@ -174,15 +214,19 @@ export default function HomeownerDashboard() {
   const filteredTechnicians = technicians.filter((tech) => {
     const matchesService =
       !searchQuery ||
-      tech.specialty.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      tech.full_name.toLowerCase().includes(searchQuery.toLowerCase());
+      tech.specialty?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      tech.full_name?.toLowerCase().includes(searchQuery.toLowerCase());
 
+    const techLocation = `${tech.district || ""} ${tech.city || ""}`.toLowerCase();
     const matchesLocation =
-      !locationQuery ||
-      tech.city.toLowerCase().includes(locationQuery.toLowerCase());
+      !locationQuery || techLocation.includes(locationQuery.toLowerCase());
 
     return matchesService && matchesLocation;
   });
+
+  const selectedDistrictObj = SRI_LANKA_DISTRICTS_25.find(
+    (d) => d.name.toLowerCase() === locationQuery.toLowerCase(),
+  );
 
   const handleDetectGPS = () => {
     if (!navigator.geolocation) {
@@ -236,6 +280,18 @@ export default function HomeownerDashboard() {
       return;
     }
 
+    setNotifications((prev) => [
+      {
+        id: Date.now(),
+        title: "Booking Request Sent",
+        message: `Requested ${bookingTech.specialty} with ${bookingTech.full_name}.`,
+        time: "Just now",
+        unread: true,
+        targetTab: "requests",
+      },
+      ...prev,
+    ]);
+
     setBookingTech(null);
     await loadBookings();
     handleTabChange("requests");
@@ -264,6 +320,10 @@ export default function HomeownerDashboard() {
         serviceSearch={serviceSearch}
         onServiceSearchChange={handleTopServiceSearch}
         userName={homeownerName}
+        showNotifications={true}
+        notifications={notifications}
+        onMarkAllRead={handleMarkAllRead}
+        onNotificationClick={handleNotificationClick}
       />
 
       <div
@@ -557,10 +617,7 @@ export default function HomeownerDashboard() {
             {/* TAB 3: TECHNICIANS ON MAP & DIRECTORY */}
             {activeTab === "map" && (
               <>
-                <div
-                  className="welcome-section"
-                  style={{ padding: "1.25rem 1.5rem", marginBottom: "1.75rem" }}
-                >
+                <div className="welcome-section map-filter-banner">
                   {selectedServiceLabel && (
                     <div style={{ marginBottom: "0.85rem" }}>
                       <span
@@ -576,6 +633,7 @@ export default function HomeownerDashboard() {
                     onSubmit={(e) => e.preventDefault()}
                     className="dashboard-search-box"
                   >
+                    {/* All 30 Service Categories */}
                     <div className="search-input">
                       <Search size={18} />
                       <select
@@ -583,37 +641,40 @@ export default function HomeownerDashboard() {
                         onChange={(e) => {
                           setSearchQuery(e.target.value);
                           setSelectedServiceLabel("");
+                          setSelectedTech(null);
                         }}
                         className="dashboard-filter-select"
+                        aria-label="Filter by service category"
                       >
                         <option value="">{t("mapAllCategories")}</option>
-                        <option value="Plumber">{t("srvPlumbers")}</option>
-                        <option value="Electrician">
-                          {t("srvElectricians")}
-                        </option>
-                        <option value="AC">{t("srvAc")}</option>
-                        <option value="Carpenter">{t("srvCarpenters")}</option>
-                        <option value="Masonry">{t("srvMasons")}</option>
-                        <option value="Tile">{t("srvTile")}</option>
-                        <option value="Painter">{t("srvPainters")}</option>
-                        <option value="CCTV">{t("srvCctv")}</option>
+                        {DASHBOARD_SERVICES_30.map((srv) => (
+                          <option key={srv.id} value={srv.filterValue}>
+                            {t(srv.labelKey)}
+                          </option>
+                        ))}
                       </select>
                     </div>
 
+                    {/* All 25 Sri Lankan Districts */}
                     <div className="location-input">
                       <MapPin size={18} />
                       <select
                         value={locationQuery}
-                        onChange={(e) => setLocationQuery(e.target.value)}
+                        onChange={(e) => {
+                          setLocationQuery(e.target.value);
+                          setSelectedTech(null);
+                        }}
                         className="dashboard-filter-select"
+                        aria-label="Filter by district"
                       >
-                        <option value="">{t("mapAllCities")}</option>
-                        <option value="Colombo">Colombo</option>
-                        <option value="Nugegoda">Nugegoda</option>
-                        <option value="Dehiwala">Dehiwala</option>
-                        <option value="Maharagama">Maharagama</option>
-                        <option value="Rajagiriya">Rajagiriya</option>
-                        <option value="Battaramulla">Battaramulla</option>
+                        <option value="">
+                          {t("techSelectDistrict") || "All Districts (25)"}
+                        </option>
+                        {SRI_LANKA_DISTRICTS_25.map((dist) => (
+                          <option key={dist.name} value={dist.name}>
+                            {dist.name}
+                          </option>
+                        ))}
                       </select>
                     </div>
 
@@ -641,6 +702,7 @@ export default function HomeownerDashboard() {
                   <TechnicianMap
                     technicians={filteredTechnicians}
                     selectedTech={selectedTech}
+                    customCenter={selectedDistrictObj?.coords || null}
                     onSelectTech={(tech) => setSelectedTech(tech)}
                     onBookTech={(tech) => openBookingModal(tech)}
                   />
@@ -702,7 +764,7 @@ export default function HomeownerDashboard() {
                           </div>
                           <div className="tech-meta">
                             <span>
-                              <MapPin size={14} /> {tech.city}
+                              <MapPin size={14} /> {tech.district || tech.city}
                             </span>
                             <span>
                               <CheckCircle size={14} color="#15803d" />{" "}
@@ -819,7 +881,7 @@ export default function HomeownerDashboard() {
                   {t("modalBookTitle")} {bookingTech.full_name}
                 </h3>
                 <p>
-                  {bookingTech.specialty} • {bookingTech.city} (Rs.{" "}
+                  {bookingTech.specialty} • {bookingTech.district || bookingTech.city} (Rs.{" "}
                   {Number(bookingTech.base_rate).toLocaleString()})
                 </p>
               </div>
