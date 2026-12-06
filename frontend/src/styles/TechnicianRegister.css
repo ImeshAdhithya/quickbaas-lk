@@ -357,6 +357,26 @@
   color: #64748b;
 }
 
+/* Calendar Date Input Styling (Responsive across Desktop & Mobile) */
+.tech-reg-date-input {
+  cursor: pointer;
+  min-height: 22px;
+}
+
+.tech-reg-date-input.is-empty {
+  color: #64748b;
+}
+
+.tech-reg-date-input::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.75;
+  transition: opacity 0.2s ease;
+}
+
+.tech-reg-date-input::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+}
+
 .tech-reg-eye-toggle {
   background: none;
   border: none;
@@ -618,11 +638,24 @@
   font-size: 0.92rem;
   font-weight: 700;
   cursor: pointer;
-  transition: background-color 0.2s ease;
+  box-shadow: 0 6px 16px -4px rgba(15, 23, 42, 0.12);
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.15s ease;
 }
 
 .tech-reg-secondary-pill-btn:hover {
   background-color: #ffffff;
+  border-color: #94a3b8;
+  box-shadow: 0 10px 22px -4px rgba(15, 23, 42, 0.18);
+  transform: translateY(-1px);
+}
+
+.tech-reg-secondary-pill-btn:active {
+  transform: translateY(0);
+  box-shadow: 0 4px 10px -2px rgba(15, 23, 42, 0.12);
 }
 
 .tech-reg-login-prompt {
