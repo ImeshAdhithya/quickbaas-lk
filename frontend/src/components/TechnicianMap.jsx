@@ -14,13 +14,13 @@ L.Icon.Default.mergeOptions({
   shadowUrl: markerShadow,
 });
 
-function RecenterMap({ center }) {
+function RecenterMap({ center, zoom }) {
   const map = useMap();
   useEffect(() => {
     if (center) {
-      map.setView(center, 12);
+      map.setView(center, zoom);
     }
-  }, [center, map]);
+  }, [center, zoom, map]);
   return null;
 }
 
@@ -29,33 +29,37 @@ export default function TechnicianMap({
   selectedTech,
   onSelectTech,
   onBookTech,
+  customCenter = null,
 }) {
   const { t } = useLanguage();
   const defaultCenter = [6.9022, 79.8612]; // Colombo area center
+
+  const validTechWithCoords = technicians.find(
+    (tech) => tech.latitude && tech.longitude
+  );
+
   const mapCenter = selectedTech
     ? [selectedTech.latitude, selectedTech.longitude]
-    : defaultCenter;
+    : customCenter
+      ? customCenter
+      : validTechWithCoords
+        ? [validTechWithCoords.latitude, validTechWithCoords.longitude]
+        : defaultCenter;
+
+  const mapZoom = selectedTech ? 13 : customCenter || validTechWithCoords ? 11 : 10;
 
   return (
-    <div
-      style={{
-        height: '360px',
-        width: '100%',
-        borderRadius: '12px',
-        overflow: 'hidden',
-        border: '1px solid var(--border-color, #e2e8f0)',
-      }}
-    >
+    <div className="map-container-frame">
       <MapContainer
         center={mapCenter}
-        zoom={12}
+        zoom={mapZoom}
         style={{ height: '100%', width: '100%' }}
       >
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
-        <RecenterMap center={mapCenter} />
+        <RecenterMap center={mapCenter} zoom={mapZoom} />
 
         {technicians.map((tech) => (
           <Marker
@@ -66,13 +70,13 @@ export default function TechnicianMap({
             }}
           >
             <Popup>
-              <div style={{ minWidth: '170px', lineHeight: 1.4 }}>
+              <div style={{ minWidth: '180px', lineHeight: 1.45 }}>
                 <strong>{tech.full_name}</strong>
                 <div style={{ fontSize: '0.85rem', color: '#475569' }}>
                   {tech.specialty} • ★ {tech.rating}
                 </div>
                 <div style={{ fontSize: '0.82rem', marginTop: '4px' }}>
-                  📍 {tech.city}
+                  📍 {tech.district || tech.city}
                 </div>
                 <div style={{ fontWeight: 600, marginTop: '4px' }}>
                   Rs. {Number(tech.base_rate).toLocaleString()} {t('mapPerVisit')}

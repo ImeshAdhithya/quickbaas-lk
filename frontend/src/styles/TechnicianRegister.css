@@ -6,12 +6,13 @@
   background: #e6f3ff;
   padding-top: 34px;
   box-sizing: border-box;
+  overflow-anchor: none;
 }
 
 .tech-reg-main {
   flex: 1;
   display: grid;
-  grid-template-columns: 1.3fr 0.7fr;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
   min-height: calc(100vh - 34px);
   width: 100%;
   position: relative;
@@ -107,11 +108,12 @@
   pointer-events: none;
 }
 
-/* Left Boxless Form Container (Shifted Slightly Right with Breathing Space) */
+/* Left Boxless Form Container - Top-Aligned & Width-Locked */
 .tech-reg-form-side {
   grid-column: 1;
+  min-width: 0;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: flex-start;
   padding: 5.5rem 2.5rem 3.5rem 7.5rem;
   position: relative;
@@ -121,6 +123,7 @@
 .tech-reg-form-box {
   width: 100%;
   max-width: 650px;
+  min-width: 0;
   padding: 0;
   background: transparent;
   border: none;
@@ -244,16 +247,25 @@
 
 /* Error Alert */
 .tech-reg-error-alert {
+  position: fixed;
+  top: 52px;
+  right: 1.5rem;
+  z-index: 9999;
+  max-width: 420px;
   display: flex;
   align-items: center;
   gap: 0.55rem;
-  background-color: rgba(254, 226, 226, 0.94);
+  background-color: rgba(254, 226, 226, 0.98);
   color: #b91c1c;
-  padding: 0.72rem 1.05rem;
-  border-radius: 0.8rem;
-  font-size: 0.84rem;
-  margin-bottom: 1.15rem;
-  border: 1px solid #fca5a5;
+  padding: 0.8rem 1.15rem;
+  border-radius: 0.85rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin: 0;
+  border: 1.5px solid #f87171;
+  box-shadow: 0 12px 28px -6px rgba(185, 28, 28, 0.28);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 /* Consistent Pill Inputs with Professional Spacing */
@@ -261,18 +273,24 @@
   display: flex;
   flex-direction: column;
   gap: 1.3rem;
+  width: 100%;
+  min-width: 0;
+  overflow-anchor: none;
 }
 
 .tech-reg-two-col {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 1.25rem;
 }
 
 .tech-reg-field-group {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+  min-width: 0;
+  width: 100%;
 }
 
 .tech-reg-field-group label {
@@ -299,6 +317,7 @@
   font-weight: 700;
   padding: 0.18rem 0.65rem;
   border-radius: 999px;
+  flex-shrink: 0;
 }
 
 .tech-reg-pill-input {
@@ -312,6 +331,9 @@
   border-radius: 0.85rem;
   padding: 0.82rem 1.05rem;
   box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
   transition:
     background-color 0.2s ease,
     border-color 0.2s ease,
@@ -357,7 +379,7 @@
   color: #64748b;
 }
 
-/* Calendar Date Input Styling (Responsive across Desktop & Mobile) */
+/* Calendar Date Input Styling */
 .tech-reg-date-input {
   cursor: pointer;
   min-height: 22px;
@@ -392,24 +414,50 @@
   color: #0b5ed7;
 }
 
-/* Step 2: Skills Selection Chips & Scrollable List */
+/* =========================================================
+   STEP 2: SKILLS SELECTION (ZERO LAYOUT SHIFT - CSS ONLY)
+   ========================================================= */
 .tech-reg-selected-tags {
+  position: absolute;
+  top: 28px;
+  left: 0;
+  right: 0;
+  z-index: 5;
   display: flex;
   flex-wrap: wrap;
+  align-items: flex-start;
+  align-content: flex-start;
   gap: 0.45rem;
-  margin-bottom: 0.15rem;
+  width: 100%;
+  height: 76px;
+  min-height: 76px;
+  max-height: 76px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  overflow-anchor: none;
+  padding: 0.35rem 0.45rem;
+  background-color: rgba(255, 255, 255, 0.72);
+  border: 1px dashed rgba(11, 94, 215, 0.32);
+  border-radius: 0.75rem;
+  box-sizing: border-box;
 }
 
 .tech-reg-selected-chip {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
+  max-width: 100%;
   background-color: #0b5ed7;
   color: #ffffff;
   font-size: 0.77rem;
   font-weight: 600;
   padding: 0.28rem 0.7rem;
   border-radius: 999px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-sizing: border-box;
 }
 
 .tech-reg-selected-chip button {
@@ -419,18 +467,27 @@
   padding: 0;
   display: inline-flex;
   align-items: center;
+  flex-shrink: 0;
   cursor: pointer;
 }
 
 .tech-reg-skill-search {
   padding: 0.65rem 0.95rem;
+  margin-top: 84px;
 }
 
 .tech-reg-skills-box {
-  max-height: 165px;
+  width: 100%;
+  height: 185px;
+  min-height: 185px;
+  max-height: 185px;
   overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  overflow-anchor: none;
   display: flex;
   flex-wrap: wrap;
+  align-content: flex-start;
   gap: 0.5rem;
   padding: 0.75rem;
   background-color: rgba(255, 255, 255, 0.78);
@@ -438,12 +495,14 @@
   -webkit-backdrop-filter: blur(12px);
   border: 1.5px solid rgba(255, 255, 255, 0.94);
   border-radius: 0.85rem;
+  box-sizing: border-box;
 }
 
 .tech-reg-skill-option {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
+  max-width: 100%;
   background-color: #ffffff;
   color: #1e293b;
   border: 1px solid #cbd5e1;
@@ -452,7 +511,18 @@
   font-size: 0.79rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.16s ease;
+  scroll-margin: 0;
+  box-sizing: border-box;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease;
+}
+
+.tech-reg-skill-option span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .tech-reg-skill-option:hover {
@@ -478,6 +548,8 @@
   border-radius: 0.85rem;
   padding: 0.82rem 1.05rem;
   box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+  box-sizing: border-box;
+  width: 100%;
 }
 
 .tech-reg-textarea-wrap:focus-within {
@@ -702,7 +774,7 @@
   }
 
   .tech-reg-main {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .tech-reg-bg-image {
@@ -773,7 +845,7 @@
   }
 
   .tech-reg-two-col {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.05rem;
   }
 
@@ -786,6 +858,13 @@
   .tech-reg-primary-pill-btn,
   .tech-reg-secondary-pill-btn {
     width: 100%;
+  }
+
+  .tech-reg-error-alert {
+    top: 44px;
+    left: 1rem;
+    right: 1rem;
+    max-width: none;
   }
 }
 
