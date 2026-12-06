@@ -222,6 +222,37 @@ const translations = {
     dashSupportDesc: "Our support team is here to help you.",
     dashContactSupport: "Contact Support",
 
+    // Technician Dashboard
+    techVerifiedBadge: "Verified Technician ✓",
+    techHeroSub:
+      "Manage your jobs, track your earnings, and grow your business with QuickBaas.lk.",
+    techVerifiedStatus: "You are Verified Technician ✓",
+    techSideDashboard: "Dashboard",
+    techSideMyJobs: "My Jobs",
+    techSideAvailability: "Availability",
+    techSideEarnings: "Earnings",
+    techSideReviews: "Reviews",
+    techSideSupport: "Support",
+    techSidePromoTitle: "Ready for Jobs?",
+    techSidePromoDesc:
+      "Keep your schedule updated to receive instant bookings.",
+    techUpdateAvailability: "Update Availability",
+    techKpiTotalJobs: "Total Jobs",
+    techKpiCompletedJobs: "Completed Jobs",
+    techKpiTotalEarnings: "Total Earnings",
+    techKpiRating: "Rating",
+    techUpcomingJobs: "Upcoming Jobs",
+    techStatusConfirmed: "Confirmed",
+    techGrowTitle: "Grow Your Business",
+    techGrowDesc:
+      "Get more bookings and increase your earnings with QuickBaas.lk.",
+    techViewTips: "View Tips",
+    techQuickActions: "Quick Actions",
+    techManageSkills: "Manage Skills",
+    techViewProfile: "View Profile",
+    techAcceptJobBtn: "Accept Job",
+    techOnlineStatusLabel: "Live Booking Status",
+
     // Dashboard Map, Directory & Profile Tabs
     mapShowing: "Showing:",
     mapAllCategories: "All Service Categories",
@@ -541,6 +572,37 @@ const translations = {
     dashSupportTitle: "නිවැරදි කාර්මික ශිල්පියා සොයා ගැනීමට උදව් අවශ්‍යද?",
     dashSupportDesc: "අපගේ සහාය කණ්ඩායම ඔබට උදව් කිරීමට සූදානම්.",
     dashContactSupport: "සහාය අමතන්න",
+
+    // Technician Dashboard
+    techVerifiedBadge: "තහවුරු කළ කාර්මික ශිල්පියෙකි ✓",
+    techHeroSub:
+      "ඔබේ වැඩ කළමනාකරණය කරන්න, ඉපැයීම් නිරීක්ෂණය කරන්න, සහ QuickBaas.lk සමඟ ඔබේ ව්‍යාපාරය දියුණු කරගන්න.",
+    techVerifiedStatus: "ඔබ තහවුරු කළ කාර්මික ශිල්පියෙකි ✓",
+    techSideDashboard: "උපකරණ පුවරුව",
+    techSideMyJobs: "මගේ වැඩ",
+    techSideAvailability: "ලබා ගත හැකි වේලාවන්",
+    techSideEarnings: "ඉපැයීම්",
+    techSideReviews: "සමාලෝචන",
+    techSideSupport: "සහාය",
+    techSidePromoTitle: "වැඩ සඳහා සූදානම්ද?",
+    techSidePromoDesc:
+      "ක්ෂණික වෙන්කරවා ගැනීම් ලබා ගැනීමට ඔබේ කාලසටහන යාවත්කාලීනව තබා ගන්න.",
+    techUpdateAvailability: "කාලසටහන යාවත්කාලීන කරන්න",
+    techKpiTotalJobs: "මුළු වැඩ ප්‍රමාණය",
+    techKpiCompletedJobs: "සම්පූර්ණ කළ වැඩ",
+    techKpiTotalEarnings: "මුළු ඉපැයීම්",
+    techKpiRating: "ශ්‍රේණිගත කිරීම",
+    techUpcomingJobs: "ඉදිරි වැඩ කටයුතු",
+    techStatusConfirmed: "තහවුරු කළ",
+    techGrowTitle: "ඔබේ ව්‍යාපාරය දියුණු කරගන්න",
+    techGrowDesc:
+      "QuickBaas.lk සමඟ තවත් ඇණවුම් ලබාගෙන ඔබේ ආදායම වැඩි කරගන්න.",
+    techViewTips: "උපදෙස් බලන්න",
+    techQuickActions: "ක්ෂණික ක්‍රියාමාර්ග",
+    techManageSkills: "කුසලතා කළමනාකරණය",
+    techViewProfile: "ගිණුම බලන්න",
+    techAcceptJobBtn: "වැඩය භාරගන්න",
+    techOnlineStatusLabel: "සජීවී වෙන්කරවා ගැනීමේ තත්ත්වය",
 
     // Dashboard Map, Directory & Profile Tabs
     mapShowing: "පෙන්වන්නේ:",
@@ -866,6 +928,37 @@ const translations = {
     dashSupportTitle: "சரியான தொழில்நுட்பவியலாளரைக் கண்டறிய உதவி தேவையா?",
     dashSupportDesc: "எங்கள் ஆதரவு குழு உங்களுக்கு உதவ இங்கே உள்ளது.",
     dashContactSupport: "ஆதரவைத் தொடர்பு கொள்ளவும்",
+
+    // Technician Dashboard
+    techVerifiedBadge: "சரிபார்க்கப்பட்ட தொழில்நுட்பவியலாளர் ✓",
+    techHeroSub:
+      "உங்கள் பணிகளை நிர்வகிக்கவும், வருமானத்தைக் கண்காணிக்கவும், QuickBaas.lk மூலம் உங்கள் தொழிலை வளர்த்துக் கொள்ளவும்.",
+    techVerifiedStatus: "நீங்கள் சரிபார்க்கப்பட்ட தொழில்நுட்பவியலாளர் ✓",
+    techSideDashboard: "முகப்புப் பலகை",
+    techSideMyJobs: "எனது பணிகள்",
+    techSideAvailability: "கிடைக்கும் நேரம்",
+    techSideEarnings: "வருமானம்",
+    techSideReviews: "மதிப்புரைகள்",
+    techSideSupport: "ஆதரவு",
+    techSidePromoTitle: "பணிகளுக்குத் தயாரா?",
+    techSidePromoDesc:
+      "உடனடி முன்பதிவுகளைப் பெற உங்கள் கால அட்டவணையைப் புதுப்பித்த நிலையில் வைத்திருங்கள்.",
+    techUpdateAvailability: "நேரத்தைப் புதுப்பிக்கவும்",
+    techKpiTotalJobs: "மொத்த பணிகள்",
+    techKpiCompletedJobs: "முடிந்த பணிகள்",
+    techKpiTotalEarnings: "மொத்த வருமானம்",
+    techKpiRating: "மதிப்பீடு",
+    techUpcomingJobs: "வரவிருக்கும் பணிகள்",
+    techStatusConfirmed: "உறுதிப்படுத்தப்பட்டது",
+    techGrowTitle: "உங்கள் தொழிலை வளர்த்துக் கொள்ளுங்கள்",
+    techGrowDesc:
+      "QuickBaas.lk மூலம் அதிக முன்பதிவுகளைப் பெற்று உங்கள் வருமானத்தை அதிகரிக்கவும்.",
+    techViewTips: "குறிப்புகளைப் பார்க்கவும்",
+    techQuickActions: "விரைவான செயல்கள்",
+    techManageSkills: "திறன்களை நிர்வகி",
+    techViewProfile: "சுயவிவரத்தைக் காண்க",
+    techAcceptJobBtn: "பணியை ஏற்கவும்",
+    techOnlineStatusLabel: "நேரடி முன்பதிவு நிலை",
 
     // Dashboard Map, Directory & Profile Tabs
     mapShowing: "காண்பிக்கப்படுவது:",

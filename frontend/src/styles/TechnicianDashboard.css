@@ -1,0 +1,660 @@
+/* Green Border for All Technician Dashboard Sections Except KPI Row */
+.dashboard-page:has(.tech-upcoming-card) .dashboard-hero-banner,
+.dashboard-page:has(.tech-upcoming-card) .tech-upcoming-card,
+.dashboard-page:has(.tech-upcoming-card) .tech-grow-banner,
+.dashboard-page:has(.tech-upcoming-card) .tech-quick-actions-card {
+  border: 1px solid #4ade80;
+}
+
+/* Technician Custom Welcome Hero Banner & Responsive Readability Overlay */
+.dashboard-page:has(.tech-upcoming-card) .tech-hero-banner-custom {
+  background-size: cover;
+  background-position: right 10%;
+  background-repeat: no-repeat;
+  min-height: 245px;
+}
+
+.dashboard-page:has(.tech-upcoming-card) .tech-hero-overlay-custom {
+  background: linear-gradient(
+    90deg,
+    rgba(29, 78, 216, 0.96) 0%,
+    rgba(30, 64, 175, 0.85) 32%,
+    rgba(37, 99, 235, 0.35) 58%,
+    rgba(29, 78, 216, 0) 85%
+  ) !important;
+}
+
+.dashboard-page:has(.tech-upcoming-card) .tech-hero-banner-custom .welcome-title {
+  color: #ffffff;
+}
+
+.dashboard-page:has(.tech-upcoming-card) .tech-hero-banner-custom .welcome-title span {
+  color: #93c5fd;
+}
+
+.dashboard-page:has(.tech-upcoming-card) .tech-hero-banner-custom .welcome-subtitle {
+  color: #e2e8f0;
+}
+
+/* Top Navbar Right Alignment when Search Bar is Hidden */
+.dashboard-page .navbar-container:not(:has(.dashboard-topbar-search)) {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.dashboard-page:has(.tech-upcoming-card) .dashboard-main-workspace {
+  background-color: #e6fdf0;
+}
+
+.dashboard-page .navbar-container:not(:has(.dashboard-topbar-search)) .nav-actions {
+  margin-left: auto;
+  justify-self: end;
+  grid-column: -1;
+}
+
+/* Notification Bell & Dropdown in Navbar */
+.notif-menu-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.notif-trigger-btn {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid #e2e8f0;
+  background-color: #f8fafc;
+  color: #1e293b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.notif-trigger-btn:hover {
+  background-color: #eff6ff;
+  border-color: #bfdbfe;
+  color: var(--primary-blue);
+}
+
+.notif-count-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background-color: #ef4444;
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(239, 68, 68, 0.4);
+}
+
+.notif-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 310px;
+  max-width: calc(100vw - 24px);
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.9rem;
+  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.14);
+  z-index: 1200;
+  overflow: hidden;
+}
+
+.notif-dropdown-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.notif-mark-read-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  background: none;
+  border: none;
+  color: var(--primary-blue);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.notif-dropdown-list {
+  max-height: 280px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.notif-dropdown-item {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.78rem 1rem;
+  border: none;
+  border-bottom: 1px solid #f8fafc;
+  background-color: #ffffff;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.notif-dropdown-item.unread {
+  background-color: #eff6ff;
+}
+
+.notif-dropdown-item:hover {
+  background-color: #f1f5f9;
+}
+
+.notif-item-content strong {
+  display: block;
+  font-size: 0.82rem;
+  color: #0f172a;
+}
+
+.notif-item-content p {
+  margin: 0.2rem 0;
+  font-size: 0.77rem;
+  color: #475569;
+  line-height: 1.35;
+}
+
+.notif-item-content span {
+  font-size: 0.7rem;
+  color: #94a3b8;
+}
+
+.notif-unread-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--primary-blue);
+  flex-shrink: 0;
+  margin-top: 5px;
+}
+
+.notif-empty-msg {
+  padding: 1.25rem;
+  text-align: center;
+  font-size: 0.84rem;
+  color: #64748b;
+  margin: 0;
+}
+
+/* Technician KPI Enhancements */
+.tech-kpi-val-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-top: 0.15rem;
+  flex-wrap: wrap;
+}
+
+.tech-kpi-val-row .kpi-value,
+.tech-kpi-val-row .kpi-subvalue {
+  margin-top: 0;
+}
+
+.tech-kpi-trend {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #16a34a;
+}
+
+.tech-kpi-earnings-card {
+  background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%) !important;
+  border-color: #4ade80 !important;
+}
+
+.dashboard-kpi-grid .tech-kpi-earnings-card .kpi-icon-box,
+.dashboard-kpi-grid .tech-kpi-earnings-card .kpi-green-box {
+  background: #dcfce7 !important;
+  border: 1px solid #4ade80 !important;
+  box-shadow: none !important;
+}
+
+.tech-kpi-rating-card {
+  background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%) !important;
+  border-color: #c4b5fd !important;
+}
+
+.tech-purple-box {
+  background-color: #ede9fe;
+  border: 1px solid #c4b5fd;
+}
+
+.tech-purple-box svg {
+  color: #15803d !important;
+  stroke: #15803d !important;
+}
+
+/* Full-Width Upcoming Jobs List with Glass Lift & Pop Hover Effect */
+.tech-upcoming-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.tech-upcoming-row {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(240px, 1.4fr) 210px 145px;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.85rem 1.05rem;
+  border-radius: 0.85rem;
+  background-color: rgba(248, 253, 250, 0.92);
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.94) 0%,
+    rgba(230, 253, 240, 0.7) 100%
+  );
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(187, 247, 208, 0.95);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.95),
+    0 4px 12px -4px rgba(22, 163, 74, 0.12);
+  cursor: pointer;
+  transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.tech-upcoming-row:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(
+    145deg,
+    rgba(230, 253, 240, 0.96) 0%,
+    rgba(187, 247, 208, 0.72) 100%
+  );
+  border-color: #4ade80;
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 1),
+    0 8px 18px -4px rgba(22, 163, 74, 0.22);
+}
+
+.tech-job-left {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-width: 0;
+}
+
+.tech-date-badge {
+  width: 48px;
+  height: 48px;
+  border-radius: 0.7rem;
+  background-color: #eff6ff;
+  border: 1px solid #dbeafe;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.tech-date-badge strong {
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: var(--primary-blue);
+  line-height: 1.1;
+}
+
+.tech-date-badge span {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.tech-job-service-info {
+  min-width: 0;
+}
+
+.tech-job-title-line {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.tech-job-title-line h4 {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.tech-job-icon.blue {
+  color: #1d4ed8;
+}
+
+.tech-job-icon.amber {
+  color: #d97706;
+}
+
+.tech-job-icon.indigo {
+  color: #4f46e5;
+}
+
+.tech-job-loc {
+  margin: 0.22rem 0 0 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
+.tech-job-time {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.45rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #334155;
+  white-space: nowrap;
+}
+
+.tech-job-right {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  justify-content: flex-end;
+}
+
+/* Bottom Row: Grow Your Business (with Custom Tips Banner & Right-Shifted Text) + Quick Actions */
+.tech-bottom-row {
+  grid-template-columns: 1.25fr 1fr;
+}
+
+.tech-grow-banner {
+  position: relative;
+  overflow: hidden;
+  background-color: #dbeafe;
+  background-size: cover;
+  background-position: left center;
+  background-repeat: no-repeat;
+  border: 1px solid #4ade80;
+  border-radius: 1.1rem;
+  padding: 1.4rem 1.5rem 1.4rem 7.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 155px;
+}
+
+.tech-grow-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(224, 242, 254, 0.08) 0%,
+    rgba(224, 242, 254, 0.72) 24%,
+    rgba(224, 242, 254, 0.68) 65%,
+    rgba(224, 242, 254, 0.12) 100%
+  );
+  z-index: 1;
+  pointer-events: none;
+}
+
+.tech-grow-left {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+  max-width: 280px;
+}
+
+.tech-grow-text h3 {
+  margin: 0 0 0.3rem 0;
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.tech-grow-text p {
+  margin: 0;
+  font-size: 0.84rem;
+  color: #1e293b;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.tech-grow-cta-btn {
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+}
+
+.tech-quick-actions-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+
+.tech-quick-action-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.95rem 0.6rem;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.85rem;
+  cursor: pointer;
+  text-align: center;
+  transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.tech-quick-action-btn:hover {
+  transform: translateY(-2px);
+  background-color: #eff6ff;
+  border-color: #93c5fd;
+}
+
+.tech-qa-icon {
+  color: var(--primary-blue);
+}
+
+.tech-quick-action-btn span {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #1e293b;
+  line-height: 1.25;
+}
+
+/* Availability & Earnings Sub-tabs */
+.tech-avail-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1rem 1.15rem;
+  border-radius: 0.85rem;
+  background-color: #eff6ff;
+  border: 1px solid #bfdbfe;
+  margin-bottom: 1.15rem;
+}
+
+.tech-days-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.tech-day-pill {
+  padding: 0.55rem 1.05rem;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background-color: #ffffff;
+  color: #334155;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tech-day-pill.active {
+  background-color: var(--primary-blue);
+  border-color: var(--primary-blue);
+  color: #ffffff;
+}
+
+.tech-earnings-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.tech-earn-box {
+  padding: 1.1rem;
+  border-radius: 0.85rem;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.tech-earn-box span {
+  font-size: 0.8rem;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.tech-earn-box strong {
+  font-size: 1.25rem;
+  color: #0f172a;
+}
+
+/* Tablet & Medium Screens */
+@media (max-width: 1120px) {
+  .tech-bottom-row {
+    grid-template-columns: 1fr;
+  }
+
+  .tech-upcoming-row {
+    grid-template-columns: minmax(200px, 1.3fr) 175px 135px;
+    gap: 0.75rem;
+  }
+
+  .tech-grow-banner {
+    padding: 1.35rem 1.5rem 1.35rem 7.8rem;
+  }
+}
+
+/* Mobile & Small Tablets */
+@media (max-width: 768px) {
+  .notif-dropdown-menu {
+    right: -46px;
+    width: 280px;
+  }
+
+  .dashboard-page:has(.tech-upcoming-card) .tech-hero-banner-custom {
+    background-position: 78% 10%;
+    min-height: 205px;
+  }
+
+  .dashboard-page:has(.tech-upcoming-card) .tech-hero-overlay-custom {
+    background: linear-gradient(
+      90deg,
+      rgba(29, 78, 216, 0.96) 0%,
+      rgba(30, 64, 175, 0.88) 58%,
+      rgba(37, 99, 235, 0.28) 100%
+    ) !important;
+  }
+
+  .tech-upcoming-row {
+    grid-template-columns: 1fr;
+    gap: 0.65rem;
+    padding: 0.8rem 0.9rem;
+    transform: translateZ(0);
+    -webkit-transform: translateZ(0);
+  }
+
+  .tech-upcoming-row:hover {
+    transform: translateY(-2px);
+  }
+
+  .tech-job-time {
+    white-space: normal;
+  }
+
+  .tech-job-right {
+    justify-content: space-between;
+  }
+
+  .tech-grow-banner {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 1.25rem 1.25rem 1.25rem 5.5rem;
+    background-position: left center;
+  }
+
+  .tech-grow-overlay {
+    background: linear-gradient(
+      90deg,
+      rgba(224, 242, 254, 0.18) 0%,
+      rgba(224, 242, 254, 0.86) 32%,
+      rgba(224, 242, 254, 0.78) 85%,
+      rgba(224, 242, 254, 0.35) 100%
+    );
+  }
+
+  .tech-grow-left {
+    max-width: 100%;
+  }
+
+  .tech-quick-actions-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+
+  .tech-earnings-summary {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Small Mobile Phones */
+@media (max-width: 480px) {
+  .tech-grow-banner {
+    padding: 1.1rem 1rem 1.1rem 4.75rem;
+  }
+
+  .tech-quick-actions-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .tech-job-left {
+    gap: 0.65rem;
+  }
+
+  .tech-date-badge {
+    width: 42px;
+    height: 42px;
+  }
+}

@@ -13,7 +13,7 @@ export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
 
   const videoARef = useRef(null);
   const videoBRef = useRef(null);
@@ -94,12 +94,60 @@ export default function Login() {
 
   const handleLogin = (e) => {
     e.preventDefault();
-    if (email.trim() && password.trim()) {
-      setError(false);
-      navigate('/dashboard');
-    } else {
-      setError(true);
+
+    const trimmedIdentifier = email.trim();
+    const normalizedIdentifier = trimmedIdentifier.toLowerCase();
+
+    if (!trimmedIdentifier || !password.trim()) {
+      setErrorMsg(t('loginError') || 'Please enter your email/phone and password.');
+      return;
     }
+
+    // 1. Check registered Technician credentials (matches Phone or Email + Password)
+    try {
+      const savedTechRaw = localStorage.getItem('qb_registered_tech');
+      if (savedTechRaw) {
+        const savedTech = JSON.parse(savedTechRaw);
+        const matchesPhone = savedTech.phone && savedTech.phone === trimmedIdentifier;
+        const matchesEmail = savedTech.email && savedTech.email === normalizedIdentifier;
+
+        if ((matchesPhone || matchesEmail) && savedTech.password === password) {
+          localStorage.setItem('qb_current_user', JSON.stringify(savedTech));
+          setErrorMsg('');
+          navigate('/technician-dashboard');
+          return;
+        }
+      }
+
+      // 2. Check registered Homeowner credentials (if signed up locally)
+      const savedHomeownerRaw = localStorage.getItem('qb_registered_homeowner');
+      if (savedHomeownerRaw) {
+        const savedHomeowner = JSON.parse(savedHomeownerRaw);
+        if (
+          savedHomeowner.email === normalizedIdentifier &&
+          savedHomeowner.password === password
+        ) {
+          localStorage.setItem('qb_current_user', JSON.stringify(savedHomeowner));
+          setErrorMsg('');
+          navigate('/user-dashboard');
+          return;
+        }
+      }
+    } catch {
+      // Fallback if localStorage parsing fails
+    }
+
+    // 3. Default fallback to Homeowner Dashboard for demo login
+    localStorage.setItem(
+      'qb_current_user',
+      JSON.stringify({
+        role: 'homeowner',
+        fullName: 'Supun Perera',
+        email: normalizedIdentifier,
+      }),
+    );
+    setErrorMsg('');
+    navigate('/user-dashboard');
   };
 
   return (
@@ -151,10 +199,10 @@ export default function Login() {
               <p>{t('loginSubtitle')}</p>
             </div>
 
-            {error && (
+            {errorMsg && (
               <div className="login-error-alert" role="alert">
                 <AlertCircle size={16} />
-                <span>{t('loginError')}</span>
+                <span>{errorMsg}</span>
               </div>
             )}
 
@@ -217,7 +265,7 @@ export default function Login() {
             <button
               type="button"
               className="login-google-pill-btn"
-              onClick={() => navigate('/dashboard')}
+              onClick={() => navigate('/user-dashboard')}
             >
               <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
                 <path

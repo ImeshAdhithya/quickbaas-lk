@@ -1,3 +1,12 @@
+/* Blue Border (#60a5fa) for All User Dashboard Sections Except Trusted & Verified Professionals */
+.dashboard-page:not(:has(.tech-upcoming-card)) .dashboard-hero-banner,
+.dashboard-page:not(:has(.tech-upcoming-card)) .kpi-card:not(.kpi-trusted-card),
+.dashboard-page:not(:has(.tech-upcoming-card)) .services-grid-wrapper,
+.dashboard-page:not(:has(.tech-upcoming-card)) .recent-activity-card,
+.dashboard-page:not(:has(.tech-upcoming-card)) .dashboard-support-card {
+  border: 1px solid #60a5fa;
+}
+
 /* Dashboard Page Shell & Fixed Icon-Rail Expandable Sidebar */
 .dashboard-page {
   min-height: 100vh;
@@ -201,6 +210,7 @@
   margin-left: 245px;
   display: flex;
   flex-direction: column;
+  background-color: #b5d6ff;
   transition: margin-left 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -393,7 +403,7 @@
     rgba(220, 252, 231, 0.92) 0%,
     rgba(187, 247, 208, 0.72) 100%
   );
-  border: 1px solid rgba(134, 239, 172, 0.95);
+  border: 1px solid #4ade80;
   box-shadow:
     inset 0 1px 1px rgba(255, 255, 255, 0.95),
     0 6px 16px -4px rgba(22, 163, 74, 0.16);
@@ -409,7 +419,7 @@
 
 .dashboard-kpi-grid .kpi-card:nth-child(3) {
   background: #ffffff;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #60a5fa;
 }
 
 .dashboard-kpi-grid .kpi-card:nth-child(3) .kpi-icon-box {
@@ -420,15 +430,15 @@
 
 .dashboard-kpi-grid .kpi-card:nth-child(4),
 .dashboard-kpi-grid .kpi-card:nth-child(4).kpi-trusted-card {
-  background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
-  border: 1px solid #86efac;
+  background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%) !important;
+  border: 1px solid #4ade80 !important;
 }
 
 .dashboard-kpi-grid .kpi-card:nth-child(4) .kpi-icon-box,
 .dashboard-kpi-grid .kpi-card:nth-child(4) .kpi-green-box {
-  background: #dcfce7;
-  border: 1px solid #86efac;
-  box-shadow: none;
+  background: #dcfce7 !important;
+  border: 1px solid #4ade80 !important;
+  box-shadow: none !important;
 }
 
 .kpi-icon-box {
@@ -538,7 +548,7 @@
 
 .recent-activity-card {
   background-color: #ffffff;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #60a5fa;
   border-radius: 1.1rem;
   padding: 1.35rem 1.5rem;
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
@@ -692,7 +702,7 @@
   background-size: cover;
   background-position: right center;
   background-repeat: no-repeat;
-  border: 1px solid #dbeafe;
+  border: 1px solid #60a5fa;
   border-radius: 1.1rem;
   padding: 1.5rem 1.75rem;
   min-height: 185px;

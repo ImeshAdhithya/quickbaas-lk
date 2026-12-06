@@ -291,8 +291,23 @@ export default function TechnicianRegister() {
       return;
     }
 
+    const registeredTechnician = {
+      role: "technician",
+      fullName: `${firstName.trim()} ${lastName.trim()}`,
+      phone: phoneNumber.trim(),
+      email: email.trim().toLowerCase(),
+      password,
+      district,
+      hourlyRate,
+      serviceAddress: serviceAddress.trim(),
+      skills: selectedSkills,
+    };
+
+    localStorage.setItem("qb_registered_tech", JSON.stringify(registeredTechnician));
+    localStorage.setItem("qb_current_user", JSON.stringify(registeredTechnician));
+
     setErrorMsg("");
-    navigate("/dashboard");
+    navigate("/technician-dashboard");
   };
 
   return (
