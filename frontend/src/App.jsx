@@ -4,6 +4,7 @@ import Login from './pages/Login';
 import SignUp from './pages/SignUp';
 import TechnicianRegister from './pages/TechnicianRegister';
 import HomeownerDashboard from './pages/HomeownerDashboard';
+import TechnicianDashboard from './pages/TechnicianDashboard';
 import './App.css';
 
 function App() {
@@ -25,7 +26,11 @@ function App() {
           <Route path="/technician-register" element={<TechnicianRegister />} />
 
           {/* URL of Homeowner Dashboard */}
-          <Route path="/dashboard" element={<HomeownerDashboard />} />
+          <Route path="/user-dashboard" element={<HomeownerDashboard />} />
+
+          {/* URL of Technician Dashboard */}
+          <Route path="/technician-dashboard" element={<TechnicianDashboard />} />
+
         </Routes>
       </div>
     </Router>

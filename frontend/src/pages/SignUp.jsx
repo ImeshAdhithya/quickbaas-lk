@@ -121,8 +121,18 @@ export default function SignUp() {
       return;
     }
 
+    const registeredHomeowner = {
+      role: 'homeowner',
+      fullName: `${firstName.trim()} ${lastName.trim()}`,
+      email: email.trim().toLowerCase(),
+      password,
+    };
+
+    localStorage.setItem('qb_registered_homeowner', JSON.stringify(registeredHomeowner));
+    localStorage.setItem('qb_current_user', JSON.stringify(registeredHomeowner));
+
     setErrorMsg('');
-    navigate('/dashboard');
+    navigate('/user-dashboard');
   };
 
   return (
@@ -287,7 +297,7 @@ export default function SignUp() {
             <button
               type="button"
               className="signup-google-pill-btn"
-              onClick={() => navigate('/dashboard')}
+              onClick={() => navigate('/user-dashboard')}
             >
               <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
                 <path
