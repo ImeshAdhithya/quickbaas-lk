@@ -4,6 +4,7 @@ import {
   User,
   Phone,
   Mail,
+  Calendar,
   Lock,
   Eye,
   EyeOff,
@@ -11,13 +12,14 @@ import {
   ArrowRight,
   ArrowLeft,
   MapPin,
+  Home,
   Banknote,
   FileText,
   Upload,
   Check,
   Search,
   X,
-  CheckCircle2
+  CheckCircle2,
 } from "lucide-react";
 import TopUtilityBar from "../components/TopUtilityBar";
 import Footer from "../components/Footer";
@@ -96,6 +98,7 @@ export default function TechnicianRegister() {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
+  const [dateOfBirth, setDateOfBirth] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -107,6 +110,7 @@ export default function TechnicianRegister() {
   const [skillQuery, setSkillQuery] = useState("");
   const [district, setDistrict] = useState("");
   const [hourlyRate, setHourlyRate] = useState("");
+  const [serviceAddress, setServiceAddress] = useState("");
   const [workDescription, setWorkDescription] = useState("");
 
   // Step 3: Documents (NIC Front & Back)
@@ -114,6 +118,24 @@ export default function TechnicianRegister() {
   const [nicFrontPreview, setNicFrontPreview] = useState("");
   const [nicBackFile, setNicBackFile] = useState(null);
   const [nicBackPreview, setNicBackPreview] = useState("");
+
+  // Maximum selectable DOB (Must be at least 18 years old)
+  const maxDobDate = useMemo(() => {
+    const maxYear = new Date().getFullYear() - 18;
+    return `${maxYear}-12-31`;
+  }, []);
+
+  const calculateAge = (dobString) => {
+    const dob = new Date(dobString);
+    if (Number.isNaN(dob.getTime())) return -1;
+    const today = new Date();
+    let age = today.getFullYear() - dob.getFullYear();
+    const monthDiff = today.getMonth() - dob.getMonth();
+    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < dob.getDate())) {
+      age -= 1;
+    }
+    return age;
+  };
 
   const filteredSkills = useMemo(() => {
     const q = skillQuery.trim().toLowerCase();
@@ -168,6 +190,7 @@ export default function TechnicianRegister() {
       !firstName.trim() ||
       !lastName.trim() ||
       !phoneNumber.trim() ||
+      !dateOfBirth ||
       !password.trim() ||
       !confirmPassword.trim()
     ) {
@@ -180,6 +203,15 @@ export default function TechnicianRegister() {
     if (phoneNumber.replace(/\D/g, "").length < 9) {
       setErrorMsg(
         t("techErrorPhone") || "Please enter a valid Sri Lankan phone number.",
+      );
+      return;
+    }
+
+    const age = calculateAge(dateOfBirth);
+    if (age < 18 || age > 90) {
+      setErrorMsg(
+        t("techErrorDobAge") ||
+          "You must be at least 18 years old to register as a technician.",
       );
       return;
     }
@@ -223,6 +255,14 @@ export default function TechnicianRegister() {
     if (!hourlyRate || Number(hourlyRate) <= 0) {
       setErrorMsg(
         t("techErrorRate") || "Please enter a valid base hourly rate in LKR.",
+      );
+      return;
+    }
+
+    if (!serviceAddress.trim() || serviceAddress.trim().length < 8) {
+      setErrorMsg(
+        t("techErrorAddress") ||
+          "Please enter your exact service base address (at least 8 characters).",
       );
       return;
     }
@@ -447,20 +487,38 @@ export default function TechnicianRegister() {
 
                   <div className="tech-reg-field-group">
                     <label>
-                      {t("techEmailOptional") || "Email (Optional)"}
+                      {t("techDobLabel") || "Date of Birth"}{" "}
+                      <span className="req-star">*</span>
                     </label>
-                    <div className="tech-reg-pill-input">
-                      <Mail size={18} className="tech-reg-input-icon" />
+                    <div className="tech-reg-pill-input tech-reg-date-wrap">
+                      <Calendar size={18} className="tech-reg-input-icon" />
                       <input
-                        type="email"
-                        placeholder={
-                          t("techEmailPlaceholder") ||
-                          "Enter your email address"
-                        }
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
+                        type="date"
+                        max={maxDobDate}
+                        min="1940-01-01"
+                        value={dateOfBirth}
+                        onChange={(e) => setDateOfBirth(e.target.value)}
+                        className={`tech-reg-date-input ${!dateOfBirth ? "is-empty" : ""}`}
                       />
                     </div>
+                  </div>
+                </div>
+
+                <div className="tech-reg-field-group">
+                  <label>
+                    {t("techEmailOptional") || "Email (Optional)"}
+                  </label>
+                  <div className="tech-reg-pill-input">
+                    <Mail size={18} className="tech-reg-input-icon" />
+                    <input
+                      type="email"
+                      placeholder={
+                        t("techEmailPlaceholder") ||
+                        "Enter your email address"
+                      }
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                    />
                   </div>
                 </div>
 
@@ -655,6 +713,26 @@ export default function TechnicianRegister() {
                         onChange={(e) => setHourlyRate(e.target.value)}
                       />
                     </div>
+                  </div>
+                </div>
+
+                {/* Exact Service Base Address */}
+                <div className="tech-reg-field-group">
+                  <label>
+                    {t("techAddressLabel") || "Exact Service Base Address"}{" "}
+                    <span className="req-star">*</span>
+                  </label>
+                  <div className="tech-reg-pill-input">
+                    <Home size={18} className="tech-reg-input-icon" />
+                    <input
+                      type="text"
+                      placeholder={
+                        t("techAddressPlaceholder") ||
+                        "e.g. No. 45, Galle Road, Dehiwala"
+                      }
+                      value={serviceAddress}
+                      onChange={(e) => setServiceAddress(e.target.value)}
+                    />
                   </div>
                 </div>
 
