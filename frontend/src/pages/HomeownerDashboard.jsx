@@ -78,7 +78,10 @@ export default function HomeownerDashboard() {
   const [selectedTech, setSelectedTech] = useState(null);
 
   const [bookingTech, setBookingTech] = useState(null);
-  const [homeownerName, setHomeownerName] = useState("Supun Perera");
+  const [homeownerName, setHomeownerName] = useState("");
+  const [homeownerEmail, setHomeownerEmail] = useState("");
+  const [homeownerPhone, setHomeownerPhone] = useState("");
+  const [nameSaved, setNameSaved] = useState(false);
   const [issueDescription, setIssueDescription] = useState("");
   const [bookingDate, setBookingDate] = useState(
     new Date().toISOString().split("T")[0],
@@ -92,6 +95,42 @@ export default function HomeownerDashboard() {
     lng: 79.8608,
   });
   const [submitting, setSubmitting] = useState(false);
+
+  // Get the logged-in user (name, email, phone). Not logged in -> go to login page
+  useEffect(() => {
+    const loadUser = async () => {
+      const { data } = await supabase.auth.getSession();
+      const user = data.session?.user;
+
+      if (!user) {
+        navigate("/login");
+        return;
+      }
+
+      setHomeownerName(user.user_metadata?.full_name || user.email);
+      setHomeownerEmail(user.email || "");
+      setHomeownerPhone(user.user_metadata?.phone || "");
+    };
+
+    loadUser();
+  }, [navigate]);
+
+  // Log out properly
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    navigate("/");
+  };
+
+  // Save the changed display name to the user's account
+  const handleSaveName = async () => {
+    const { error } = await supabase.auth.updateUser({
+      data: { full_name: homeownerName.trim() },
+    });
+    if (!error) {
+      setNameSaved(true);
+      setTimeout(() => setNameSaved(false), 2000);
+    }
+  };
 
   useEffect(() => {
     if (!sidebarOpen) return;
@@ -109,9 +148,14 @@ export default function HomeownerDashboard() {
   }, [sidebarOpen]);
 
   const loadBookings = async () => {
+    const { data: sessionData } = await supabase.auth.getSession();
+    const userId = sessionData.session?.user?.id;
+    if (!userId) return;
+
     const { data: bookingData, error: bookingError } = await supabase
       .from("bookings")
       .select("*")
+      .eq("homeowner_id", userId)
       .order("created_at", { ascending: false });
 
     if (!bookingError && bookingData) {
@@ -123,16 +167,22 @@ export default function HomeownerDashboard() {
     let isMounted = true;
 
     const initDashboard = async () => {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const userId = sessionData.session?.user?.id;
+
       const [techRes, bookingRes] = await Promise.all([
         supabase
           .from("technician_profiles")
           .select("*")
           .eq("verification_status", "verified")
           .order("rating", { ascending: false }),
-        supabase
-          .from("bookings")
-          .select("*")
-          .order("created_at", { ascending: false }),
+        userId
+          ? supabase
+              .from("bookings")
+              .select("*")
+              .eq("homeowner_id", userId)
+              .order("created_at", { ascending: false })
+          : Promise.resolve({ data: [] }),
       ]);
 
       if (!isMounted) return;
@@ -211,8 +261,16 @@ export default function HomeownerDashboard() {
     e.preventDefault();
     if (!bookingTech) return;
 
+    const { data: sessionData } = await supabase.auth.getSession();
+    const userId = sessionData.session?.user?.id;
+    if (!userId) {
+      navigate("/login");
+      return;
+    }
+
     setSubmitting(true);
     const newBooking = {
+      homeowner_id: userId,
       homeowner_name: homeownerName,
       technician_id: bookingTech.id,
       technician_name: bookingTech.full_name,
@@ -264,6 +322,7 @@ export default function HomeownerDashboard() {
         serviceSearch={serviceSearch}
         onServiceSearchChange={handleTopServiceSearch}
         userName={homeownerName}
+        onLogout={handleLogout}
       />
 
       <div
@@ -770,6 +829,13 @@ export default function HomeownerDashboard() {
                       <strong>{t("profFullName")}</strong> {homeownerName}
                     </p>
                     <p>
+                      <strong>{t("profEmail")}</strong> {homeownerEmail}
+                    </p>
+                    <p>
+                      <strong>{t("profPhone")}</strong>{" "}
+                      {homeownerPhone || t("profNotAdded")}
+                    </p>
+                    <p>
                       <strong>{t("profAccountStatus")}</strong>{" "}
                       {t("dashVerifiedBadge")}
                     </p>
@@ -799,6 +865,14 @@ export default function HomeownerDashboard() {
                       value={homeownerName}
                       onChange={(e) => setHomeownerName(e.target.value)}
                     />
+                    <button
+                      type="button"
+                      className="find-tech-btn"
+                      style={{ marginTop: "0.75rem" }}
+                      onClick={handleSaveName}
+                    >
+                      {nameSaved ? t("profSaved") : t("profSaveName")}
+                    </button>
                   </div>
                 )}
               </div>
