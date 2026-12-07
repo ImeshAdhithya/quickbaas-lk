@@ -7,9 +7,10 @@ import '../styles/DashboardNavbar.css';
 
 const DashboardNavbar = ({
   onTabChange = () => {},
+  onLogout = null,
   serviceSearch = '',
   onServiceSearchChange = () => {},
-  userName = 'Imesh Perera',
+  userName = 'QuickBaas User',
   roleBadgeText = '',
   showSearch = true,
   showNotifications = false,
@@ -38,6 +39,15 @@ const DashboardNavbar = ({
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+
+  const handleLogoutClick = async () => {
+    setProfileOpen(false);
+    if (typeof onLogout === 'function') {
+      await onLogout();
+      return;
+    }
+    navigate('/');
+  };
 
   return (
     <>
@@ -204,7 +214,7 @@ const DashboardNavbar = ({
                 <button
                   type="button"
                   className="profile-dropdown-item profile-dropdown-logout"
-                  onClick={() => navigate('/')}
+                  onClick={handleLogoutClick}
                 >
                   <LogOut size={16} /> {t('dashLogout')}
                 </button>
