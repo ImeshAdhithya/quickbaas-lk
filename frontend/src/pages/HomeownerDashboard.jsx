@@ -106,6 +106,7 @@ export default function HomeownerDashboard() {
 
   const [bookingTech, setBookingTech] = useState(null);
   const [homeownerName, setHomeownerName] = useState("Supun Perera");
+  const [userEmail, setUserEmail] = useState("");
   const [issueDescription, setIssueDescription] = useState("");
   const [bookingDate, setBookingDate] = useState(
     new Date().toISOString().split("T")[0],
@@ -119,6 +120,67 @@ export default function HomeownerDashboard() {
     lng: 79.8608,
   });
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const applyAuthUser = (authUser) => {
+      if (!authUser || !isMounted) return;
+      const googleFullName =
+        authUser.user_metadata?.full_name ||
+        authUser.user_metadata?.name ||
+        authUser.email?.split("@")[0] ||
+        "Homeowner";
+
+      setHomeownerName(googleFullName);
+      setUserEmail(authUser.email || "");
+
+      localStorage.setItem(
+        "qb_current_user",
+        JSON.stringify({
+          role: "homeowner",
+          fullName: googleFullName,
+          email: authUser.email || "",
+          avatarUrl: authUser.user_metadata?.avatar_url || "",
+          authProvider: "google",
+        }),
+      );
+    };
+
+    const syncAuthUser = async () => {
+      const { data } = await supabase.auth.getUser();
+      if (data?.user) {
+        applyAuthUser(data.user);
+        return;
+      }
+
+      try {
+        const savedUserRaw = localStorage.getItem("qb_current_user");
+        if (savedUserRaw && isMounted) {
+          const savedUser = JSON.parse(savedUserRaw);
+          if (savedUser?.fullName) setHomeownerName(savedUser.fullName);
+          if (savedUser?.email) setUserEmail(savedUser.email);
+        }
+      } catch {
+        // Fallback to default state
+      }
+    };
+
+    syncAuthUser();
+
+    const { data: authListener } = supabase.auth.onAuthStateChange(
+      (_event, session) => {
+        if (session?.user) {
+          applyAuthUser(session.user);
+        }
+      },
+    );
+
+    return () => {
+      isMounted = false;
+      authListener?.subscription?.unsubscribe();
+    };
+  }, []);
 
   useEffect(() => {
     if (!sidebarOpen) return;
@@ -831,6 +893,11 @@ export default function HomeownerDashboard() {
                     <p>
                       <strong>{t("profFullName")}</strong> {homeownerName}
                     </p>
+                    {userEmail && (
+                      <p>
+                        <strong>Email:</strong> {userEmail}
+                      </p>
+                    )}
                     <p>
                       <strong>{t("profAccountStatus")}</strong>{" "}
                       {t("dashVerifiedBadge")}

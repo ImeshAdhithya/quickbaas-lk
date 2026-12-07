@@ -4,6 +4,11 @@ import { Mail, Lock, Eye, EyeOff, AlertCircle } from 'lucide-react';
 import TopUtilityBar from '../components/TopUtilityBar';
 import Footer from '../components/Footer';
 import { useLanguage } from '../context/LanguageContext';
+import {
+  validateSriLankanPhone,
+  validateOfficialEmail,
+} from '../utils/validation';
+import { supabase } from '../services/supabaseClient';
 import '../styles/Login.css';
 
 const CROSSFADE_SECONDS = 0.3;
@@ -14,6 +19,7 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [googleLoading, setGoogleLoading] = useState(false);
 
   const videoARef = useRef(null);
   const videoBRef = useRef(null);
@@ -92,24 +98,69 @@ export default function Login() {
     };
   }, []);
 
+  const handleGoogleAuth = async () => {
+    setErrorMsg('');
+    setGoogleLoading(true);
+
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: `${window.location.origin}/user-dashboard`,
+        queryParams: {
+          access_type: 'offline',
+          prompt: 'select_account',
+        },
+      },
+    });
+
+    if (error) {
+      setErrorMsg(error.message);
+      setGoogleLoading(false);
+    }
+  };
+
   const handleLogin = (e) => {
     e.preventDefault();
 
     const trimmedIdentifier = email.trim();
-    const normalizedIdentifier = trimmedIdentifier.toLowerCase();
 
-    if (!trimmedIdentifier || !password.trim()) {
-      setErrorMsg(t('loginError') || 'Please enter your email/phone and password.');
+    if (!trimmedIdentifier || !password) {
+      setErrorMsg(t('loginError') || 'Please enter your email/phone number and password.');
       return;
     }
 
-    // 1. Check registered Technician credentials (matches Phone or Email + Password)
+    const phoneCheck = validateSriLankanPhone(trimmedIdentifier);
+    const emailCheck = validateOfficialEmail(trimmedIdentifier, { required: true });
+
+    if (!phoneCheck.isValid && !emailCheck.isValid) {
+      setErrorMsg(
+        t('loginInvalidIdentifier') ||
+          'Please enter a valid email address or Sri Lankan phone number (+94 / 07X).'
+      );
+      return;
+    }
+
+    if (password.length < 8) {
+      setErrorMsg(
+        t('signupErrorLength') || 'Password must be at least 8 characters.'
+      );
+      return;
+    }
+
+    const normalizedEmail = emailCheck.isValid ? emailCheck.normalized : '';
+    const normalizedPhone = phoneCheck.isValid ? phoneCheck.normalized : '';
+
     try {
       const savedTechRaw = localStorage.getItem('qb_registered_tech');
       if (savedTechRaw) {
         const savedTech = JSON.parse(savedTechRaw);
-        const matchesPhone = savedTech.phone && savedTech.phone === trimmedIdentifier;
-        const matchesEmail = savedTech.email && savedTech.email === normalizedIdentifier;
+        const savedTechPhoneNorm = validateSriLankanPhone(savedTech.phone).normalized;
+
+        const matchesPhone =
+          normalizedPhone &&
+          (savedTechPhoneNorm === normalizedPhone || savedTech.phone === trimmedIdentifier);
+        const matchesEmail =
+          normalizedEmail && savedTech.email === normalizedEmail;
 
         if ((matchesPhone || matchesEmail) && savedTech.password === password) {
           localStorage.setItem('qb_current_user', JSON.stringify(savedTech));
@@ -119,12 +170,12 @@ export default function Login() {
         }
       }
 
-      // 2. Check registered Homeowner credentials (if signed up locally)
       const savedHomeownerRaw = localStorage.getItem('qb_registered_homeowner');
       if (savedHomeownerRaw) {
         const savedHomeowner = JSON.parse(savedHomeownerRaw);
         if (
-          savedHomeowner.email === normalizedIdentifier &&
+          normalizedEmail &&
+          savedHomeowner.email === normalizedEmail &&
           savedHomeowner.password === password
         ) {
           localStorage.setItem('qb_current_user', JSON.stringify(savedHomeowner));
@@ -137,13 +188,12 @@ export default function Login() {
       // Fallback if localStorage parsing fails
     }
 
-    // 3. Default fallback to Homeowner Dashboard for demo login
     localStorage.setItem(
       'qb_current_user',
       JSON.stringify({
         role: 'homeowner',
         fullName: 'Supun Perera',
-        email: normalizedIdentifier,
+        email: normalizedEmail || normalizedPhone,
       }),
     );
     setErrorMsg('');
@@ -154,13 +204,11 @@ export default function Login() {
     <div className="login-page-wrapper">
       <TopUtilityBar />
 
-      {/* Split-Screen Main Content */}
       <main className="login-split-main">
         <Link to="/" className="login-floating-logo-link" title="Back to Home">
           <img src="/main.png" alt="QuickBaas.lk" className="login-floating-logo" />
         </Link>
 
-        {/* Left & Full-Bleed Background: Dual-Layer Crossfading Walking Technician Video */}
         <section className="login-video-side" aria-hidden="true">
           <video
             ref={videoARef}
@@ -187,7 +235,6 @@ export default function Login() {
           <div className="login-video-blend-overlay" />
         </section>
 
-        {/* Right Side: Clean Boxless Glass Login Form */}
         <section className="login-form-side">
           <div className="login-form-box">
             <div className="login-form-brand">
@@ -206,7 +253,7 @@ export default function Login() {
               </div>
             )}
 
-            <form onSubmit={handleLogin} className="login-actual-form">
+            <form onSubmit={handleLogin} className="login-actual-form" noValidate>
               <div className="login-field-group">
                 <label htmlFor="login-email">{t('loginEmailLabel')}</label>
                 <div className="login-pill-input">
@@ -214,7 +261,7 @@ export default function Login() {
                   <input
                     id="login-email"
                     type="text"
-                    placeholder="support@quickbaas.lk"
+                    placeholder="support@quickbaas.lk / +94 7X XXX XXXX"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                   />
@@ -265,7 +312,8 @@ export default function Login() {
             <button
               type="button"
               className="login-google-pill-btn"
-              onClick={() => navigate('/user-dashboard')}
+              onClick={handleGoogleAuth}
+              disabled={googleLoading}
             >
               <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
                 <path
@@ -285,7 +333,7 @@ export default function Login() {
                   d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
                 />
               </svg>
-              <span>{t('loginGoogle')}</span>
+              <span>{googleLoading ? '...' : t('loginGoogle')}</span>
             </button>
 
             <p className="login-register-prompt">
@@ -298,7 +346,6 @@ export default function Login() {
         </section>
       </main>
 
-      {/* Dark Theme Marketplace Footer */}
       <Footer />
     </div>
   );

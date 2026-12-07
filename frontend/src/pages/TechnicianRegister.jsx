@@ -26,6 +26,11 @@ import {
 import TopUtilityBar from "../components/TopUtilityBar";
 import Footer from "../components/Footer";
 import { useLanguage } from "../context/LanguageContext";
+import {
+  validateSriLankanPhone,
+  validateOfficialEmail,
+  validateStrongPassword,
+} from "../utils/validation";
 import "../styles/TechnicianRegister.css";
 
 const TECHNICIAN_SKILLS = [
@@ -154,7 +159,11 @@ export default function TechnicianRegister() {
     setErrorMsg("");
     try {
       const mediaStream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } },
+        video: {
+          facingMode: "user",
+          width: { ideal: 640 },
+          height: { ideal: 480 },
+        },
         audio: false,
       });
       streamRef.current = mediaStream;
@@ -269,8 +278,8 @@ export default function TechnicianRegister() {
       !lastName.trim() ||
       !phoneNumber.trim() ||
       !dateOfBirth ||
-      !password.trim() ||
-      !confirmPassword.trim()
+      !password ||
+      !confirmPassword
     ) {
       setErrorMsg(
         t("signupErrorRequired") || "Please fill in all required fields.",
@@ -278,13 +287,17 @@ export default function TechnicianRegister() {
       return;
     }
 
-    if (phoneNumber.replace(/\D/g, "").length < 9) {
+    // 1. Validate Sri Lankan Phone Number (+94 or 07X/0XX)
+    const phoneResult = validateSriLankanPhone(phoneNumber);
+    if (!phoneResult.isValid) {
       setErrorMsg(
-        t("techErrorPhone") || "Please enter a valid Sri Lankan phone number.",
+        t("techErrorPhone") ||
+          "Please enter a valid Sri Lankan phone number (e.g., +94 7X XXX XXXX or 07X XXX XXXX).",
       );
       return;
     }
 
+    // 2. Validate Age >= 18
     const age = calculateAge(dateOfBirth);
     if (age < 18 || age > 90) {
       setErrorMsg(
@@ -294,9 +307,22 @@ export default function TechnicianRegister() {
       return;
     }
 
-    if (password.length < 8) {
+    // 3. Validate Email (Optional field — validated if user entered anything)
+    const emailResult = validateOfficialEmail(email, { required: false });
+    if (!emailResult.isValid) {
       setErrorMsg(
-        t("signupErrorLength") || "Password must be at least 8 characters.",
+        t("errorInvalidEmail") ||
+          "Please enter a valid email address (e.g., name@example.com).",
+      );
+      return;
+    }
+
+    // 4. Validate Strong Password (Min 8 chars + Letters + Numbers + Symbols)
+    const passwordResult = validateStrongPassword(password);
+    if (!passwordResult.isValid) {
+      setErrorMsg(
+        t("errorWeakPassword") ||
+          "Password must be at least 8 characters and include letters, numbers, and symbols (e.g., @, #, $, !).",
       );
       return;
     }
@@ -304,6 +330,12 @@ export default function TechnicianRegister() {
     if (password !== confirmPassword) {
       setErrorMsg(t("signupErrorMismatch") || "Passwords do not match.");
       return;
+    }
+
+    // Normalize phone & email
+    setPhoneNumber(phoneResult.normalized);
+    if (emailResult.normalized) {
+      setEmail(emailResult.normalized);
     }
 
     setErrorMsg("");
@@ -379,11 +411,14 @@ export default function TechnicianRegister() {
 
     stopCameraStream();
 
+    const phoneResult = validateSriLankanPhone(phoneNumber);
+    const emailResult = validateOfficialEmail(email, { required: false });
+
     const registeredTechnician = {
       role: "technician",
       fullName: `${firstName.trim()} ${lastName.trim()}`,
-      phone: phoneNumber.trim(),
-      email: email.trim().toLowerCase(),
+      phone: phoneResult.normalized || phoneNumber.trim(),
+      email: emailResult.normalized,
       password,
       district,
       hourlyRate,
@@ -392,8 +427,14 @@ export default function TechnicianRegister() {
       facePhotoPreview,
     };
 
-    localStorage.setItem("qb_registered_tech", JSON.stringify(registeredTechnician));
-    localStorage.setItem("qb_current_user", JSON.stringify(registeredTechnician));
+    localStorage.setItem(
+      "qb_registered_tech",
+      JSON.stringify(registeredTechnician),
+    );
+    localStorage.setItem(
+      "qb_current_user",
+      JSON.stringify(registeredTechnician),
+    );
 
     setErrorMsg("");
     navigate("/technician-dashboard");
@@ -582,7 +623,7 @@ export default function TechnicianRegister() {
                       <input
                         type="tel"
                         placeholder={
-                          t("techPhonePlaceholder") || "07X XXX XXXX"
+                          t("techPhonePlaceholder") || "+94 7X XXX XXXX"
                         }
                         value={phoneNumber}
                         onChange={(e) => setPhoneNumber(e.target.value)}
@@ -638,7 +679,8 @@ export default function TechnicianRegister() {
                       <input
                         type={showPassword ? "text" : "password"}
                         placeholder={
-                          t("techPasswordPlaceholder") || "Create a password"
+                          t("techPasswordPlaceholder") ||
+                          "8+ chars, letters, numbers & symbols"
                         }
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
