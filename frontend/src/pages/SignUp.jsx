@@ -8,6 +8,7 @@ import {
   validateOfficialEmail,
   validateStrongPassword,
 } from '../utils/validation';
+import { supabase } from '../services/supabaseClient';
 import '../styles/SignUp.css';
 
 const CROSSFADE_SECONDS = 0.3;
@@ -24,6 +25,7 @@ export default function SignUp() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [googleLoading, setGoogleLoading] = useState(false);
 
   const videoARef = useRef(null);
   const videoBRef = useRef(null);
@@ -102,6 +104,27 @@ export default function SignUp() {
     };
   }, []);
 
+  const handleGoogleAuth = async () => {
+    setErrorMsg('');
+    setGoogleLoading(true);
+
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: `${window.location.origin}/user-dashboard`,
+        queryParams: {
+          access_type: 'offline',
+          prompt: 'select_account',
+        },
+      },
+    });
+
+    if (error) {
+      setErrorMsg(error.message);
+      setGoogleLoading(false);
+    }
+  };
+
   const handleSignUp = (e) => {
     e.preventDefault();
 
@@ -110,7 +133,6 @@ export default function SignUp() {
       return;
     }
 
-    // 1. Validate Official Email (Required)
     const emailResult = validateOfficialEmail(email, { required: true });
     if (!emailResult.isValid) {
       setErrorMsg(
@@ -120,7 +142,6 @@ export default function SignUp() {
       return;
     }
 
-    // 2. Validate Strong Password (Min 8 chars + Letters + Numbers + Symbols)
     const passwordResult = validateStrongPassword(password);
     if (!passwordResult.isValid) {
       setErrorMsg(
@@ -158,13 +179,11 @@ export default function SignUp() {
     <div className="signup-page-wrapper">
       <TopUtilityBar />
 
-      {/* Split-Screen Main Content */}
       <main className="signup-split-main">
         <Link to="/" className="signup-floating-logo-link" title="Back to Home">
           <img src="/main.png" alt="QuickBaas.lk" className="signup-floating-logo" />
         </Link>
 
-        {/* Left & Full-Bleed Background: Dual-Layer Crossfading Animated Video */}
         <section className="signup-video-side" aria-hidden="true">
           <video
             ref={videoARef}
@@ -192,7 +211,6 @@ export default function SignUp() {
           <div className="signup-video-blend-overlay" />
         </section>
 
-        {/* Right Side: Clean Boxless Form (No Glass Border Box) */}
         <section className="signup-form-side">
           <div className="signup-form-box">
             <div className="signup-form-brand">
@@ -212,7 +230,6 @@ export default function SignUp() {
             )}
 
             <form onSubmit={handleSignUp} className="signup-actual-form" noValidate>
-              {/* First Name & Last Name Row */}
               <div className="signup-name-row">
                 <div className="signup-pill-input">
                   <User size={18} className="signup-input-icon" />
@@ -235,7 +252,6 @@ export default function SignUp() {
                 </div>
               </div>
 
-              {/* Email */}
               <div className="signup-pill-input">
                 <Mail size={18} className="signup-input-icon" />
                 <input
@@ -246,7 +262,6 @@ export default function SignUp() {
                 />
               </div>
 
-              {/* Password */}
               <div className="signup-pill-input">
                 <Lock size={18} className="signup-input-icon" />
                 <input
@@ -265,7 +280,6 @@ export default function SignUp() {
                 </button>
               </div>
 
-              {/* Confirm Password */}
               <div className="signup-pill-input">
                 <Lock size={18} className="signup-input-icon" />
                 <input
@@ -284,7 +298,6 @@ export default function SignUp() {
                 </button>
               </div>
 
-              {/* Terms & Privacy Checkbox */}
               <label className="signup-terms-label">
                 <input
                   type="checkbox"
@@ -316,7 +329,8 @@ export default function SignUp() {
             <button
               type="button"
               className="signup-google-pill-btn"
-              onClick={() => navigate('/user-dashboard')}
+              onClick={handleGoogleAuth}
+              disabled={googleLoading}
             >
               <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
                 <path
@@ -336,7 +350,7 @@ export default function SignUp() {
                   d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
                 />
               </svg>
-              <span>{t('signupGoogle') || 'Sign up with Google'}</span>
+              <span>{googleLoading ? '...' : t('signupGoogle') || 'Sign up with Google'}</span>
             </button>
 
             <p className="signup-login-prompt">
@@ -349,7 +363,6 @@ export default function SignUp() {
         </section>
       </main>
 
-      {/* Same Footer as Login Page */}
       <Footer />
     </div>
   );
