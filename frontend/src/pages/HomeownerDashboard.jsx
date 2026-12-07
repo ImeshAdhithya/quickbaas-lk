@@ -7,6 +7,7 @@ import TechnicianMap from "../components/TechnicianMap";
 import { supabase } from "../services/supabaseClient";
 import ServiceRequestsSection from "../components/ServiceRequestsSection";
 import { useLanguage } from "../context/LanguageContext";
+import { validateSriLankanPhone } from "../utils/validation";
 import {
   DASHBOARD_SERVICES_30,
   SRI_LANKA_DISTRICTS_25,
@@ -30,6 +31,7 @@ import {
   Wrench,
   Home as HomeIcon,
   ChevronRight,
+  AlertCircle,
 } from "lucide-react";
 import "../styles/HomeownerDashboard.css";
 
@@ -104,6 +106,8 @@ export default function HomeownerDashboard() {
   const [bookingTech, setBookingTech] = useState(null);
   const [currentUserId, setCurrentUserId] = useState(null);
   const [homeownerName, setHomeownerName] = useState("Supun Perera");
+  const [homeownerPhone, setHomeownerPhone] = useState("");
+  const [bookingError, setBookingError] = useState("");
   const [userEmail, setUserEmail] = useState("");
   const [issueDescription, setIssueDescription] = useState("");
   const [bookingDate, setBookingDate] = useState(
@@ -162,6 +166,7 @@ export default function HomeownerDashboard() {
             if (savedUser?.id) setCurrentUserId(savedUser.id);
             if (savedUser?.fullName) setHomeownerName(savedUser.fullName);
             if (savedUser?.email) setUserEmail(savedUser.email);
+            if (savedUser?.phone) setHomeownerPhone(savedUser.phone);
           }
         }
       } catch {
@@ -421,11 +426,32 @@ export default function HomeownerDashboard() {
     setBookingTech(tech);
     setSelectedTech(tech);
     setIssueDescription("");
+    setBookingError("");
   };
 
   const handleConfirmBooking = async (e) => {
     e.preventDefault();
     if (!bookingTech) return;
+
+    if (!homeownerPhone.trim()) {
+      setBookingError(
+        t("techErrorPhone") ||
+          "Mobile number is required. Please enter a valid Sri Lankan mobile number (e.g., +94 7X XXX XXXX or 07X XXX XXXX).",
+      );
+      return;
+    }
+
+    const phoneResult = validateSriLankanPhone(homeownerPhone);
+    if (!phoneResult.isValid) {
+      setBookingError(
+        t("techErrorPhone") ||
+          "Please enter a valid Sri Lankan phone number (e.g., +94 7X XXX XXXX or 07X XXX XXXX).",
+      );
+      return;
+    }
+
+    setBookingError("");
+    setHomeownerPhone(phoneResult.normalized);
 
     setSubmitting(true);
     let activeUserId = currentUserId;
@@ -437,6 +463,7 @@ export default function HomeownerDashboard() {
     const newBooking = {
       homeowner_id: activeUserId,
       homeowner_name: homeownerName,
+      homeowner_phone: phoneResult.normalized,
       technician_id: bookingTech.id,
       technician_name: bookingTech.full_name,
       service_category: bookingTech.specialty,
@@ -958,6 +985,7 @@ export default function HomeownerDashboard() {
                     <div className="technicians-grid">
                       {filteredTechnicians.map((tech) => {
                         const isOnline = tech.is_available !== false;
+                        const ratingValue = Number(tech.rating ?? 0);
                         return (
                           <div
                             key={tech.id}
@@ -985,8 +1013,18 @@ export default function HomeownerDashboard() {
                                 <p className="tech-role">{tech.specialty}</p>
                               </div>
                               <div className="tech-rating">
-                                <Star size={14} fill="#fbbf24" color="#fbbf24" />
-                                <span>{tech.rating}</span>
+                                {ratingValue > 0 ? (
+                                  <>
+                                    <Star
+                                      size={14}
+                                      fill="#fbbf24"
+                                      color="#fbbf24"
+                                    />
+                                    <span>{ratingValue.toFixed(1)}</span>
+                                  </>
+                                ) : (
+                                  <span>New</span>
+                                )}
                               </div>
                             </div>
                             <div className="tech-meta">
@@ -1114,7 +1152,8 @@ export default function HomeownerDashboard() {
                   {t("modalBookTitle")} {bookingTech.full_name}
                 </h3>
                 <p>
-                  {bookingTech.specialty} • {bookingTech.district || bookingTech.city} (Rs.{" "}
+                  {bookingTech.specialty} •{" "}
+                  {bookingTech.district || bookingTech.city} (Rs.{" "}
                   {Number(bookingTech.base_rate).toLocaleString()})
                 </p>
               </div>
@@ -1131,14 +1170,53 @@ export default function HomeownerDashboard() {
               onSubmit={handleConfirmBooking}
               className="booking-modal-form"
             >
-              <div className="modal-field">
-                <label>{t("modalYourName")}</label>
-                <input
-                  type="text"
-                  required
-                  value={homeownerName}
-                  onChange={(e) => setHomeownerName(e.target.value)}
-                />
+              {bookingError && (
+                <div
+                  role="alert"
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "0.5rem",
+                    backgroundColor: "#fee2e2",
+                    color: "#b91c1c",
+                    padding: "0.7rem 0.9rem",
+                    borderRadius: "0.65rem",
+                    fontSize: "0.85rem",
+                    fontWeight: 500,
+                  }}
+                >
+                  <AlertCircle size={16} style={{ flexShrink: 0 }} />
+                  <span>{bookingError}</span>
+                </div>
+              )}
+
+              <div className="modal-row">
+                <div className="modal-field">
+                  <label>{t("modalYourName")}</label>
+                  <input
+                    type="text"
+                    required
+                    value={homeownerName}
+                    onChange={(e) => setHomeownerName(e.target.value)}
+                  />
+                </div>
+
+                <div className="modal-field">
+                  <label>
+                    {t("techPhoneLabel") || "Mobile Number"}{" "}
+                    <span style={{ color: "#dc2626" }}>*</span>
+                  </label>
+                  <input
+                    type="tel"
+                    required
+                    placeholder={t("techPhonePlaceholder") || "+94 7X XXX XXXX"}
+                    value={homeownerPhone}
+                    onChange={(e) => {
+                      setHomeownerPhone(e.target.value);
+                      if (bookingError) setBookingError("");
+                    }}
+                  />
+                </div>
               </div>
 
               <div className="modal-field">

@@ -39,8 +39,7 @@ const Hero = () => {
         </div>
       </div>
 
-      {/* Multi-Layer S-Curve Ribbon Wave Divider */}
-      {/* Left-Top to Right-Bottom S-Curve Ribbon Wave Divider */}
+      {/* Curved Wave Divider Matching Original S-Curve + Brand Logo Green */}
       <div className="hero-wave-divider" aria-hidden="true">
         <svg
           viewBox="0 0 1440 160"
@@ -49,23 +48,22 @@ const Hero = () => {
           preserveAspectRatio="none"
         >
           <defs>
-            {/* Blue-to-Green Ribbon Border Gradient */}
+            {/* Brand Logo Green Ribbon Fill */}
             <linearGradient
-              id="waveRibbonGradient"
+              id="logoGreenWaveGradient"
               x1="0%"
               y1="0%"
               x2="100%"
               y2="0%"
             >
-              <stop offset="0%" stopColor="#0284c7" />
-              <stop offset="45%" stopColor="#2563eb" />
-              <stop offset="78%" stopColor="#0ea5e9" />
-              <stop offset="100%" stopColor="#10b981" />
+              <stop offset="0%" stopColor="#16a34a" />
+              <stop offset="45%" stopColor="#10b981" />
+              <stop offset="100%" stopColor="#22c55e" />
             </linearGradient>
 
-            {/* Main Canvas Gradient Matching Post-Hero Background */}
+            {/* Post-Hero Canvas Gradient so the Bottom Seam Blends Smoothly */}
             <linearGradient
-              id="heroWaveGradient"
+              id="heroCanvasBlendGradient"
               x1="0%"
               y1="0%"
               x2="100%"
@@ -77,23 +75,23 @@ const Hero = () => {
             </linearGradient>
           </defs>
 
-          {/* Subtle Translucent Left-Top Accent Swirl */}
+          {/* Subtle Translucent Green Accent Swirl */}
           <path
-            d="M0 10C260 54 580 112 960 128C1220 138 1360 112 1440 82V160H0V10Z"
-            fill="url(#waveRibbonGradient)"
-            fillOpacity="0.3"
+            d="M0 18C260 -12 560 98 940 112C1190 120 1340 88 1440 52V160H0V18Z"
+            fill="url(#logoGreenWaveGradient)"
+            fillOpacity="0.28"
           />
 
-          {/* Crisp Blue-Green Ribbon Border Curve (Left Top -> Right Bottom) */}
+          {/* Main Brand Logo Green Curved Band (Matches Screenshot 58 Curve) */}
           <path
-            d="M0 42C320 6 660 108 1040 128C1240 138 1365 118 1440 96V160H0V42Z"
-            fill="url(#waveRibbonGradient)"
+            d="M0 38C280 2 580 112 960 122C1200 128 1345 96 1440 62V160H0V38Z"
+            fill="url(#logoGreenWaveGradient)"
           />
 
-          {/* Main Foreground S-Curve Wave (Left Top -> Right Bottom) */}
+          {/* Bottom Cutout Matching Post-Hero Background Gradient */}
           <path
-            d="M0 58C320 22 660 122 1040 142C1240 152 1365 132 1440 112V160H0V58Z"
-            fill="url(#heroWaveGradient)"
+            d="M0 118C320 68 680 136 1060 142C1250 145 1370 126 1440 108V160H0V118Z"
+            fill="url(#heroCanvasBlendGradient)"
           />
         </svg>
       </div>
