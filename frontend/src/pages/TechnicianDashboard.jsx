@@ -3,6 +3,7 @@ import { useSearchParams, useNavigate } from "react-router-dom";
 import DashboardNavbar from "../components/DashboardNavbar";
 import Footer from "../components/Footer";
 import { useLanguage } from "../context/LanguageContext";
+import { supabase } from "../services/supabaseClient";
 import {
   LayoutGrid,
   Briefcase,
@@ -39,71 +40,65 @@ const VALID_TABS = [
   "settings",
 ];
 
-const INITIAL_JOBS = [
-  {
-    id: "JOB-101",
-    day: "24",
-    month: "Apr",
-    service: "Plumbing Service",
-    customer: "Nimal Jayawardena",
-    location: "Colombo 03",
-    time: "2:00 PM - 4:00 PM",
-    status: "confirmed",
-    fee: 4500,
-    iconType: "plumbing",
-  },
-  {
-    id: "JOB-102",
-    day: "25",
-    month: "Apr",
-    service: "Electrical Repair",
-    customer: "Kasun Perera",
-    location: "Kandy",
-    time: "9:00 AM - 11:00 AM",
-    status: "pending",
-    fee: 3500,
-    iconType: "electrical",
-  },
-  {
-    id: "JOB-103",
-    day: "26",
-    month: "Apr",
-    service: "Painting Service",
-    customer: "Dilani Silva",
-    location: "Gampaha",
-    time: "1:00 PM - 3:00 PM",
-    status: "confirmed",
-    fee: 6500,
-    iconType: "painting",
-  },
-];
-
 const INITIAL_NOTIFICATIONS = [
   {
     id: 1,
-    title: "New Booking Request",
-    message: "Kasun Perera requested Electrical Repair in Kandy.",
-    time: "10 mins ago",
+    title: "Welcome to QuickBaas.lk",
+    message: "Your technician profile is live on the customer radar.",
+    time: "Just now",
     unread: true,
-    targetTab: "jobs",
-  },
-  {
-    id: 2,
-    title: "Payment Received",
-    message: "LKR 4,500 credited for Plumbing Service.",
-    time: "2 hours ago",
-    unread: true,
-    targetTab: "earnings",
-  },
-  {
-    id: 3,
-    title: "New 5★ Review",
-    message: "Dilani Silva rated your service 5.0 stars!",
-    time: "Yesterday",
-    unread: true,
-    targetTab: "reviews",
+    targetTab: "overview",
   },
 ];
+
+const getSavedTech = () => {
+  try {
+    const savedRaw =
+      localStorage.getItem("qb_registered_tech") ||
+      localStorage.getItem("qb_current_user");
+    if (savedRaw) {
+      const parsed = JSON.parse(savedRaw);
+      if (parsed?.role === "technician") return parsed;
+    }
+  } catch {
+    // Fallback to default state
+  }
+  return null;
+};
+
+const formatBookingToJob = (booking) => {
+  const dateObj = booking.booking_date
+    ? new Date(booking.booking_date)
+    : new Date();
+  const day = String(dateObj.getDate()).padStart(2, "0");
+  const month = dateObj.toLocaleString("en-US", { month: "short" });
+
+  let status = "pending";
+  if (booking.status === "accepted") status = "confirmed";
+  else if (booking.status === "completed") status = "completed";
+  else if (booking.status === "cancelled") status = "cancelled";
+
+  const lowerCat = (booking.service_category || "").toLowerCase();
+  let iconType = "plumbing";
+  if (lowerCat.includes("electr")) iconType = "electrical";
+  else if (lowerCat.includes("paint")) iconType = "painting";
+
+  return {
+    id: booking.id,
+    technicianId: booking.technician_id,
+    technicianName: booking.technician_name,
+    day,
+    month,
+    service: booking.service_category || "General Service",
+    customer: booking.homeowner_name || "Homeowner",
+    issue: booking.issue_description || "",
+    location: booking.customer_address || "Sri Lanka",
+    time: booking.time_slot || "09:00 AM - 11:00 AM",
+    status,
+    fee: Number(booking.estimated_amount || 1500),
+    iconType,
+  };
+};
 
 export default function TechnicianDashboard() {
   const { t } = useLanguage();
@@ -132,14 +127,26 @@ export default function TechnicianDashboard() {
   };
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [techName, setTechName] = useState("TechPro");
-  const [techDistrict, setTechDistrict] = useState("Colombo");
-  const [techRate, setTechRate] = useState("1500");
-  const [techSkills, setTechSkills] = useState([
-    "Plumbing & Pipe Fitting",
-    "Electrical Wiring & Repairs",
-    "House Painting & Finishing",
-  ]);
+  const [techId] = useState(() => getSavedTech()?.id || null);
+  const [techName, setTechName] = useState(
+    () => getSavedTech()?.fullName || "TechPro",
+  );
+  const [techDistrict, setTechDistrict] = useState(
+    () => getSavedTech()?.district || "Colombo",
+  );
+  const [techRate, setTechRate] = useState(() =>
+    getSavedTech()?.hourlyRate ? String(getSavedTech().hourlyRate) : "1500",
+  );
+  const [techSkills, setTechSkills] = useState(() => {
+    const saved = getSavedTech();
+    return Array.isArray(saved?.skills) && saved.skills.length > 0
+      ? saved.skills
+      : [
+          "Plumbing & Pipe Fitting",
+          "Electrical Wiring & Repairs",
+          "House Painting & Finishing",
+        ];
+  });
   const [newSkillInput, setNewSkillInput] = useState("");
   const [isAvailableOnline, setIsAvailableOnline] = useState(true);
   const [workingDays, setWorkingDays] = useState([
@@ -151,8 +158,72 @@ export default function TechnicianDashboard() {
     "Saturday",
   ]);
 
-  const [jobs, setJobs] = useState(INITIAL_JOBS);
+  const [jobs, setJobs] = useState([]);
   const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS);
+
+  useEffect(() => {
+    const loadTechnicianJobs = async () => {
+      let query = supabase
+        .from("bookings")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (techId) {
+        query = query.eq("technician_id", techId);
+      }
+
+      const { data, error } = await query;
+      if (!error && data) {
+        setJobs(data.map(formatBookingToJob));
+      }
+    };
+
+    loadTechnicianJobs();
+
+    const bookingChannel = supabase
+      .channel("technician-live-bookings")
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "bookings" },
+        (payload) => {
+          const newBooking = payload.new;
+          if (techId && newBooking.technician_id !== techId) {
+            return;
+          }
+          const mappedJob = formatBookingToJob(newBooking);
+          setJobs((prev) => {
+            if (prev.some((j) => j.id === mappedJob.id)) return prev;
+            return [mappedJob, ...prev];
+          });
+          setNotifications((prev) => [
+            {
+              id: Date.now(),
+              title: "New Booking Request!",
+              message: `${mappedJob.customer} booked ${mappedJob.service} (${mappedJob.time}).`,
+              time: "Just now",
+              unread: true,
+              targetTab: "jobs",
+            },
+            ...prev,
+          ]);
+        },
+      )
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "bookings" },
+        (payload) => {
+          const updatedJob = formatBookingToJob(payload.new);
+          setJobs((prev) =>
+            prev.map((j) => (j.id === updatedJob.id ? updatedJob : j)),
+          );
+        },
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(bookingChannel);
+    };
+  }, [techId]);
 
   useEffect(() => {
     if (!sidebarOpen) return;
@@ -168,6 +239,25 @@ export default function TechnicianDashboard() {
       document.removeEventListener("mousedown", handleClickOutsideSidebar);
     };
   }, [sidebarOpen]);
+
+  const handleLogout = async () => {
+    try {
+      await supabase.auth.signOut();
+    } catch {
+      // Ignore error
+    }
+    localStorage.removeItem("qb_registered_tech");
+    try {
+      const savedUserRaw = localStorage.getItem("qb_current_user");
+      const savedUser = savedUserRaw ? JSON.parse(savedUserRaw) : null;
+      if (!savedUser || savedUser.role === "technician") {
+        localStorage.removeItem("qb_current_user");
+      }
+    } catch {
+      localStorage.removeItem("qb_current_user");
+    }
+    navigate("/");
+  };
 
   const handleSidebarIconClick = (tab) => {
     if (sidebarOpen && activeTab === tab) {
@@ -191,12 +281,33 @@ export default function TechnicianDashboard() {
     }
   };
 
-  const handleConfirmPendingJob = (jobId) => {
+  const handleUpdateJobStatus = async (jobId, dbStatus, uiStatus) => {
+    const { error } = await supabase
+      .from("bookings")
+      .update({ status: dbStatus })
+      .eq("id", jobId);
+
+    if (error) {
+      alert("Failed to update job status: " + error.message);
+      return;
+    }
+
     setJobs((prev) =>
       prev.map((job) =>
-        job.id === jobId ? { ...job, status: "confirmed" } : job,
+        job.id === jobId ? { ...job, status: uiStatus } : job,
       ),
     );
+  };
+
+  const handleToggleAvailability = async () => {
+    const nextState = !isAvailableOnline;
+    setIsAvailableOnline(nextState);
+    if (techId) {
+      await supabase
+        .from("technician_profiles")
+        .update({ is_available: nextState })
+        .eq("id", techId);
+    }
   };
 
   const toggleWorkingDay = (day) => {
@@ -218,17 +329,54 @@ export default function TechnicianDashboard() {
   };
 
   const pendingJobsCount = jobs.filter((j) => j.status === "pending").length;
+  const completedJobs = jobs.filter((j) => j.status === "completed");
+  const totalEarnings = completedJobs.reduce((sum, j) => sum + j.fee, 0);
 
   const renderJobIcon = (type) => {
-    if (type === "electrical") return <Zap size={18} className="tech-job-icon amber" />;
-    if (type === "painting") return <Wrench size={18} className="tech-job-icon indigo" />;
+    if (type === "electrical")
+      return <Zap size={18} className="tech-job-icon amber" />;
+    if (type === "painting")
+      return <Wrench size={18} className="tech-job-icon indigo" />;
     return <Wrench size={18} className="tech-job-icon blue" />;
+  };
+
+  const renderStatusPill = (status) => {
+    if (status === "confirmed") {
+      return (
+        <span className="activity-pill pill-completed">
+          {t("techStatusConfirmed") || "Confirmed"}
+        </span>
+      );
+    }
+    if (status === "completed") {
+      return (
+        <span className="activity-pill pill-completed">
+          {t("dashStatusCompleted") || "Completed"}
+        </span>
+      );
+    }
+    if (status === "cancelled") {
+      return (
+        <span
+          className="activity-pill pill-pending"
+          style={{ background: "#fee2e2", color: "#b91c1c" }}
+        >
+          Cancelled
+        </span>
+      );
+    }
+    return (
+      <span className="activity-pill pill-pending">
+        {t("dashStatusPending") || "Pending"}
+      </span>
+    );
   };
 
   return (
     <div className="dashboard-page">
       <DashboardNavbar
         onTabChange={handleTabChange}
+        onLogout={handleLogout}
         userName={techName}
         roleBadgeText={t("techVerifiedBadge") || "Verified Technician ✓"}
         showSearch={false}
@@ -401,8 +549,7 @@ export default function TechnicianDashboard() {
                         {t("techKpiTotalJobs") || "Total Jobs"}
                       </span>
                       <div className="tech-kpi-val-row">
-                        <strong className="kpi-value">12</strong>
-                        <span className="tech-kpi-trend">↑ 20%</span>
+                        <strong className="kpi-value">{jobs.length}</strong>
                       </div>
                     </div>
                     <ArrowRight size={18} className="kpi-arrow" />
@@ -421,8 +568,9 @@ export default function TechnicianDashboard() {
                         {t("techKpiCompletedJobs") || "Completed Jobs"}
                       </span>
                       <div className="tech-kpi-val-row">
-                        <strong className="kpi-value">10</strong>
-                        <span className="tech-kpi-trend">↑ 17%</span>
+                        <strong className="kpi-value">
+                          {completedJobs.length}
+                        </strong>
                       </div>
                     </div>
                     <ArrowRight size={18} className="kpi-arrow" />
@@ -441,8 +589,9 @@ export default function TechnicianDashboard() {
                         {t("techKpiTotalEarnings") || "Total Earnings"}
                       </span>
                       <div className="tech-kpi-val-row">
-                        <strong className="kpi-subvalue">LKR 62,500</strong>
-                        <span className="tech-kpi-trend">↑ 25%</span>
+                        <strong className="kpi-subvalue">
+                          LKR {totalEarnings.toLocaleString()}
+                        </strong>
                       </div>
                     </div>
                     <ArrowRight size={18} className="kpi-arrow" />
@@ -461,7 +610,7 @@ export default function TechnicianDashboard() {
                         {t("techKpiRating") || "Rating"}
                       </span>
                       <div className="tech-kpi-val-row">
-                        <strong className="kpi-value">4.8 ★</strong>
+                        <strong className="kpi-value">5.0 ★</strong>
                       </div>
                     </div>
                     <ArrowRight size={18} className="kpi-arrow" />
@@ -483,10 +632,13 @@ export default function TechnicianDashboard() {
                     </button>
                   </div>
 
-                  <div className="tech-upcoming-list">
-                    {jobs.map((job) => {
-                      const isConfirmed = job.status === "confirmed";
-                      return (
+                  {jobs.length === 0 ? (
+                    <p style={{ color: "#64748b", fontSize: "0.9rem" }}>
+                      No bookings received yet. When a homeowner books you on the map, it will appear here live!
+                    </p>
+                  ) : (
+                    <div className="tech-upcoming-list">
+                      {jobs.slice(0, 5).map((job) => (
                         <div
                           key={job.id}
                           className="tech-upcoming-row"
@@ -501,7 +653,9 @@ export default function TechnicianDashboard() {
                             <div className="tech-job-service-info">
                               <div className="tech-job-title-line">
                                 {renderJobIcon(job.iconType)}
-                                <h4>{job.service}</h4>
+                                <h4>
+                                  {job.service} — {job.customer}
+                                </h4>
                               </div>
                               <p className="tech-job-loc">
                                 <MapPin size={13} /> {job.location}
@@ -515,21 +669,13 @@ export default function TechnicianDashboard() {
                           </div>
 
                           <div className="tech-job-right">
-                            <span
-                              className={`activity-pill ${
-                                isConfirmed ? "pill-completed" : "pill-pending"
-                              }`}
-                            >
-                              {isConfirmed
-                                ? t("techStatusConfirmed") || "Confirmed"
-                                : t("dashStatusPending") || "Pending"}
-                            </span>
+                            {renderStatusPill(job.status)}
                             <ChevronRight size={17} className="kpi-arrow" />
                           </div>
                         </div>
-                      );
-                    })}
-                  </div>
+                      ))}
+                    </div>
+                  )}
                 </section>
 
                 <section className="dashboard-bottom-grid tech-bottom-row">
@@ -621,10 +767,13 @@ export default function TechnicianDashboard() {
                   </button>
                 </div>
 
-                <div className="tech-upcoming-list">
-                  {jobs.map((job) => {
-                    const isConfirmed = job.status === "confirmed";
-                    return (
+                {jobs.length === 0 ? (
+                  <p style={{ color: "#64748b", fontSize: "0.9rem" }}>
+                    No bookings available yet.
+                  </p>
+                ) : (
+                  <div className="tech-upcoming-list">
+                    {jobs.map((job) => (
                       <div key={job.id} className="tech-upcoming-row">
                         <div className="tech-job-left">
                           <div className="tech-date-badge">
@@ -635,6 +784,11 @@ export default function TechnicianDashboard() {
                             <h4>
                               {job.service} — {job.customer}
                             </h4>
+                            {job.issue && (
+                              <p style={{ margin: "0.15rem 0", fontSize: "0.84rem", color: "#334155" }}>
+                                Issue: {job.issue}
+                              </p>
+                            )}
                             <p className="tech-job-loc">
                               <MapPin size={13} /> {job.location} • {job.time} •{" "}
                               <strong>LKR {job.fee.toLocaleString()}</strong>
@@ -642,25 +796,79 @@ export default function TechnicianDashboard() {
                           </div>
                         </div>
 
-                        <div className="tech-job-right">
-                          {!isConfirmed ? (
-                            <button
-                              type="button"
-                              className="book-now-btn"
-                              onClick={() => handleConfirmPendingJob(job.id)}
-                            >
-                              {t("techAcceptJobBtn") || "Accept Job"}
-                            </button>
-                          ) : (
-                            <span className="activity-pill pill-completed">
-                              {t("techStatusConfirmed") || "Confirmed"}
-                            </span>
+                        <div className="tech-job-right" style={{ gap: "0.5rem" }}>
+                          {job.status === "pending" && (
+                            <>
+                              <button
+                                type="button"
+                                className="book-now-btn"
+                                onClick={() =>
+                                  handleUpdateJobStatus(
+                                    job.id,
+                                    "accepted",
+                                    "confirmed",
+                                  )
+                                }
+                              >
+                                {t("techAcceptJobBtn") || "Confirm"}
+                              </button>
+                              <button
+                                type="button"
+                                className="logout-btn"
+                                style={{ color: "#b91c1c", borderColor: "#fecaca" }}
+                                onClick={() =>
+                                  handleUpdateJobStatus(
+                                    job.id,
+                                    "cancelled",
+                                    "cancelled",
+                                  )
+                                }
+                              >
+                                Cancel
+                              </button>
+                            </>
                           )}
+
+                          {job.status === "confirmed" && (
+                            <>
+                              <button
+                                type="button"
+                                className="book-now-btn"
+                                onClick={() =>
+                                  handleUpdateJobStatus(
+                                    job.id,
+                                    "completed",
+                                    "completed",
+                                  )
+                                }
+                              >
+                                Mark Completed
+                              </button>
+                              <button
+                                type="button"
+                                className="logout-btn"
+                                style={{ color: "#b91c1c", borderColor: "#fecaca" }}
+                                onClick={() =>
+                                  handleUpdateJobStatus(
+                                    job.id,
+                                    "cancelled",
+                                    "cancelled",
+                                  )
+                                }
+                              >
+                                Cancel
+                              </button>
+                            </>
+                          )}
+
+                          {(job.status === "completed" ||
+                            job.status === "cancelled") &&
+                            renderStatusPill(job.status)}
                         </div>
                       </div>
-                    );
-                  })}
-                </div>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
 
@@ -696,7 +904,7 @@ export default function TechnicianDashboard() {
                   <button
                     type="button"
                     className="contact-support-btn"
-                    onClick={() => setIsAvailableOnline((prev) => !prev)}
+                    onClick={handleToggleAvailability}
                   >
                     {isAvailableOnline ? "Active (Online) ✓" : "Offline (Paused)"}
                   </button>
@@ -747,11 +955,11 @@ export default function TechnicianDashboard() {
                 <div className="tech-earnings-summary">
                   <div className="tech-earn-box">
                     <span>{t("techKpiTotalEarnings") || "Total Earnings"}</span>
-                    <strong>LKR 62,500</strong>
+                    <strong>LKR {totalEarnings.toLocaleString()}</strong>
                   </div>
                   <div className="tech-earn-box">
                     <span>{t("techKpiCompletedJobs") || "Completed Jobs"}</span>
-                    <strong>10 Jobs</strong>
+                    <strong>{completedJobs.length} Jobs</strong>
                   </div>
                   <div className="tech-earn-box">
                     <span>{t("techHourlyRateLabel") || "Base Hourly Rate (LKR)"}</span>
@@ -766,7 +974,7 @@ export default function TechnicianDashboard() {
                 <div className="recent-activity-header">
                   <div className="recent-activity-title">
                     <Star size={20} className="recent-clock-icon" />
-                    <h3>{t("techSideReviews") || "Reviews"} (4.8 ★)</h3>
+                    <h3>{t("techSideReviews") || "Reviews"} (5.0 ★)</h3>
                   </div>
                   <button
                     type="button"
@@ -783,16 +991,6 @@ export default function TechnicianDashboard() {
                       <h4>Dilani Silva • 5.0 ★</h4>
                       <p style={{ margin: "0.25rem 0 0", fontSize: "0.86rem", color: "#475569" }}>
                         "Very punctual, neat finishing, and fair pricing. Highly recommended!"
-                      </p>
-                    </div>
-                    <span className="activity-pill pill-completed">Verified Job</span>
-                  </div>
-
-                  <div className="tech-upcoming-row">
-                    <div>
-                      <h4>Nimal Jayawardena • 4.7 ★</h4>
-                      <p style={{ margin: "0.25rem 0 0", fontSize: "0.86rem", color: "#475569" }}>
-                        "Fixed the kitchen pipe leak quickly and explained everything clearly."
                       </p>
                     </div>
                     <span className="activity-pill pill-completed">Verified Job</span>

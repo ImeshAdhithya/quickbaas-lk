@@ -26,6 +26,8 @@ import {
 import TopUtilityBar from "../components/TopUtilityBar";
 import Footer from "../components/Footer";
 import { useLanguage } from "../context/LanguageContext";
+import { supabase } from "../services/supabaseClient";
+import { SRI_LANKA_DISTRICTS_25 } from "../data/serviceLocations";
 import {
   validateSriLankanPhone,
   validateOfficialEmail,
@@ -100,6 +102,7 @@ export default function TechnicianRegister() {
 
   const [currentStep, setCurrentStep] = useState(1);
   const [errorMsg, setErrorMsg] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   // Step 1: Basic Information
   const [firstName, setFirstName] = useState("");
@@ -133,7 +136,6 @@ export default function TechnicianRegister() {
   const videoRef = useRef(null);
   const streamRef = useRef(null);
 
-  // Stop active camera stream cleanly
   const stopCameraStream = () => {
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((track) => track.stop());
@@ -148,7 +150,6 @@ export default function TechnicianRegister() {
     };
   }, []);
 
-  // Attach media stream once <video> element mounts
   useEffect(() => {
     if (isCameraOpen && videoRef.current && streamRef.current) {
       videoRef.current.srcObject = streamRef.current;
@@ -185,7 +186,6 @@ export default function TechnicianRegister() {
     canvas.height = videoEl.videoHeight || 480;
 
     const ctx = canvas.getContext("2d");
-    // Mirror horizontally to match natural selfie preview
     ctx.translate(canvas.width, 0);
     ctx.scale(-1, 1);
     ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
@@ -206,7 +206,6 @@ export default function TechnicianRegister() {
     );
   };
 
-  // Maximum selectable DOB (Must be at least 18 years old)
   const maxDobDate = useMemo(() => {
     const maxYear = new Date().getFullYear() - 18;
     return `${maxYear}-12-31`;
@@ -287,7 +286,6 @@ export default function TechnicianRegister() {
       return;
     }
 
-    // 1. Validate Sri Lankan Phone Number (+94 or 07X/0XX)
     const phoneResult = validateSriLankanPhone(phoneNumber);
     if (!phoneResult.isValid) {
       setErrorMsg(
@@ -297,7 +295,6 @@ export default function TechnicianRegister() {
       return;
     }
 
-    // 2. Validate Age >= 18
     const age = calculateAge(dateOfBirth);
     if (age < 18 || age > 90) {
       setErrorMsg(
@@ -307,7 +304,6 @@ export default function TechnicianRegister() {
       return;
     }
 
-    // 3. Validate Email (Optional field — validated if user entered anything)
     const emailResult = validateOfficialEmail(email, { required: false });
     if (!emailResult.isValid) {
       setErrorMsg(
@@ -317,7 +313,6 @@ export default function TechnicianRegister() {
       return;
     }
 
-    // 4. Validate Strong Password (Min 8 chars + Letters + Numbers + Symbols)
     const passwordResult = validateStrongPassword(password);
     if (!passwordResult.isValid) {
       setErrorMsg(
@@ -332,7 +327,6 @@ export default function TechnicianRegister() {
       return;
     }
 
-    // Normalize phone & email
     setPhoneNumber(phoneResult.normalized);
     if (emailResult.normalized) {
       setEmail(emailResult.normalized);
@@ -390,7 +384,7 @@ export default function TechnicianRegister() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const handleFinalSubmit = (e) => {
+  const handleFinalSubmit = async (e) => {
     e.preventDefault();
 
     if (!nicFrontFile || !nicBackFile) {
@@ -410,18 +404,57 @@ export default function TechnicianRegister() {
     }
 
     stopCameraStream();
+    setSubmitting(true);
+    setErrorMsg("");
 
     const phoneResult = validateSriLankanPhone(phoneNumber);
     const emailResult = validateOfficialEmail(email, { required: false });
+    const fullName = `${firstName.trim()} ${lastName.trim()}`;
+
+    const districtObj = SRI_LANKA_DISTRICTS_25.find(
+      (d) => d.name.toLowerCase() === district.toLowerCase(),
+    );
+    const baseLat = districtObj?.coords?.[0] ?? 6.9271;
+    const baseLng = districtObj?.coords?.[1] ?? 79.8612;
+    const jitterLat = Number((baseLat + (Math.random() - 0.5) * 0.015).toFixed(6));
+    const jitterLng = Number((baseLng + (Math.random() - 0.5) * 0.015).toFixed(6));
+
+    const newTechPayload = {
+      full_name: fullName,
+      specialty: selectedSkills.join(", "),
+      nic_number: `NIC-${Date.now().toString().slice(-8)}`,
+      base_rate: Number(hourlyRate),
+      district,
+      city: serviceAddress.trim(),
+      phone: phoneResult.normalized || phoneNumber.trim(),
+      latitude: jitterLat,
+      longitude: jitterLng,
+      rating: 5.0,
+      verification_status: "verified",
+      is_available: true,
+    };
+
+    const { data: insertedTech, error: insertError } = await supabase
+      .from("technician_profiles")
+      .insert([newTechPayload])
+      .select()
+      .single();
+
+    setSubmitting(false);
+
+    if (insertError) {
+      setErrorMsg("Failed to register technician in database: " + insertError.message);
+      return;
+    }
 
     const registeredTechnician = {
+      id: insertedTech?.id,
       role: "technician",
-      fullName: `${firstName.trim()} ${lastName.trim()}`,
+      fullName,
       phone: phoneResult.normalized || phoneNumber.trim(),
       email: emailResult.normalized,
-      password,
       district,
-      hourlyRate,
+      hourlyRate: Number(hourlyRate),
       serviceAddress: serviceAddress.trim(),
       skills: selectedSkills,
       facePhotoPreview,
@@ -431,12 +464,24 @@ export default function TechnicianRegister() {
       "qb_registered_tech",
       JSON.stringify(registeredTechnician),
     );
-    localStorage.setItem(
-      "qb_current_user",
-      JSON.stringify(registeredTechnician),
-    );
 
-    setErrorMsg("");
+    // Only set qb_current_user if a homeowner session isn't currently active in this browser
+    try {
+      const existingRaw = localStorage.getItem("qb_current_user");
+      const existingUser = existingRaw ? JSON.parse(existingRaw) : null;
+      if (!existingUser || existingUser.role !== "homeowner") {
+        localStorage.setItem(
+          "qb_current_user",
+          JSON.stringify(registeredTechnician),
+        );
+      }
+    } catch {
+      localStorage.setItem(
+        "qb_current_user",
+        JSON.stringify(registeredTechnician),
+      );
+    }
+
     navigate("/technician-dashboard");
   };
 
@@ -753,7 +798,6 @@ export default function TechnicianRegister() {
                 className="tech-reg-actual-form"
                 noValidate
               >
-                {/* Select Primary Skills (Up to 5 from 30 skills) */}
                 <div className="tech-reg-field-group">
                   <div className="tech-reg-label-row">
                     <label>
@@ -766,7 +810,6 @@ export default function TechnicianRegister() {
                     </span>
                   </div>
 
-                  {/* Selected Skill Tags */}
                   {selectedSkills.length > 0 && (
                     <div className="tech-reg-selected-tags">
                       {selectedSkills.map((skill) => (
@@ -784,7 +827,6 @@ export default function TechnicianRegister() {
                     </div>
                   )}
 
-                  {/* Search Filter for 30 Skills */}
                   <div className="tech-reg-pill-input tech-reg-skill-search">
                     <Search size={17} className="tech-reg-input-icon" />
                     <input
@@ -797,7 +839,6 @@ export default function TechnicianRegister() {
                     />
                   </div>
 
-                  {/* Scrollable 30 Skills Picker Grid */}
                   <div className="tech-reg-skills-box">
                     {filteredSkills.map((skill) => {
                       const isSelected = selectedSkills.includes(skill);
@@ -816,7 +857,6 @@ export default function TechnicianRegister() {
                   </div>
                 </div>
 
-                {/* District & Base Hourly Rate (LKR) */}
                 <div className="tech-reg-two-col">
                   <div className="tech-reg-field-group">
                     <label>
@@ -863,7 +903,6 @@ export default function TechnicianRegister() {
                   </div>
                 </div>
 
-                {/* Exact Service Base Address */}
                 <div className="tech-reg-field-group">
                   <label>
                     {t("techAddressLabel") || "Exact Service Base Address"}{" "}
@@ -883,7 +922,6 @@ export default function TechnicianRegister() {
                   </div>
                 </div>
 
-                {/* Brief Description About Work */}
                 <div className="tech-reg-field-group">
                   <label>
                     {t("techDescriptionLabel") ||
@@ -1100,8 +1138,16 @@ export default function TechnicianRegister() {
                     <span>{t("techBack") || "Back"}</span>
                   </button>
 
-                  <button type="submit" className="tech-reg-primary-pill-btn">
-                    <span>{t("techSubmitBtn") || "Submit"}</span>
+                  <button
+                    type="submit"
+                    className="tech-reg-primary-pill-btn"
+                    disabled={submitting}
+                  >
+                    <span>
+                      {submitting
+                        ? "Registering..."
+                        : t("techSubmitBtn") || "Submit"}
+                    </span>
                     <CheckCircle2 size={18} />
                   </button>
                 </div>
