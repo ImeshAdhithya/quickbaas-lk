@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { User, Menu, X } from 'lucide-react';
+import { Menu, X, User, ArrowRight } from 'lucide-react';
 import TopUtilityBar from './TopUtilityBar';
 import { useLanguage } from '../context/LanguageContext';
 import '../styles/Navbar.css';
@@ -147,11 +147,9 @@ const Navbar = () => {
 
         <div className="nav-actions">
           <Link to="/login" className="login-btn">
-            {t('navLogin')}
-          </Link>
-
-          <Link to="/technician-register" className="join-btn">
-            {t('navJoinTech')} <User size={16} />
+            <User size={17} strokeWidth={2.2} className="login-btn-user-icon" />
+            <span>{t('navLogin')}</span>
+            <ArrowRight size={15} strokeWidth={2.2} className="login-btn-arrow-icon" />
           </Link>
         </div>
 
@@ -191,17 +189,11 @@ const Navbar = () => {
                   className="login-btn mobile-login-btn"
                   onClick={() => setMobileMenuOpen(false)}
                 >
-                  {t('navLogin')}
+                  <User size={17} strokeWidth={2.2} className="login-btn-user-icon" />
+                  <span>{t('navLogin')}</span>
+                  <ArrowRight size={15} strokeWidth={2.2} className="login-btn-arrow-icon" />
                 </Link>
               </div>
-
-              <Link
-                to="/register-technician"
-                className="join-btn mobile-join-btn"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                {t('navJoinTech')} <User size={16} />
-              </Link>
             </div>
           </div>
         )}

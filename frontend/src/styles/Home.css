@@ -141,7 +141,6 @@ html {
 
 /* =========================================================
    POST-HERO CANVAS: Clean White + Soft Green + Soft Blue Gradient
-   (No Tree Shadows)
    ========================================================= */
 .home-gradient-canvas {
   position: relative;
@@ -153,10 +152,116 @@ html {
 }
 
 /* =========================================================
+   TECHNICIAN RECRUITMENT BANNER (Between Hero & Categories)
+   ========================================================= */
+.tech-join-banner-section {
+  padding: 1.5rem 5% 0.5rem 5%;
+  max-width: 1200px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.tech-join-banner-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.75rem;
+  min-height: 158px;
+  padding: 1.9rem 2.75rem 1.9rem 31%;
+  border-radius: 1.25rem;
+  background-color: #0284c7;
+  background-size: 100% 100%;
+  background-position: center center;
+  background-repeat: no-repeat;
+  box-shadow: 0 14px 32px -8px rgba(8, 76, 158, 0.28);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.tech-join-banner-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(3, 105, 161, 0) 0%,
+    rgba(3, 105, 161, 0.08) 30%,
+    rgba(6, 148, 162, 0.08) 70%,
+    rgba(16, 185, 129, 0.12) 100%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+.tech-join-banner-content {
+  position: relative;
+  z-index: 2;
+  max-width: 470px;
+  text-align: left;
+}
+
+.tech-join-banner-content h2 {
+  margin: 0 0 0.4rem 0;
+  font-size: 1.68rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  text-shadow: 0 2px 10px rgba(7, 45, 98, 0.22);
+}
+
+.tech-join-banner-content p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.96);
+  font-weight: 500;
+  text-shadow: 0 1px 6px rgba(7, 45, 98, 0.18);
+}
+
+/* Right Side Vertical White Divider + Button */
+.tech-join-banner-action {
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  padding-left: 2.25rem;
+  min-height: 82px;
+  border-left: 3px solid rgba(255, 255, 255, 0.9);
+}
+
+.tech-join-banner-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: #ffffff;
+  color: #0b5ed7;
+  text-decoration: none;
+  font-size: 0.92rem;
+  font-weight: 700;
+  padding: 0.85rem 1.75rem;
+  border-radius: 999px;
+  white-space: nowrap;
+  box-shadow: 0 8px 20px -4px rgba(6, 48, 92, 0.25);
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.tech-join-banner-btn:hover {
+  background-color: #f8fafc;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px -4px rgba(6, 48, 92, 0.34);
+}
+
+/* =========================================================
    CATEGORIES SECTION (4x2 Glassmorphism Grid)
    ========================================================= */
 .categories-section {
-  padding: 2.75rem 5% 3.5rem 5%;
+  padding: 2.25rem 5% 3.5rem 5%;
   max-width: 1200px;
   margin: 0 auto;
 }
@@ -530,7 +635,7 @@ html {
 }
 
 /* =========================================================
-   MODERN MARKETPLACE FOOTER (Unchanged)
+   MODERN MARKETPLACE FOOTER
    ========================================================= */
 .main-footer {
   background-color: #ffffff;
@@ -645,6 +750,29 @@ html {
     font-size: 2.65rem;
   }
 
+  .tech-join-banner-section {
+    padding: 1.5rem 4% 0.5rem 4%;
+  }
+
+  .tech-join-banner-card {
+    padding: 1.5rem 1.75rem 1.5rem 29%;
+    gap: 1.25rem;
+  }
+
+  .tech-join-banner-content h2 {
+    font-size: 1.4rem;
+  }
+
+  .tech-join-banner-content p {
+    font-size: 0.84rem;
+  }
+
+  .tech-join-banner-action {
+    padding-left: 1.5rem;
+    min-height: 72px;
+    border-left: 3px solid rgba(255, 255, 255, 0.9);
+  }
+
   .categories-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -740,8 +868,74 @@ html {
     height: 38px;
   }
 
+  /* Mobile Technician Join Banner */
+  .tech-join-banner-section {
+    display: block;
+    width: 100%;
+    padding: 1.25rem 1rem 0.5rem 1rem;
+    box-sizing: border-box;
+  }
+
+.tech-join-banner-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    width: 100%;
+    min-height: auto;
+    padding: 1.75rem 1.25rem;
+    border-radius: 1.15rem;
+    background-color: #0284c7;
+    background-size: cover;
+    background-position: left center;
+    gap: 1.1rem;
+  }
+
+.tech-join-banner-overlay {
+    background: linear-gradient(
+      135deg,
+      rgba(3, 105, 161, 0.84) 0%,
+      rgba(6, 148, 162, 0.78) 55%,
+      rgba(16, 185, 129, 0.82) 100%
+    );
+  }
+
+.tech-join-banner-content {
+    width: 100%;
+    max-width: 100%;
+    text-align: center;
+  }
+
+.tech-join-banner-content h2 {
+    font-size: 1.35rem;
+    line-height: 1.25;
+  }
+
+.tech-join-banner-content p {
+    font-size: 0.88rem;
+    line-height: 1.5;
+  }
+
+.tech-join-banner-action {
+    width: 100%;
+    justify-content: center;
+    padding-left: 0;
+    padding-top: 1rem;
+    min-height: auto;
+    border-left: none;
+    border-top: 3px solid rgba(255, 255, 255, 0.9);
+  }
+
+.tech-join-banner-btn {
+    width: 100%;
+    max-width: 280px;
+    padding: 0.82rem 1.5rem;
+    font-size: 0.9rem;
+  }
+
   .categories-section {
-    padding: 2.25rem 1rem 2.75rem 1rem;
+    padding: 2rem 1rem 2.75rem 1rem;
   }
 
   .section-header {
@@ -828,6 +1022,10 @@ html {
 
   .hero-title {
     font-size: 1.75rem;
+  }
+
+  .tech-join-banner-content h2 {
+    font-size: 1.25rem;
   }
 
   .main-footer {
