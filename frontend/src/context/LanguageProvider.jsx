@@ -164,6 +164,16 @@ const translations = {
     techNicBackLabel: "NIC Back Side",
     techUploadFront: "Upload Clear NIC Front",
     techUploadBack: "Upload Clear NIC Back",
+    techLiveFaceLabel: "Live Face Photo",
+    techTakeLivePhoto: "Take Live Face Photo",
+    techLiveCameraHint: "Live Camera Only",
+    techCaptureBtn: "Capture",
+    techFaceCaptured: "Verified",
+    techRetakeBtn: "Retake",
+    techErrorCameraAccess:
+      "Camera access denied or unavailable. Please allow camera permission to take a live face photo.",
+    techErrorLiveFace:
+      "Please capture a live face photo to verify your identity.",
     techErrorMaxSkills: "You can select a maximum of 5 primary skills.",
     techErrorInvalidImage:
       "Please upload a valid image file (JPG, PNG, or WebP).",
@@ -513,6 +523,16 @@ const translations = {
     techNicBackLabel: "ජා.හැ.ප. (NIC) පසුපස",
     techUploadFront: "පැහැදිලි NIC ඉදිරිපස උඩුගත කරන්න",
     techUploadBack: "පැහැදිලි NIC පසුපස උඩුගත කරන්න",
+    techLiveFaceLabel: "සජීවී මුහුණේ ඡායාරූපය",
+    techTakeLivePhoto: "සජීවී මුහුණේ ඡායාරූපයක් ගන්න",
+    techLiveCameraHint: "සජීවී කැමරාවෙන් පමණි",
+    techCaptureBtn: "ඡායාරූපය ගන්න",
+    techFaceCaptured: "තහවුරු විය",
+    techRetakeBtn: "නැවත ගන්න",
+    techErrorCameraAccess:
+      "කැමරා අවසරය ප්‍රතික්ෂේප වී ඇත හෝ කැමරාව ලබා ගත නොහැක. සජීවී මුහුණේ ඡායාරූපය ගැනීමට කරුණාකර කැමරා අවසරය ලබා දෙන්න.",
+    techErrorLiveFace:
+      "ඔබේ අනන්‍යතාවය තහවුරු කිරීම සඳහා කරුණාකර සජීවී මුහුණේ ඡායාරූපයක් ගන්න.",
     techErrorMaxSkills:
       "ඔබට තෝරා ගත හැක්කේ උපරිම වශයෙන් ප්‍රධාන කුසලතා 5ක් පමණි.",
     techErrorInvalidImage:
@@ -868,6 +888,16 @@ const translations = {
     techNicBackLabel: "தேசிய அடையாள அட்டை (NIC) பின்பக்கம்",
     techUploadFront: "தெளிவான NIC முன்பக்கத்தைப் பதிவேற்றவும்",
     techUploadBack: "தெளிவான NIC பின்பக்கத்தைப் பதிவேற்றவும்",
+    techLiveFaceLabel: "நேரடி முகப் புகைப்படம்",
+    techTakeLivePhoto: "நேரடி முகப் புகைப்படம் எடுக்கவும்",
+    techLiveCameraHint: "நேரடி கேமரா மட்டும்",
+    techCaptureBtn: "படம் எடு",
+    techFaceCaptured: "சரிபார்க்கப்பட்டது",
+    techRetakeBtn: "மீண்டும் எடு",
+    techErrorCameraAccess:
+      "கேமரா அணுகல் மறுக்கப்பட்டது அல்லது கிடைக்கவில்லை. நேரடி முகப் புகைப்படம் எடுக்க கேமரா அனுமதியை வழங்கவும்.",
+    techErrorLiveFace:
+      "உங்கள் அடையாளத்தைச் சரிபார்க்க நேரடி முகப் புகைப்படத்தை எடுக்கவும்.",
     techErrorMaxSkills:
       "நீங்கள் அதிகபட்சம் 5 முதன்மை திறன்களை மட்டுமே தேர்ந்தெடுக்க முடியும்.",
     techErrorInvalidImage:
