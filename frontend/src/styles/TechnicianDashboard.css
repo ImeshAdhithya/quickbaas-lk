@@ -39,6 +39,12 @@
   color: #93c5fd;
 }
 
+.dashboard-page:has(.tech-upcoming-card) .tech-hero-banner-custom .welcome-title span.tech-welcome-highlight {
+  color: #86efac;
+  font-weight: 700;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+}
+
 .dashboard-page:has(.tech-upcoming-card) .tech-hero-banner-custom .welcome-subtitle {
   color: #e2e8f0;
   max-width: 440px;

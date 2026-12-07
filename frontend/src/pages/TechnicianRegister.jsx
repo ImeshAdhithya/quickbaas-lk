@@ -35,6 +35,8 @@ import {
 } from "../utils/validation";
 import "../styles/TechnicianRegister.css";
 
+const STORAGE_BUCKET_NAME = "technician-docs";
+
 const TECHNICIAN_SKILLS = [
   "Plumbing & Pipe Fitting",
   "Electrical Wiring & Repairs",
@@ -204,6 +206,32 @@ export default function TechnicianRegister() {
       "image/jpeg",
       0.92,
     );
+  };
+
+  const uploadVerificationImage = async (file, folderName, nicTag) => {
+    const rawExt = file.name?.split(".").pop()?.toLowerCase() || "jpg";
+    const safeExt = rawExt.replace(/[^a-z0-9]/g, "") || "jpg";
+    const uniqueId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const filePath = `${folderName}/${nicTag}-${uniqueId}.${safeExt}`;
+
+    const { error: uploadError } = await supabase.storage
+      .from(STORAGE_BUCKET_NAME)
+      .upload(filePath, file, {
+        contentType: file.type || "image/jpeg",
+        upsert: false,
+      });
+
+    if (uploadError) {
+      throw new Error(
+        `Failed to upload ${folderName}: ${uploadError.message}`,
+      );
+    }
+
+    const { data: publicUrlData } = supabase.storage
+      .from(STORAGE_BUCKET_NAME)
+      .getPublicUrl(filePath);
+
+    return publicUrlData?.publicUrl || null;
   };
 
   const maxDobDate = useMemo(() => {
@@ -410,19 +438,50 @@ export default function TechnicianRegister() {
     const phoneResult = validateSriLankanPhone(phoneNumber);
     const emailResult = validateOfficialEmail(email, { required: false });
     const fullName = `${firstName.trim()} ${lastName.trim()}`;
+    const generatedNicTag = `NIC-${Date.now().toString().slice(-8)}`;
+
+    // eslint-disable-next-line no-useless-assignment
+    let nicFrontUrl = null;
+    // eslint-disable-next-line no-useless-assignment
+    let nicBackUrl = null;
+    // eslint-disable-next-line no-useless-assignment
+    let facePhotoUrl = null;
+
+    try {
+      const results = await Promise.all([
+        uploadVerificationImage(nicFrontFile, "nic-front", generatedNicTag),
+        uploadVerificationImage(nicBackFile, "nic-back", generatedNicTag),
+        uploadVerificationImage(facePhotoFile, "face-photo", generatedNicTag),
+      ]);
+      [nicFrontUrl, nicBackUrl, facePhotoUrl] = results;
+    } catch (uploadErr) {
+      setSubmitting(false);
+      setErrorMsg(
+        uploadErr.message ||
+          "Failed to upload verification images to storage bucket.",
+      );
+      return;
+    }
 
     const districtObj = SRI_LANKA_DISTRICTS_25.find(
       (d) => d.name.toLowerCase() === district.toLowerCase(),
     );
     const baseLat = districtObj?.coords?.[0] ?? 6.9271;
     const baseLng = districtObj?.coords?.[1] ?? 79.8612;
-    const jitterLat = Number((baseLat + (Math.random() - 0.5) * 0.015).toFixed(6));
-    const jitterLng = Number((baseLng + (Math.random() - 0.5) * 0.015).toFixed(6));
+    const jitterLat = Number(
+      (baseLat + (Math.random() - 0.5) * 0.015).toFixed(6),
+    );
+    const jitterLng = Number(
+      (baseLng + (Math.random() - 0.5) * 0.015).toFixed(6),
+    );
 
     const newTechPayload = {
       full_name: fullName,
       specialty: selectedSkills.join(", "),
-      nic_number: `NIC-${Date.now().toString().slice(-8)}`,
+      nic_number: generatedNicTag,
+      nic_front_url: nicFrontUrl,
+      nic_back_url: nicBackUrl,
+      face_photo_url: facePhotoUrl,
       base_rate: Number(hourlyRate),
       district,
       city: serviceAddress.trim(),
@@ -443,7 +502,9 @@ export default function TechnicianRegister() {
     setSubmitting(false);
 
     if (insertError) {
-      setErrorMsg("Failed to register technician in database: " + insertError.message);
+      setErrorMsg(
+        "Failed to register technician in database: " + insertError.message,
+      );
       return;
     }
 
@@ -457,7 +518,10 @@ export default function TechnicianRegister() {
       hourlyRate: Number(hourlyRate),
       serviceAddress: serviceAddress.trim(),
       skills: selectedSkills,
-      facePhotoPreview,
+      facePhotoPreview: facePhotoUrl || facePhotoPreview,
+      nicFrontUrl,
+      nicBackUrl,
+      facePhotoUrl,
     };
 
     localStorage.setItem(
@@ -465,7 +529,6 @@ export default function TechnicianRegister() {
       JSON.stringify(registeredTechnician),
     );
 
-    // Only set qb_current_user if a homeowner session isn't currently active in this browser
     try {
       const existingRaw = localStorage.getItem("qb_current_user");
       const existingUser = existingRaw ? JSON.parse(existingRaw) : null;

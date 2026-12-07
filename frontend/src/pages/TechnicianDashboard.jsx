@@ -518,7 +518,7 @@ export default function TechnicianDashboard() {
 
                   <div className="dashboard-hero-left dashboard-hero-left-shifted">
                     <h1 className="welcome-title">
-                      {t("dashHello")}, <span>{techName}!</span>
+                      {t("dashHello")}, <span className="tech-welcome-highlight">{techName}!</span>
                     </h1>
                     <p className="welcome-subtitle">
                       {t("techHeroSub") ||
