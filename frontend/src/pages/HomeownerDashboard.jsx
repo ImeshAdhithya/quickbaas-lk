@@ -64,6 +64,11 @@ const INITIAL_HOMEOWNER_NOTIFICATIONS = [
 
 export default function HomeownerDashboard() {
   const { t } = useLanguage();
+  const tRef = useRef(t);
+  useEffect(() => {
+    tRef.current = t;
+  }, [t]);
+
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const sidebarRef = useRef(null);
@@ -161,9 +166,11 @@ export default function HomeownerDashboard() {
         const savedUserRaw = localStorage.getItem("qb_current_user");
         if (savedUserRaw && isMounted) {
           const savedUser = JSON.parse(savedUserRaw);
-          if (savedUser?.id) setCurrentUserId(savedUser.id);
-          if (savedUser?.fullName) setHomeownerName(savedUser.fullName);
-          if (savedUser?.email) setUserEmail(savedUser.email);
+          if (savedUser?.role === "homeowner") {
+            if (savedUser?.id) setCurrentUserId(savedUser.id);
+            if (savedUser?.fullName) setHomeownerName(savedUser.fullName);
+            if (savedUser?.email) setUserEmail(savedUser.email);
+          }
         }
       } catch {
         // Fallback to default state
@@ -194,7 +201,15 @@ export default function HomeownerDashboard() {
     } catch {
       // Ignore sign out network error during local fallback
     }
-    localStorage.removeItem("qb_current_user");
+    try {
+      const savedUserRaw = localStorage.getItem("qb_current_user");
+      const savedUser = savedUserRaw ? JSON.parse(savedUserRaw) : null;
+      if (!savedUser || savedUser.role === "homeowner") {
+        localStorage.removeItem("qb_current_user");
+      }
+    } catch {
+      localStorage.removeItem("qb_current_user");
+    }
     setCurrentUserId(null);
     navigate("/");
   };
@@ -248,8 +263,94 @@ export default function HomeownerDashboard() {
     };
 
     initDashboard();
+
+    const channel = supabase
+      .channel("homeowner-live-sync")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "technician_profiles" },
+        (payload) => {
+          if (payload.eventType === "INSERT") {
+            const newTech = payload.new;
+            if (newTech?.verification_status === "verified") {
+              setTechnicians((prev) => {
+                if (prev.some((t) => t.id === newTech.id)) return prev;
+                return [newTech, ...prev];
+              });
+            }
+          } else if (payload.eventType === "UPDATE") {
+            const updatedTech = payload.new;
+            setTechnicians((prev) =>
+              prev.map((t) => (t.id === updatedTech.id ? updatedTech : t)),
+            );
+          } else if (payload.eventType === "DELETE") {
+            const deletedTechId = payload.old?.id;
+            if (deletedTechId) {
+              setTechnicians((prev) =>
+                prev.filter((t) => t.id !== deletedTechId),
+              );
+            }
+          }
+        },
+      )
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "bookings" },
+        (payload) => {
+          const updatedBooking = payload.new;
+          const previousBooking = payload.old;
+
+          setBookings((prev) =>
+            prev.map((b) => (b.id === updatedBooking.id ? updatedBooking : b)),
+          );
+
+          if (
+            updatedBooking?.status &&
+            updatedBooking.status !== previousBooking?.status
+          ) {
+            const translate = tRef.current;
+            const techName = updatedBooking.technician_name || "Technician";
+            const serviceName = updatedBooking.service_category || "Service";
+
+            let titleKey = null;
+            let msgKey = null;
+
+            if (updatedBooking.status === "cancelled") {
+              titleKey = "notifBookingCancelledTitle";
+              msgKey = "notifBookingCancelledMsg";
+            } else if (updatedBooking.status === "accepted") {
+              titleKey = "notifBookingAcceptedTitle";
+              msgKey = "notifBookingAcceptedMsg";
+            } else if (updatedBooking.status === "completed") {
+              titleKey = "notifBookingCompletedTitle";
+              msgKey = "notifBookingCompletedMsg";
+            }
+
+            if (titleKey && msgKey) {
+              const formattedMessage = translate(msgKey)
+                .replace("{technician}", techName)
+                .replace("{service}", serviceName);
+
+              setNotifications((prev) => [
+                {
+                  id: `${updatedBooking.id}-${updatedBooking.status}-${Date.now()}`,
+                  title: translate(titleKey),
+                  message: formattedMessage,
+                  time: translate("notifJustNow"),
+                  unread: true,
+                  targetTab: "requests",
+                },
+                ...prev,
+              ]);
+            }
+          }
+        },
+      )
+      .subscribe();
+
     return () => {
       isMounted = false;
+      supabase.removeChannel(channel);
     };
   }, []);
 
@@ -366,12 +467,16 @@ export default function HomeownerDashboard() {
       return;
     }
 
+    const sentMsg = t("notifBookingSentMsg")
+      .replace("{service}", bookingTech.specialty)
+      .replace("{technician}", bookingTech.full_name);
+
     setNotifications((prev) => [
       {
         id: Date.now(),
-        title: "Booking Request Sent",
-        message: `Requested ${bookingTech.specialty} with ${bookingTech.full_name}.`,
-        time: "Just now",
+        title: t("notifBookingSentTitle"),
+        message: sentMsg,
+        time: t("notifJustNow"),
         unread: true,
         targetTab: "requests",
       },

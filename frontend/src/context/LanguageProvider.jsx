@@ -216,6 +216,23 @@ const translations = {
     sideHelpDesc: "Find verified technicians near you quickly.",
     sideGetStarted: "Get Started",
 
+    // Notifications
+    techNotifTitle: "Notifications",
+    techNotifMarkRead: "Mark all read",
+    techNotifEmpty: "No notifications yet.",
+    notifJustNow: "Just now",
+    notifBookingSentTitle: "Booking Request Sent",
+    notifBookingSentMsg: "Requested {service} with {technician}.",
+    notifBookingCancelledTitle: "Booking Cancelled",
+    notifBookingCancelledMsg:
+      "Technician {technician} cancelled your {service} booking.",
+    notifBookingAcceptedTitle: "Booking Confirmed",
+    notifBookingAcceptedMsg:
+      "Technician {technician} confirmed your {service} booking.",
+    notifBookingCompletedTitle: "Service Completed",
+    notifBookingCompletedMsg:
+      "Technician {technician} marked your {service} job as completed.",
+
     // Dashboard Main Content
     dashHello: "Hello",
     dashHeroSub:
@@ -585,6 +602,23 @@ const translations = {
     sideHelpTitle: "නිවසට උදව්වක් අවශ්‍යද?",
     sideHelpDesc: "ඔබ අසල සිටින තහවුරු කළ කාර්මික ශිල්පීන් ඉක්මනින් සොයාගන්න.",
     sideGetStarted: "ආරම්භ කරන්න",
+
+    // Notifications
+    techNotifTitle: "දැනුම්දීම්",
+    techNotifMarkRead: "සියල්ල කියවූ ලෙස සලකුණු කරන්න",
+    techNotifEmpty: "තවමත් දැනුම්දීම් නොමැත.",
+    notifJustNow: "දැන්",
+    notifBookingSentTitle: "වෙන්කරවා ගැනීමේ ඉල්ලීම යවන ලදී",
+    notifBookingSentMsg: "{technician} සමඟ {service} සේවාව ඉල්ලුම් කරන ලදී.",
+    notifBookingCancelledTitle: "වෙන්කරවා ගැනීම අවලංගු කරන ලදී",
+    notifBookingCancelledMsg:
+      "කාර්මික ශිල්පී {technician} විසින් ඔබේ {service} වෙන්කරවා ගැනීම අවලංගු කරන ලදී.",
+    notifBookingAcceptedTitle: "වෙන්කරවා ගැනීම තහවුරු කරන ලදී",
+    notifBookingAcceptedMsg:
+      "කාර්මික ශිල්පී {technician} විසින් ඔබේ {service} වෙන්කරවා ගැනීම තහවුරු කරන ලදී.",
+    notifBookingCompletedTitle: "සේවාව සම්පූර්ණ කරන ලදී",
+    notifBookingCompletedMsg:
+      "කාර්මික ශිල්පී {technician} විසින් ඔබේ {service} වැඩය සම්පූර්ණ කළ බව සලකුණු කර ඇත.",
 
     // Dashboard Main Content
     dashHello: "ආයුබෝවන්",
@@ -960,6 +994,23 @@ const translations = {
     sideHelpDesc:
       "உங்களுக்கு அருகிலுள்ள சரிபார்க்கப்பட்ட தொழில்நுட்பவியலாளர்களை விரைவாகக் கண்டறியுங்கள்.",
     sideGetStarted: "தொடங்குங்கள்",
+
+    // Notifications
+    techNotifTitle: "அறிவிப்புகள்",
+    techNotifMarkRead: "அனைத்தையும் படித்ததாகக் குறி",
+    techNotifEmpty: "இதுவரை அறிவிப்புகள் எதுவும் இல்லை.",
+    notifJustNow: "இப்போது",
+    notifBookingSentTitle: "முன்பதிவு கோரிக்கை அனுப்பப்பட்டது",
+    notifBookingSentMsg: "{technician} உடன் {service} கோரப்பட்டது.",
+    notifBookingCancelledTitle: "முன்பதிவு ரத்து செய்யப்பட்டது",
+    notifBookingCancelledMsg:
+      "தொழில்நுட்பவியலாளர் {technician} உங்கள் {service} முன்பதிவை ரத்து செய்துள்ளார்.",
+    notifBookingAcceptedTitle: "முன்பதிவு உறுதிப்படுத்தப்பட்டது",
+    notifBookingAcceptedMsg:
+      "தொழில்நுட்பவியலாளர் {technician} உங்கள் {service} முன்பதிவை உறுதிப்படுத்தியுள்ளார்.",
+    notifBookingCompletedTitle: "சேவை முடிந்தது",
+    notifBookingCompletedMsg:
+      "தொழில்நுட்பவியலாளர் {technician} உங்கள் {service} பணியை முடித்ததாகக் குறித்துள்ளார்.",
 
     // Dashboard Main Content
     dashHello: "வணக்கம்",
