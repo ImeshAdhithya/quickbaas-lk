@@ -4,6 +4,10 @@ import { Mail, Lock, Eye, EyeOff, AlertCircle } from 'lucide-react';
 import TopUtilityBar from '../components/TopUtilityBar';
 import Footer from '../components/Footer';
 import { useLanguage } from '../context/LanguageContext';
+import {
+  validateSriLankanPhone,
+  validateOfficialEmail,
+} from '../utils/validation';
 import '../styles/Login.css';
 
 const CROSSFADE_SECONDS = 0.3;
@@ -96,20 +100,46 @@ export default function Login() {
     e.preventDefault();
 
     const trimmedIdentifier = email.trim();
-    const normalizedIdentifier = trimmedIdentifier.toLowerCase();
 
-    if (!trimmedIdentifier || !password.trim()) {
-      setErrorMsg(t('loginError') || 'Please enter your email/phone and password.');
+    if (!trimmedIdentifier || !password) {
+      setErrorMsg(t('loginError') || 'Please enter your email/phone number and password.');
       return;
     }
 
-    // 1. Check registered Technician credentials (matches Phone or Email + Password)
+    // Validate whether input is a valid Sri Lankan Phone Number OR a valid Official Email
+    const phoneCheck = validateSriLankanPhone(trimmedIdentifier);
+    const emailCheck = validateOfficialEmail(trimmedIdentifier, { required: true });
+
+    if (!phoneCheck.isValid && !emailCheck.isValid) {
+      setErrorMsg(
+        t('loginInvalidIdentifier') ||
+          'Please enter a valid email address or Sri Lankan phone number (+94 / 07X).'
+      );
+      return;
+    }
+
+    if (password.length < 8) {
+      setErrorMsg(
+        t('signupErrorLength') || 'Password must be at least 8 characters.'
+      );
+      return;
+    }
+
+    const normalizedEmail = emailCheck.isValid ? emailCheck.normalized : '';
+    const normalizedPhone = phoneCheck.isValid ? phoneCheck.normalized : '';
+
+    // 1. Check registered Technician credentials (matches normalized +94 Phone or Email + Password)
     try {
       const savedTechRaw = localStorage.getItem('qb_registered_tech');
       if (savedTechRaw) {
         const savedTech = JSON.parse(savedTechRaw);
-        const matchesPhone = savedTech.phone && savedTech.phone === trimmedIdentifier;
-        const matchesEmail = savedTech.email && savedTech.email === normalizedIdentifier;
+        const savedTechPhoneNorm = validateSriLankanPhone(savedTech.phone).normalized;
+
+        const matchesPhone =
+          normalizedPhone &&
+          (savedTechPhoneNorm === normalizedPhone || savedTech.phone === trimmedIdentifier);
+        const matchesEmail =
+          normalizedEmail && savedTech.email === normalizedEmail;
 
         if ((matchesPhone || matchesEmail) && savedTech.password === password) {
           localStorage.setItem('qb_current_user', JSON.stringify(savedTech));
@@ -124,7 +154,8 @@ export default function Login() {
       if (savedHomeownerRaw) {
         const savedHomeowner = JSON.parse(savedHomeownerRaw);
         if (
-          savedHomeowner.email === normalizedIdentifier &&
+          normalizedEmail &&
+          savedHomeowner.email === normalizedEmail &&
           savedHomeowner.password === password
         ) {
           localStorage.setItem('qb_current_user', JSON.stringify(savedHomeowner));
@@ -143,7 +174,7 @@ export default function Login() {
       JSON.stringify({
         role: 'homeowner',
         fullName: 'Supun Perera',
-        email: normalizedIdentifier,
+        email: normalizedEmail || normalizedPhone,
       }),
     );
     setErrorMsg('');
@@ -206,7 +237,7 @@ export default function Login() {
               </div>
             )}
 
-            <form onSubmit={handleLogin} className="login-actual-form">
+            <form onSubmit={handleLogin} className="login-actual-form" noValidate>
               <div className="login-field-group">
                 <label htmlFor="login-email">{t('loginEmailLabel')}</label>
                 <div className="login-pill-input">
@@ -214,7 +245,7 @@ export default function Login() {
                   <input
                     id="login-email"
                     type="text"
-                    placeholder="support@quickbaas.lk"
+                    placeholder="support@quickbaas.lk / +94 7X XXX XXXX"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                   />

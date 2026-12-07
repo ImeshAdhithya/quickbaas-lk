@@ -4,6 +4,10 @@ import { User, Mail, Lock, Eye, EyeOff, AlertCircle } from 'lucide-react';
 import TopUtilityBar from '../components/TopUtilityBar';
 import Footer from '../components/Footer';
 import { useLanguage } from '../context/LanguageContext';
+import {
+  validateOfficialEmail,
+  validateStrongPassword,
+} from '../utils/validation';
 import '../styles/SignUp.css';
 
 const CROSSFADE_SECONDS = 0.3;
@@ -101,13 +105,28 @@ export default function SignUp() {
   const handleSignUp = (e) => {
     e.preventDefault();
 
-    if (!firstName.trim() || !lastName.trim() || !email.trim() || !password.trim()) {
+    if (!firstName.trim() || !lastName.trim() || !email.trim() || !password || !confirmPassword) {
       setErrorMsg(t('signupErrorRequired') || 'Please fill in all required fields.');
       return;
     }
 
-    if (password.length < 8) {
-      setErrorMsg(t('signupErrorLength') || 'Password must be at least 8 characters.');
+    // 1. Validate Official Email (Required)
+    const emailResult = validateOfficialEmail(email, { required: true });
+    if (!emailResult.isValid) {
+      setErrorMsg(
+        t('errorInvalidEmail') ||
+          'Please enter a valid email address (e.g., name@example.com).'
+      );
+      return;
+    }
+
+    // 2. Validate Strong Password (Min 8 chars + Letters + Numbers + Symbols)
+    const passwordResult = validateStrongPassword(password);
+    if (!passwordResult.isValid) {
+      setErrorMsg(
+        t('errorWeakPassword') ||
+          'Password must be at least 8 characters and include letters, numbers, and symbols (e.g., @, #, $, !).'
+      );
       return;
     }
 
@@ -124,7 +143,7 @@ export default function SignUp() {
     const registeredHomeowner = {
       role: 'homeowner',
       fullName: `${firstName.trim()} ${lastName.trim()}`,
-      email: email.trim().toLowerCase(),
+      email: emailResult.normalized,
       password,
     };
 
@@ -192,7 +211,7 @@ export default function SignUp() {
               </div>
             )}
 
-            <form onSubmit={handleSignUp} className="signup-actual-form">
+            <form onSubmit={handleSignUp} className="signup-actual-form" noValidate>
               {/* First Name & Last Name Row */}
               <div className="signup-name-row">
                 <div className="signup-pill-input">
@@ -232,7 +251,7 @@ export default function SignUp() {
                 <Lock size={18} className="signup-input-icon" />
                 <input
                   type={showPassword ? 'text' : 'password'}
-                  placeholder={t('signupPassword') || 'Password'}
+                  placeholder={t('signupPassword') || 'Password (8+ chars, letters, numbers & symbols)'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                 />

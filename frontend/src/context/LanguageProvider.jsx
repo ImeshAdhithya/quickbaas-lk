@@ -99,6 +99,14 @@ const translations = {
     footerSupportLabel: "Support",
     footerRights: "© 2026 QuickBaas.lk - All rights reserved",
 
+    // Shared Validation Messages
+    errorInvalidEmail:
+      "Please enter a valid email address (e.g., name@example.com).",
+    errorWeakPassword:
+      "Password must be at least 8 characters and include letters, numbers, and symbols (e.g., @, #, $, !).",
+    loginInvalidIdentifier:
+      "Please enter a valid email address or Sri Lankan phone number (+94 / 07X).",
+
     // Login Page
     loginWelcome: "Welcome Back!",
     loginSubtitle: "Sign in to continue to your QuickBaas.lk account.",
@@ -119,7 +127,7 @@ const translations = {
     signupFirstName: "First Name",
     signupLastName: "Last Name",
     signupEmail: "Email",
-    signupPassword: "Password",
+    signupPassword: "Password (8+ chars, letters, numbers & symbols)",
     signupConfirmPassword: "Confirm Password",
     signupAcceptTerms: "I accept the",
     signupTerms: "Terms of Use",
@@ -143,10 +151,10 @@ const translations = {
     techFirstNamePlaceholder: "Enter your first name",
     techLastNamePlaceholder: "Enter your last name",
     techPhoneLabel: "Phone Number",
-    techPhonePlaceholder: "07X XXX XXXX",
+    techPhonePlaceholder: "+94 7X XXX XXXX",
     techEmailOptional: "Email (Optional)",
     techEmailPlaceholder: "Enter your email address",
-    techPasswordPlaceholder: "Create a password",
+    techPasswordPlaceholder: "8+ chars, letters, numbers & symbols",
     techConfirmPlaceholder: "Confirm your password",
     techNextStep: "Next Step",
     techBack: "Back",
@@ -177,7 +185,8 @@ const translations = {
     techErrorMaxSkills: "You can select a maximum of 5 primary skills.",
     techErrorInvalidImage:
       "Please upload a valid image file (JPG, PNG, or WebP).",
-    techErrorPhone: "Please enter a valid Sri Lankan phone number.",
+    techErrorPhone:
+      "Please enter a valid Sri Lankan phone number (e.g., +94 7X XXX XXXX or 07X XXX XXXX).",
     techErrorSelectSkill: "Please select at least 1 primary skill (up to 5).",
     techErrorDistrict: "Please select your primary service district.",
     techErrorRate: "Please enter a valid base hourly rate in LKR.",
@@ -456,6 +465,14 @@ const translations = {
     footerSupportLabel: "සහාය",
     footerRights: "© 2026 QuickBaas.lk - සියලුම හිමිකම් ඇවිරිණි",
 
+    // Shared Validation Messages
+    errorInvalidEmail:
+      "කරුණාකර වලංගු විද්‍යුත් තැපැල් ලිපිනයක් ඇතුළත් කරන්න (උදා: name@example.com).",
+    errorWeakPassword:
+      "මුරපදය අවම වශයෙන් අක්ෂර 8ක් විය යුතු අතර ඉංග්‍රීසි අකුරු, ඉලක්කම් සහ සංකේත (@, #, $, !) ඇතුළත් විය යුතුය.",
+    loginInvalidIdentifier:
+      "කරුණාකර වලංගු විද්‍යුත් තැපෑලක් හෝ ශ්‍රී ලාංකික දුරකථන අංකයක් (+94 / 07X) ඇතුළත් කරන්න.",
+
     // Login Page
     loginWelcome: "නැවතත් සාදරයෙන් පිළිගනිමු!",
     loginSubtitle: "ඔබගේ QuickBaas.lk ගිණුමට පිවිසීමට විස්තර ඇතුළත් කරන්න.",
@@ -477,7 +494,7 @@ const translations = {
     signupFirstName: "මුල් නම",
     signupLastName: "අවසන් නම",
     signupEmail: "විද්‍යුත් තැපෑල (Email)",
-    signupPassword: "මුරපදය",
+    signupPassword: "මුරපදය (අකුරු, ඉලක්කම් සහ සංකේත සමඟ අක්ෂර 8+)",
     signupConfirmPassword: "මුරපදය තහවුරු කරන්න",
     signupAcceptTerms: "මම පිළිගනිමි",
     signupTerms: "භාවිත නියමයන්",
@@ -502,10 +519,10 @@ const translations = {
     techFirstNamePlaceholder: "ඔබේ මුල් නම ඇතුළත් කරන්න",
     techLastNamePlaceholder: "ඔබේ අවසන් නම ඇතුළත් කරන්න",
     techPhoneLabel: "දුරකථන අංකය",
-    techPhonePlaceholder: "07X XXX XXXX",
+    techPhonePlaceholder: "+94 7X XXX XXXX",
     techEmailOptional: "විද්‍යුත් තැපෑල (අත්‍යවශ්‍ය නොවේ)",
     techEmailPlaceholder: "ඔබේ විද්‍යුත් තැපැල් ලිපිනය ඇතුළත් කරන්න",
-    techPasswordPlaceholder: "නව මුරපදයක් සාදන්න",
+    techPasswordPlaceholder: "අකුරු, ඉලක්කම් සහ සංකේත (අක්ෂර 8+)",
     techConfirmPlaceholder: "මුරපදය නැවත ඇතුළත් කරන්න",
     techNextStep: "ඊළඟ පියවර",
     techBack: "ආපසු",
@@ -537,7 +554,8 @@ const translations = {
       "ඔබට තෝරා ගත හැක්කේ උපරිම වශයෙන් ප්‍රධාන කුසලතා 5ක් පමණි.",
     techErrorInvalidImage:
       "කරුණාකර වලංගු රූප ගොනුවක් (JPG, PNG, හෝ WebP) උඩුගත කරන්න.",
-    techErrorPhone: "කරුණාකර වලංගු ශ්‍රී ලාංකික දුරකථන අංකයක් ඇතුළත් කරන්න.",
+    techErrorPhone:
+      "කරුණාකර වලංගු ශ්‍රී ලාංකික දුරකථන අංකයක් ඇතුළත් කරන්න (උදා: +94 7X XXX XXXX හෝ 07X XXX XXXX).",
     techErrorSelectSkill:
       "කරුණාකර අවම වශයෙන් ප්‍රධාන කුසලතා 1ක් තෝරන්න (උපරිම 5ක් දක්වා).",
     techErrorDistrict: "කරුණාකර ඔබේ ප්‍රධාන සේවා දිස්ත්‍රික්කය තෝරන්න.",
@@ -820,6 +838,14 @@ const translations = {
     footerSupportLabel: "ஆதரவு",
     footerRights: "© 2026 QuickBaas.lk - அனைத்து உரிமைகளும் பாதுகாக்கப்பட்டவை",
 
+    // Shared Validation Messages
+    errorInvalidEmail:
+      "சரியான மின்னஞ்சல் முகவரியை உள்ளிடவும் (உதா: name@example.com).",
+    errorWeakPassword:
+      "கடவுச்சொல் குறைந்தது 8 எழுத்துக்கள் மற்றும் எழுத்துக்கள், எண்கள், குறியீடுகளைக் (@, #, $, !) கொண்டிருக்க வேண்டும்.",
+    loginInvalidIdentifier:
+      "சரியான மின்னஞ்சல் முகவரி அல்லது இலங்கை தொலைபேசி எண்ணை (+94 / 07X) உள்ளிடவும்.",
+
     // Login Page
     loginWelcome: "மீண்டும் வருக!",
     loginSubtitle: "உங்கள் QuickBaas.lk கணக்கில் தொடர உள்நுழையவும்.",
@@ -841,7 +867,7 @@ const translations = {
     signupFirstName: "முதல் பெயர்",
     signupLastName: "கடைசி பெயர்",
     signupEmail: "மின்னஞ்சல்",
-    signupPassword: "கடவுச்சொல்",
+    signupPassword: "கடவுச்சொல் (8+ எழுத்துக்கள், எண்கள் & குறியீடுகள்)",
     signupConfirmPassword: "கடவுச்சொல்லை உறுதிப்படுத்தவும்",
     signupAcceptTerms: "நான் ஏற்றுக்கொள்கிறேன்",
     signupTerms: "பயன்பாட்டு விதிமுறைகள்",
@@ -866,10 +892,10 @@ const translations = {
     techFirstNamePlaceholder: "உங்கள் முதல் பெயரை உள்ளிடவும்",
     techLastNamePlaceholder: "உங்கள் கடைசி பெயரை உள்ளிடவும்",
     techPhoneLabel: "தொலைபேசி எண்",
-    techPhonePlaceholder: "07X XXX XXXX",
+    techPhonePlaceholder: "+94 7X XXX XXXX",
     techEmailOptional: "மின்னஞ்சல் (விரும்பினால்)",
     techEmailPlaceholder: "உங்கள் மின்னஞ்சல் முகவரியை உள்ளிடவும்",
-    techPasswordPlaceholder: "கடவுச்சொல்லை உருவாக்கவும்",
+    techPasswordPlaceholder: "8+ எழுத்துக்கள், எண்கள் & குறியீடுகள்",
     techConfirmPlaceholder: "கடவுச்சொல்லை உறுதிப்படுத்தவும்",
     techNextStep: "அடுத்த படி",
     techBack: "பின்செல்",
@@ -902,7 +928,8 @@ const translations = {
       "நீங்கள் அதிகபட்சம் 5 முதன்மை திறன்களை மட்டுமே தேர்ந்தெடுக்க முடியும்.",
     techErrorInvalidImage:
       "சரியான படக் கோப்பை (JPG, PNG, அல்லது WebP) பதிவேற்றவும்.",
-    techErrorPhone: "சரியான இலங்கை தொலைபேசி எண்ணை உள்ளிடவும்.",
+    techErrorPhone:
+      "சரியான இலங்கை தொலைபேசி எண்ணை உள்ளிடவும் (உதா: +94 7X XXX XXXX அல்லது 07X XXX XXXX).",
     techErrorSelectSkill:
       "குறைந்தது 1 முதன்மை திறனையாவது தேர்ந்தெடுக்கவும் (அதிகபட்சம் 5).",
     techErrorDistrict: "உங்கள் முதன்மை சேவை மாவட்டத்தைத் தேர்ந்தெடுக்கவும்.",
