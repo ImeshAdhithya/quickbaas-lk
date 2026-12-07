@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import {
   User,
@@ -20,6 +20,8 @@ import {
   Search,
   X,
   CheckCircle2,
+  Camera,
+  RefreshCw,
 } from "lucide-react";
 import TopUtilityBar from "../components/TopUtilityBar";
 import Footer from "../components/Footer";
@@ -113,11 +115,87 @@ export default function TechnicianRegister() {
   const [serviceAddress, setServiceAddress] = useState("");
   const [workDescription, setWorkDescription] = useState("");
 
-  // Step 3: Documents (NIC Front & Back)
+  // Step 3: Documents (NIC Front, NIC Back & Live Face Photo)
   const [nicFrontFile, setNicFrontFile] = useState(null);
   const [nicFrontPreview, setNicFrontPreview] = useState("");
   const [nicBackFile, setNicBackFile] = useState(null);
   const [nicBackPreview, setNicBackPreview] = useState("");
+
+  // Live Face Photo Camera States
+  const [facePhotoFile, setFacePhotoFile] = useState(null);
+  const [facePhotoPreview, setFacePhotoPreview] = useState("");
+  const [isCameraOpen, setIsCameraOpen] = useState(false);
+  const videoRef = useRef(null);
+  const streamRef = useRef(null);
+
+  // Stop active camera stream cleanly
+  const stopCameraStream = () => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+    }
+    setIsCameraOpen(false);
+  };
+
+  useEffect(() => {
+    return () => {
+      stopCameraStream();
+    };
+  }, []);
+
+  // Attach media stream once <video> element mounts
+  useEffect(() => {
+    if (isCameraOpen && videoRef.current && streamRef.current) {
+      videoRef.current.srcObject = streamRef.current;
+    }
+  }, [isCameraOpen]);
+
+  const startLiveCamera = async () => {
+    setErrorMsg("");
+    try {
+      const mediaStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } },
+        audio: false,
+      });
+      streamRef.current = mediaStream;
+      setIsCameraOpen(true);
+    } catch {
+      setErrorMsg(
+        t("techErrorCameraAccess") ||
+          "Camera access denied or unavailable. Please allow camera permission to take a live face photo.",
+      );
+    }
+  };
+
+  const captureLivePhoto = () => {
+    const videoEl = videoRef.current;
+    if (!videoEl) return;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = videoEl.videoWidth || 640;
+    canvas.height = videoEl.videoHeight || 480;
+
+    const ctx = canvas.getContext("2d");
+    // Mirror horizontally to match natural selfie preview
+    ctx.translate(canvas.width, 0);
+    ctx.scale(-1, 1);
+    ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
+
+    canvas.toBlob(
+      (blob) => {
+        if (!blob) return;
+        const capturedFile = new File([blob], "live-face-photo.jpg", {
+          type: "image/jpeg",
+        });
+        const previewUrl = URL.createObjectURL(blob);
+        setFacePhotoFile(capturedFile);
+        setFacePhotoPreview(previewUrl);
+        stopCameraStream();
+      },
+      "image/jpeg",
+      0.92,
+    );
+  };
 
   // Maximum selectable DOB (Must be at least 18 years old)
   const maxDobDate = useMemo(() => {
@@ -291,6 +369,16 @@ export default function TechnicianRegister() {
       return;
     }
 
+    if (!facePhotoFile) {
+      setErrorMsg(
+        t("techErrorLiveFace") ||
+          "Please capture a live face photo to verify your identity.",
+      );
+      return;
+    }
+
+    stopCameraStream();
+
     const registeredTechnician = {
       role: "technician",
       fullName: `${firstName.trim()} ${lastName.trim()}`,
@@ -301,6 +389,7 @@ export default function TechnicianRegister() {
       hourlyRate,
       serviceAddress: serviceAddress.trim(),
       skills: selectedSkills,
+      facePhotoPreview,
     };
 
     localStorage.setItem("qb_registered_tech", JSON.stringify(registeredTechnician));
@@ -320,6 +409,7 @@ export default function TechnicianRegister() {
           to="/"
           className="tech-reg-floating-logo-link"
           title="Back to Home"
+          onClick={stopCameraStream}
         >
           <img
             src="/main.png"
@@ -343,7 +433,7 @@ export default function TechnicianRegister() {
           <div className="tech-reg-form-box">
             {/* Mobile-only Brand Logo */}
             <div className="tech-reg-mobile-brand">
-              <Link to="/">
+              <Link to="/" onClick={stopCameraStream}>
                 <img
                   src="/main.png"
                   alt="QuickBaas.lk"
@@ -793,14 +883,14 @@ export default function TechnicianRegister() {
               </form>
             )}
 
-            {/* ==================== STEP 3: DOCUMENTS (NIC FRONT & BACK) ==================== */}
+            {/* ==================== STEP 3: DOCUMENTS (NIC + LIVE FACE PHOTO) ==================== */}
             {currentStep === 3 && (
               <form
                 onSubmit={handleFinalSubmit}
                 className="tech-reg-actual-form"
                 noValidate
               >
-                <div className="tech-reg-two-col">
+                <div className="tech-reg-three-col">
                   {/* NIC Front Side Upload */}
                   <div className="tech-reg-field-group">
                     <label>
@@ -872,6 +962,86 @@ export default function TechnicianRegister() {
                       )}
                     </label>
                   </div>
+
+                  {/* Live Face Photo Verification */}
+                  <div className="tech-reg-field-group">
+                    <label>
+                      {t("techLiveFaceLabel") || "Live Face Photo"}{" "}
+                      <span className="req-star">*</span>
+                    </label>
+
+                    {isCameraOpen ? (
+                      <div className="tech-reg-upload-card tech-reg-camera-active">
+                        <video
+                          ref={videoRef}
+                          autoPlay
+                          playsInline
+                          muted
+                          className="tech-reg-live-video"
+                        />
+                        <div className="tech-reg-camera-controls">
+                          <button
+                            type="button"
+                            className="tech-reg-capture-btn"
+                            onClick={captureLivePhoto}
+                          >
+                            <Camera size={15} />
+                            <span>{t("techCaptureBtn") || "Capture"}</span>
+                          </button>
+                          <button
+                            type="button"
+                            className="tech-reg-cancel-cam-btn"
+                            onClick={stopCameraStream}
+                            aria-label="Cancel Camera"
+                          >
+                            <X size={15} />
+                          </button>
+                        </div>
+                      </div>
+                    ) : facePhotoPreview ? (
+                      <div className="tech-reg-upload-card">
+                        <div className="tech-reg-preview-box">
+                          <img
+                            src={facePhotoPreview}
+                            alt="Live Face Verification"
+                            className="tech-reg-face-preview-img"
+                          />
+                          <div className="tech-reg-face-status-row">
+                            <span className="tech-reg-uploaded-badge">
+                              <CheckCircle2 size={15} />{" "}
+                              {t("techFaceCaptured") || "Verified"}
+                            </span>
+                            <button
+                              type="button"
+                              className="tech-reg-retake-btn"
+                              onClick={startLiveCamera}
+                            >
+                              <RefreshCw size={13} />
+                              <span>{t("techRetakeBtn") || "Retake"}</span>
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        className="tech-reg-upload-card tech-reg-face-trigger-btn"
+                        onClick={startLiveCamera}
+                      >
+                        <div className="tech-reg-upload-placeholder">
+                          <div className="tech-reg-upload-circle">
+                            <Camera size={20} />
+                          </div>
+                          <span className="tech-reg-upload-title">
+                            {t("techTakeLivePhoto") || "Take Live Face Photo"}
+                          </span>
+                          <span className="tech-reg-upload-hint">
+                            {t("techLiveCameraHint") || "Live Camera Only"}
+                          </span>
+                        </div>
+                      </button>
+                    )}
+                  </div>
                 </div>
 
                 <div className="tech-reg-actions-row split">
@@ -879,6 +1049,7 @@ export default function TechnicianRegister() {
                     type="button"
                     className="tech-reg-secondary-pill-btn"
                     onClick={() => {
+                      stopCameraStream();
                       setErrorMsg("");
                       setCurrentStep(2);
                     }}
@@ -897,7 +1068,11 @@ export default function TechnicianRegister() {
 
             <p className="tech-reg-login-prompt">
               {t("signupHaveAccount") || "Already have an account?"}{" "}
-              <Link to="/login" className="tech-reg-login-link">
+              <Link
+                to="/login"
+                className="tech-reg-login-link"
+                onClick={stopCameraStream}
+              >
                 {t("signupLoginHere") || "Login here."}
               </Link>
             </p>
