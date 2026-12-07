@@ -488,7 +488,7 @@ export default function TechnicianRegister() {
       phone: phoneResult.normalized || phoneNumber.trim(),
       latitude: jitterLat,
       longitude: jitterLng,
-      rating: 5.0,
+      rating: 0,
       verification_status: "verified",
       is_available: true,
     };

@@ -91,6 +91,7 @@ const formatBookingToJob = (booking) => {
     month,
     service: booking.service_category || "General Service",
     customer: booking.homeowner_name || "Homeowner",
+    customerPhone: booking.homeowner_phone || "",
     issue: booking.issue_description || "",
     location: booking.customer_address || "Sri Lanka",
     time: booking.time_slot || "09:00 AM - 11:00 AM",
@@ -786,6 +787,27 @@ export default function TechnicianDashboard() {
                             <h4>
                               {job.service} — {job.customer}
                             </h4>
+                            {job.customerPhone && (
+                              <p
+                                style={{
+                                  margin: "0.2rem 0",
+                                  fontSize: "0.84rem",
+                                  color: "#0f172a",
+                                  fontWeight: 500,
+                                  display: "flex",
+                                  alignItems: "center",
+                                  gap: "0.35rem",
+                                }}
+                              >
+                                <Phone size={13} color="#1d4ed8" />
+                                <a
+                                  href={`tel:${job.customerPhone.replace(/\s+/g, "")}`}
+                                  style={{ color: "#1d4ed8", textDecoration: "none" }}
+                                >
+                                  {job.customerPhone}
+                                </a>
+                              </p>
+                            )}
                             {job.issue && (
                               <p style={{ margin: "0.15rem 0", fontSize: "0.84rem", color: "#334155" }}>
                                 Issue: {job.issue}
