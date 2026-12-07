@@ -105,6 +105,7 @@ export default function HomeownerDashboard() {
   const [selectedTech, setSelectedTech] = useState(null);
 
   const [bookingTech, setBookingTech] = useState(null);
+  const [currentUserId, setCurrentUserId] = useState(null);
   const [homeownerName, setHomeownerName] = useState("Supun Perera");
   const [userEmail, setUserEmail] = useState("");
   const [issueDescription, setIssueDescription] = useState("");
@@ -132,12 +133,14 @@ export default function HomeownerDashboard() {
         authUser.email?.split("@")[0] ||
         "Homeowner";
 
+      setCurrentUserId(authUser.id);
       setHomeownerName(googleFullName);
       setUserEmail(authUser.email || "");
 
       localStorage.setItem(
         "qb_current_user",
         JSON.stringify({
+          id: authUser.id,
           role: "homeowner",
           fullName: googleFullName,
           email: authUser.email || "",
@@ -158,6 +161,7 @@ export default function HomeownerDashboard() {
         const savedUserRaw = localStorage.getItem("qb_current_user");
         if (savedUserRaw && isMounted) {
           const savedUser = JSON.parse(savedUserRaw);
+          if (savedUser?.id) setCurrentUserId(savedUser.id);
           if (savedUser?.fullName) setHomeownerName(savedUser.fullName);
           if (savedUser?.email) setUserEmail(savedUser.email);
         }
@@ -172,6 +176,8 @@ export default function HomeownerDashboard() {
       (_event, session) => {
         if (session?.user) {
           applyAuthUser(session.user);
+        } else {
+          setCurrentUserId(null);
         }
       },
     );
@@ -181,6 +187,17 @@ export default function HomeownerDashboard() {
       authListener?.subscription?.unsubscribe();
     };
   }, []);
+
+  const handleLogout = async () => {
+    try {
+      await supabase.auth.signOut();
+    } catch {
+      // Ignore sign out network error during local fallback
+    }
+    localStorage.removeItem("qb_current_user");
+    setCurrentUserId(null);
+    navigate("/");
+  };
 
   useEffect(() => {
     if (!sidebarOpen) return;
@@ -318,7 +335,14 @@ export default function HomeownerDashboard() {
     if (!bookingTech) return;
 
     setSubmitting(true);
+    let activeUserId = currentUserId;
+    if (!activeUserId) {
+      const { data: authData } = await supabase.auth.getUser();
+      activeUserId = authData?.user?.id || null;
+    }
+
     const newBooking = {
+      homeowner_id: activeUserId,
       homeowner_name: homeownerName,
       technician_id: bookingTech.id,
       technician_name: bookingTech.full_name,
@@ -379,6 +403,7 @@ export default function HomeownerDashboard() {
     <div className="dashboard-page">
       <DashboardNavbar
         onTabChange={handleTabChange}
+        onLogout={handleLogout}
         serviceSearch={serviceSearch}
         onServiceSearchChange={handleTopServiceSearch}
         userName={homeownerName}
