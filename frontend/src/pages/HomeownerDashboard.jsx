@@ -45,20 +45,12 @@ const VALID_TABS = [
 const INITIAL_HOMEOWNER_NOTIFICATIONS = [
   {
     id: 1,
-    title: "Booking Confirmed",
+    title: "Welcome to QuickBaas.lk",
     message:
-      "Your Plumbing Service request has been accepted by a verified technician.",
-    time: "15 mins ago",
+      "Hello! Welcome to QuickBaas. Find verified technicians near you anytime.",
+    time: "Just now",
     unread: true,
-    targetTab: "requests",
-  },
-  {
-    id: 2,
-    title: "Technicians Available Nearby",
-    message: "Verified electricians and plumbers are active in your area.",
-    time: "1 hour ago",
-    unread: true,
-    targetTab: "map",
+    targetTab: "services",
   },
 ];
 
@@ -504,6 +496,47 @@ export default function HomeownerDashboard() {
 
   const recentBookings = bookings.slice(0, 2);
 
+  const getActivityStatusInfo = (status) => {
+    if (status === "completed") {
+      return {
+        label: t("dashStatusCompleted") || "Completed",
+        textClass: "status-text-completed",
+        pillClass: "pill-completed",
+        customPillStyle: null,
+      };
+    }
+    if (status === "accepted") {
+      return {
+        label: t("techStatusConfirmed") || "Accepted",
+        textClass: "status-text-completed",
+        pillClass: "pill-completed",
+        customPillStyle: { backgroundColor: "#dbeafe", color: "#1d4ed8" },
+      };
+    }
+    if (status === "in_progress") {
+      return {
+        label: "In Progress",
+        textClass: "status-text-completed",
+        pillClass: "pill-completed",
+        customPillStyle: { backgroundColor: "#e0e7ff", color: "#4338ca" },
+      };
+    }
+    if (status === "cancelled") {
+      return {
+        label: "Cancelled",
+        textClass: "status-text-pending",
+        pillClass: "pill-pending",
+        customPillStyle: { backgroundColor: "#fee2e2", color: "#b91c1c" },
+      };
+    }
+    return {
+      label: "Requested",
+      textClass: "status-text-pending",
+      pillClass: "pill-pending",
+      customPillStyle: null,
+    };
+  };
+
   return (
     <div className="dashboard-page">
       <DashboardNavbar
@@ -716,9 +749,7 @@ export default function HomeownerDashboard() {
                     ) : (
                       <div className="recent-activity-list">
                         {recentBookings.map((item) => {
-                          const isCompleted =
-                            item.status === "completed" ||
-                            item.payment_status === "paid_simulated";
+                          const statusInfo = getActivityStatusInfo(item.status);
                           return (
                             <div
                               key={item.id}
@@ -736,16 +767,8 @@ export default function HomeownerDashboard() {
                                   </h4>
                                   <p>
                                     {t("dashRequestedOn")} {item.booking_date} •{" "}
-                                    <span
-                                      className={
-                                        isCompleted
-                                          ? "status-text-completed"
-                                          : "status-text-pending"
-                                      }
-                                    >
-                                      {isCompleted
-                                        ? t("dashStatusCompleted")
-                                        : t("dashStatusPending")}
+                                    <span className={statusInfo.textClass}>
+                                      {statusInfo.label}
                                     </span>
                                   </p>
                                 </div>
@@ -753,15 +776,10 @@ export default function HomeownerDashboard() {
 
                               <div className="recent-item-right">
                                 <span
-                                  className={`activity-pill ${
-                                    isCompleted
-                                      ? "pill-completed"
-                                      : "pill-pending"
-                                  }`}
+                                  className={`activity-pill ${statusInfo.pillClass}`}
+                                  style={statusInfo.customPillStyle || undefined}
                                 >
-                                  {isCompleted
-                                    ? t("dashStatusCompleted")
-                                    : t("dashStatusPending")}
+                                  {statusInfo.label}
                                 </span>
                                 <ChevronRight size={16} className="kpi-arrow" />
                               </div>
@@ -938,53 +956,71 @@ export default function HomeownerDashboard() {
                     </div>
                   ) : (
                     <div className="technicians-grid">
-                      {filteredTechnicians.map((tech) => (
-                        <div
-                          key={tech.id}
-                          className={`technician-card ${selectedTech?.id === tech.id ? "selected-tech-card" : ""}`}
-                          onClick={() => setSelectedTech(tech)}
-                        >
-                          <div className="tech-header">
-                            <div className="tech-details">
-                              <h4>{tech.full_name}</h4>
-                              <p className="tech-role">{tech.specialty}</p>
+                      {filteredTechnicians.map((tech) => {
+                        const isOnline = tech.is_available !== false;
+                        return (
+                          <div
+                            key={tech.id}
+                            className={`technician-card ${selectedTech?.id === tech.id ? "selected-tech-card" : ""}`}
+                            onClick={() => setSelectedTech(tech)}
+                          >
+                            <div className="tech-header">
+                              <div className="tech-details">
+                                <div className="tech-name-status-row">
+                                  <h4>{tech.full_name}</h4>
+                                  <span
+                                    className={`tech-presence-pill ${
+                                      isOnline ? "is-online" : "is-offline"
+                                    }`}
+                                    title={
+                                      isOnline
+                                        ? "Technician is Online and available now"
+                                        : "Technician is currently Offline"
+                                    }
+                                  >
+                                    <span className="tech-presence-dot" />
+                                    {isOnline ? "Online" : "Offline"}
+                                  </span>
+                                </div>
+                                <p className="tech-role">{tech.specialty}</p>
+                              </div>
+                              <div className="tech-rating">
+                                <Star size={14} fill="#fbbf24" color="#fbbf24" />
+                                <span>{tech.rating}</span>
+                              </div>
                             </div>
-                            <div className="tech-rating">
-                              <Star size={14} fill="#fbbf24" color="#fbbf24" />
-                              <span>{tech.rating}</span>
-                            </div>
-                          </div>
-                          <div className="tech-meta">
-                            <span>
-                              <MapPin size={14} /> {tech.district || tech.city}
-                            </span>
-                            <span>
-                              <CheckCircle size={14} color="#15803d" />{" "}
-                              {t("mapNicVerified")}
-                            </span>
-                          </div>
-                          <div className="tech-footer">
-                            <div>
-                              <span className="price-label">
-                                {t("mapStartingFee")}
+                            <div className="tech-meta">
+                              <span>
+                                <MapPin size={14} /> {tech.district || tech.city}
                               </span>
-                              <span className="price-value">
-                                Rs. {Number(tech.base_rate).toLocaleString()}
+                              <span>
+                                <CheckCircle size={14} color="#15803d" />{" "}
+                                {t("mapNicVerified")}
                               </span>
                             </div>
-                            <button
-                              type="button"
-                              className="book-now-btn"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                openBookingModal(tech);
-                              }}
-                            >
-                              {t("mapBookNow")}
-                            </button>
+                            <div className="tech-footer">
+                              <div>
+                                <span className="price-label">
+                                  {t("mapStartingFee")}
+                                </span>
+                                <span className="price-value">
+                                  Rs. {Number(tech.base_rate).toLocaleString()}
+                                </span>
+                              </div>
+                              <button
+                                type="button"
+                                className="book-now-btn"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  openBookingModal(tech);
+                                }}
+                              >
+                                {t("mapBookNow")}
+                              </button>
+                            </div>
                           </div>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   )}
                 </div>
