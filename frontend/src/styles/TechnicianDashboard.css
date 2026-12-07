@@ -24,8 +24,15 @@
   ) !important;
 }
 
+/* Keep Technician Greeting & Full Name on a Single Line on Desktop */
+.dashboard-page:has(.tech-upcoming-card) .tech-hero-banner-custom .dashboard-hero-left,
+.dashboard-page:has(.tech-upcoming-card) .tech-hero-banner-custom .dashboard-hero-left-shifted {
+  max-width: 65%;
+}
+
 .dashboard-page:has(.tech-upcoming-card) .tech-hero-banner-custom .welcome-title {
   color: #ffffff;
+  white-space: nowrap;
 }
 
 .dashboard-page:has(.tech-upcoming-card) .tech-hero-banner-custom .welcome-title span {
@@ -34,6 +41,7 @@
 
 .dashboard-page:has(.tech-upcoming-card) .tech-hero-banner-custom .welcome-subtitle {
   color: #e2e8f0;
+  max-width: 440px;
 }
 
 /* Top Navbar Right Alignment when Search Bar is Hidden */
@@ -586,6 +594,15 @@
       rgba(30, 64, 175, 0.88) 58%,
       rgba(37, 99, 235, 0.28) 100%
     ) !important;
+  }
+
+  .dashboard-page:has(.tech-upcoming-card) .tech-hero-banner-custom .dashboard-hero-left,
+  .dashboard-page:has(.tech-upcoming-card) .tech-hero-banner-custom .dashboard-hero-left-shifted {
+    max-width: 100%;
+  }
+
+  .dashboard-page:has(.tech-upcoming-card) .tech-hero-banner-custom .welcome-title {
+    white-space: normal;
   }
 
   .tech-upcoming-row {

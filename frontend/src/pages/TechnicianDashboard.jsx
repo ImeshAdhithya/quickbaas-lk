@@ -610,7 +610,9 @@ export default function TechnicianDashboard() {
                         {t("techKpiRating") || "Rating"}
                       </span>
                       <div className="tech-kpi-val-row">
-                        <strong className="kpi-value">5.0 ★</strong>
+                        <strong className="kpi-value">
+                          {completedJobs.length > 0 ? "5.0 ★" : "New"}
+                        </strong>
                       </div>
                     </div>
                     <ArrowRight size={18} className="kpi-arrow" />
@@ -974,7 +976,10 @@ export default function TechnicianDashboard() {
                 <div className="recent-activity-header">
                   <div className="recent-activity-title">
                     <Star size={20} className="recent-clock-icon" />
-                    <h3>{t("techSideReviews") || "Reviews"} (5.0 ★)</h3>
+                    <h3>
+                      {t("techSideReviews") || "Reviews"}{" "}
+                      {completedJobs.length > 0 ? "(5.0 ★)" : "(No reviews yet)"}
+                    </h3>
                   </div>
                   <button
                     type="button"
@@ -985,17 +990,25 @@ export default function TechnicianDashboard() {
                   </button>
                 </div>
 
-                <div className="tech-upcoming-list">
-                  <div className="tech-upcoming-row">
-                    <div>
-                      <h4>Dilani Silva • 5.0 ★</h4>
-                      <p style={{ margin: "0.25rem 0 0", fontSize: "0.86rem", color: "#475569" }}>
-                        "Very punctual, neat finishing, and fair pricing. Highly recommended!"
-                      </p>
-                    </div>
-                    <span className="activity-pill pill-completed">Verified Job</span>
+                {completedJobs.length === 0 ? (
+                  <p style={{ color: "#64748b", fontSize: "0.9rem" }}>
+                    No customer reviews yet. Complete your first job to start receiving ratings and reviews!
+                  </p>
+                ) : (
+                  <div className="tech-upcoming-list">
+                    {completedJobs.map((job) => (
+                      <div key={job.id} className="tech-upcoming-row">
+                        <div>
+                          <h4>{job.customer} • 5.0 ★</h4>
+                          <p style={{ margin: "0.25rem 0 0", fontSize: "0.86rem", color: "#475569" }}>
+                            Completed {job.service} on {job.day} {job.month}.
+                          </p>
+                        </div>
+                        <span className="activity-pill pill-completed">Verified Job</span>
+                      </div>
+                    ))}
                   </div>
-                </div>
+                )}
               </div>
             )}
 
