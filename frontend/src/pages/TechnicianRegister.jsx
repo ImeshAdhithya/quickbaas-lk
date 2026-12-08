@@ -788,7 +788,7 @@ export default function TechnicianRegister() {
                         type={showPassword ? "text" : "password"}
                         placeholder={
                           t("techPasswordPlaceholder") ||
-                          "8+ chars, letters, numbers & symbols"
+                          "Create a strong password"
                         }
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
